@@ -1,144 +1,113 @@
 import { useRef, useState, useEffect } from 'react';
-import { motion, useScroll, useTransform, useMotionValueEvent } from 'framer-motion';
+import { motion, useScroll, useTransform } from 'framer-motion';
 import { ArrowDown } from 'lucide-react';
 import { type UILabels } from '../data/portfolio';
 import { MobileCanopyCurtain, DesktopCanopyCurtain } from './HeroCanopyCurtain';
+import { useIsMobile } from '../hooks/useIsMobile';
 
 interface HeroParallaxProps {
   labels: UILabels['hero'];
   onScrollToAbout: () => void;
 }
 
-const GPU_STYLE = {
-  backfaceVisibility: 'hidden' as const,
-  WebkitBackfaceVisibility: 'hidden' as const,
-};
-
 /**
  * Dedicated Mobile Hero (<640px — identical on iOS and Android):
- * - Portrait-proportioned framing (centers hat & KEHUTANAN jacket cleanly at 51.5% X)
- * - Display title sits cleanly below the navbar and sinks subtly behind the bucket hat on scroll
- *   (never collides with the top navbar)
- * - Scroll CTA vanishes cleanly as soon as scrolling starts (never ghosts over the jacket)
- * - Crisp 26lvh micro-sticky: side botanical boughs part wide outward on the first half-swipe,
- *   then About Me immediately rises with zero sticky drag.
+ * - Zero sticky trap & zero per-pixel JS scroll-scrubbing (100% smooth even in iOS Low Power Mode)
+ * - Clean 100svh portrait canvas with zero dead black space at bottom
+ * - Hybrid Scroll-Trigger GPU: as soon as user scrolls > 20px, pure CSS GPU transitions smoothly
+ *   part the side botanical boughs wide outward, sink/fade the title cleanly behind the hat
+ *   (never colliding with navbar), and dismiss the scroll CTA with zero ghosting.
  */
 function MobileHero({ labels, onScrollToAbout }: HeroParallaxProps) {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const [showScrollHint, setShowScrollHint] = useState(true);
+  const [hasScrolled, setHasScrolled] = useState(false);
 
-  const { scrollY } = useScroll();
-  const { scrollYProgress } = useScroll({
-    target: containerRef,
-    offset: ['start start', 'end start'],
-  });
-
-  // Hide Scroll CTA deterministically as soon as the user scrolls past 36px (prevents ghosting on iOS)
-  useMotionValueEvent(scrollY, 'change', (latest) => {
-    const shouldShow = latest < 36;
-    setShowScrollHint((prev) => (prev === shouldShow ? prev : shouldShow));
-  });
-
-  // Direct 1:1 scroll transforms (no spring lag)
-  const bgScale = useTransform(scrollYProgress, [0, 0.85], [1, 1.07]);
-  const bgY = useTransform(scrollYProgress, [0, 1], ['0%', '6%']);
-
-  // Title sinks subtly behind the bucket hat silhouette instead of rising into the top navbar
-  const textY = useTransform(scrollYProgress, [0, 0.55], ['0%', '12%']);
-  const textScale = useTransform(scrollYProgress, [0, 0.55], [1, 0.94]);
-  const textOpacity = useTransform(scrollYProgress, [0, 0.26, 0.5], [1, 0.78, 0]);
-
-  const subjectScale = useTransform(scrollYProgress, [0, 0.85], [1, 1.08]);
-  const subjectY = useTransform(scrollYProgress, [0, 1], ['0%', '3%']);
-
-  const canopyFade = useTransform(scrollYProgress, [0.42, 0.85], [0, 0.92]);
+  useEffect(() => {
+    const syncScroll = () => {
+      const y = window.scrollY;
+      setHasScrolled((prev) => {
+        if (!prev && y > 20) return true;
+        if (prev && y < 10) return false;
+        return prev;
+      });
+    };
+    syncScroll();
+    window.addEventListener('scroll', syncScroll, { passive: true });
+    return () => window.removeEventListener('scroll', syncScroll);
+  }, []);
 
   return (
     <section
       id="home"
-      ref={containerRef}
-      className="relative h-[126lvh] w-full bg-[#0B1410]"
+      className="relative h-[100svh] min-h-[580px] w-full bg-[#0B1410] overflow-hidden"
     >
-      <div className="sticky top-0 h-[100lvh] w-full overflow-hidden">
-        {/* Layer 1: Portrait-Centered Background Landscape */}
-        <motion.div
-          style={{ scale: bgScale, y: bgY, ...GPU_STYLE }}
-          className="absolute inset-0 transform-gpu will-change-transform"
-        >
-          <img
-            src="/images/hero-landscape.jpg"
-            alt="Yosanda wearing a Forestry jacket overlooking an Indonesian reservoir and mountain ridge"
-            decoding="async"
-            fetchPriority="high"
-            className="w-full h-full object-cover object-[51.5%_center]"
-          />
-          <div className="absolute inset-0 bg-[#0B1410]/20" />
-          <div className="absolute inset-0 bg-gradient-to-b from-[#0B1410]/60 via-transparent to-[#0B1410]/90" />
-        </motion.div>
-
-        {/* Layer 2: Clean Portrait Editorial Header sitting strictly between navbar & bucket hat */}
-        <motion.div
-          style={{ y: textY, scale: textScale, opacity: textOpacity, ...GPU_STYLE }}
-          className="absolute inset-x-0 top-0 h-[100svh] z-10 flex flex-col items-center justify-start pt-[15.5svh] px-6 text-center pointer-events-none select-none transform-gpu will-change-transform"
-        >
-          <div className="absolute top-[12svh] w-[84vw] h-40 rounded-full bg-[radial-gradient(closest-side,rgba(11,20,16,0.46),transparent)] -z-10" />
-
-          <p className="mb-3 font-mono-tech text-[9.5px] min-[375px]:text-[10.5px] font-medium tracking-[0.13em] uppercase text-[#F4F1EA] bg-[#0B1410]/74 border border-[#F4F1EA]/20 px-3.5 py-1.5 rounded-full shadow-[0_6px_18px_rgba(0,0,0,0.32)] max-w-[88vw]">
-            {labels.tagline}
-          </p>
-          <h1 className="font-display font-black uppercase tracking-[-0.03em] leading-[0.92] text-[#F4F1EA] [text-shadow:0_10px_28px_rgba(11,20,16,0.82)] text-[clamp(2.45rem,11.6vw,3.55rem)]">
-            YOSANDA
-            <span className="block">RIFKY</span>
-          </h1>
-        </motion.div>
-
-        {/* Layer 3: Pixel-Aligned Foreground Subject Cutout (exact 51.5% match with landscape) */}
-        <motion.div
-          style={{ scale: subjectScale, y: subjectY, ...GPU_STYLE }}
-          className="absolute inset-0 z-20 pointer-events-none transform-gpu will-change-transform"
-        >
-          <img
-            src="/images/hero-subject.png"
-            alt=""
-            aria-hidden="true"
-            decoding="async"
-            fetchPriority="high"
-            className="w-full h-full object-cover object-[51.5%_center]"
-          />
-        </motion.div>
-
-        {/* Layer 3.5: Organic Portrait Side Botanical Canopy (clear of title & navbar, parts wide on scroll) */}
-        <MobileCanopyCurtain scrollYProgress={scrollYProgress} />
-
-        {/* Bottom seamless dissolve into Dark Canopy About Section */}
-        <div className="absolute inset-x-0 bottom-0 h-48 z-30 bg-gradient-to-t from-[#0B1410] via-[#0B1410]/72 to-transparent pointer-events-none" />
-        <motion.div
-          style={{ opacity: canopyFade }}
-          className="absolute inset-0 z-30 bg-[#0B1410] pointer-events-none"
+      {/* Layer 1: Portrait-Centered Background Landscape */}
+      <div className="absolute inset-0">
+        <img
+          src="/images/hero-landscape.jpg"
+          alt="Yosanda wearing a Forestry jacket overlooking an Indonesian reservoir and mountain ridge"
+          decoding="async"
+          fetchPriority="high"
+          className="w-full h-full object-cover object-[51.5%_center] brightness-[0.86] contrast-[1.05]"
         />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#0B1410]/58 via-transparent to-[#0B1410]/92" />
+      </div>
 
-        {/* Scroll CTA pinned inside initial 100svh; disappears immediately on scroll so never ghosts */}
-        <div className="absolute top-0 inset-x-0 h-[100svh] z-40 pointer-events-none">
-          <div
-            className={`absolute inset-x-0 bottom-5 px-5 flex justify-center text-[#F4F1EA] transition-all duration-200 ease-out ${
-              showScrollHint
-                ? 'opacity-100 translate-y-0'
-                : 'opacity-0 translate-y-3 pointer-events-none'
-            }`}
-          >
-            <button
-              type="button"
-              tabIndex={showScrollHint ? 0 : -1}
-              onClick={onScrollToAbout}
-              className={`${
-                showScrollHint ? 'pointer-events-auto' : 'pointer-events-none'
-              } flex items-center gap-2 px-4 py-2 rounded-full bg-[#0B1410]/82 border border-[#F4F1EA]/22 text-[11px] font-mono-tech font-medium uppercase tracking-[0.12em] text-[#F4F1EA] active:scale-95 transition-transform touch-manipulation cursor-pointer`}
-            >
-              <span>{labels.scrollCta}</span>
-              <ArrowDown className="w-3.5 h-3.5 text-[#D97736] animate-bounce" />
-            </button>
-          </div>
-        </div>
+      {/* Layer 2: Portrait Editorial Header (cleanly framed between navbar & bucket hat) */}
+      <div
+        className={`absolute inset-x-0 top-0 z-10 flex flex-col items-center justify-start pt-[14.5svh] px-6 text-center pointer-events-none select-none transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform ${
+          hasScrolled
+            ? 'opacity-0 translate-y-4 scale-95'
+            : 'opacity-100 translate-y-0 scale-100'
+        }`}
+      >
+        <div className="absolute top-[11svh] w-[82vw] h-36 rounded-full bg-[radial-gradient(closest-side,rgba(11,20,16,0.48),transparent)] -z-10" />
+
+        <p className="mb-2.5 font-mono-tech text-[9.5px] min-[375px]:text-[10px] font-medium tracking-[0.13em] uppercase text-[#F4F1EA] bg-[#0B1410]/74 border border-[#F4F1EA]/20 px-3.5 py-1 rounded-full shadow-[0_6px_18px_rgba(0,0,0,0.32)] max-w-[88vw]">
+          {labels.tagline}
+        </p>
+        <h1 className="font-display font-black uppercase tracking-[-0.03em] leading-[0.92] text-[#F4F1EA] [text-shadow:0_10px_28px_rgba(11,20,16,0.82)] text-[clamp(2.25rem,10.8vw,3.25rem)]">
+          YOSANDA
+          <span className="block">RIFKY</span>
+        </h1>
+      </div>
+
+      {/* Layer 3: Pixel-Aligned Foreground Subject Cutout */}
+      <div className="absolute inset-0 z-20 pointer-events-none">
+        <img
+          src="/images/hero-subject.png"
+          alt=""
+          aria-hidden="true"
+          decoding="async"
+          fetchPriority="high"
+          className="w-full h-full object-cover object-[51.5%_center] brightness-[0.88] contrast-[1.05]"
+        />
+      </div>
+
+      {/* Layer 3.5: Pure GPU CSS Side Botanical Canopy (parts smoothly when user starts scrolling) */}
+      <MobileCanopyCurtain parted={hasScrolled} />
+
+      {/* Bottom seamless dissolve into Dark Canopy About Section */}
+      <div className="absolute inset-x-0 bottom-0 h-40 z-30 bg-gradient-to-t from-[#0B1410] via-[#0B1410]/72 to-transparent pointer-events-none" />
+
+      {/* Scroll CTA pinned cleanly at bottom of 100svh; vanishes immediately on scroll */}
+      <div
+        className={`absolute inset-x-0 bottom-5 z-40 px-5 flex justify-center text-[#F4F1EA] transition-[transform,opacity] duration-200 ease-out ${
+          hasScrolled
+            ? 'opacity-0 translate-y-2 pointer-events-none'
+            : 'opacity-100 translate-y-0'
+        }`}
+      >
+        <button
+          type="button"
+          tabIndex={hasScrolled ? -1 : 0}
+          onClick={onScrollToAbout}
+          className={`${
+            hasScrolled ? 'pointer-events-none' : 'pointer-events-auto'
+          } flex items-center gap-2 px-4 py-2 rounded-full bg-[#0B1410]/82 border border-[#F4F1EA]/22 text-[10.5px] font-mono-tech font-medium uppercase tracking-[0.12em] text-[#F4F1EA] active:scale-95 transition-transform touch-manipulation cursor-pointer`}
+        >
+          <span>{labels.scrollCta}</span>
+          <ArrowDown className="w-3.5 h-3.5 text-[#D97736] animate-bounce" />
+        </button>
       </div>
     </section>
   );
@@ -258,17 +227,6 @@ function DesktopHero({ labels, onScrollToAbout }: HeroParallaxProps) {
 }
 
 export function HeroParallax(props: HeroParallaxProps) {
-  const [isMobile, setIsMobile] = useState(() =>
-    typeof window !== 'undefined' ? window.matchMedia('(max-width: 639px)').matches : false
-  );
-
-  useEffect(() => {
-    const mq = window.matchMedia('(max-width: 639px)');
-    const sync = () => setIsMobile(mq.matches);
-    sync();
-    mq.addEventListener('change', sync);
-    return () => mq.removeEventListener('change', sync);
-  }, []);
-
+  const isMobile = useIsMobile();
   return isMobile ? <MobileHero {...props} /> : <DesktopHero {...props} />;
 }

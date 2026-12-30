@@ -2,6 +2,7 @@ import { useState, useRef, useEffect, useCallback } from 'react';
 import { motion } from 'framer-motion';
 import { Download, ArrowUpRight, Sparkles, MapPin } from 'lucide-react';
 import { PROFILE, type UILabels } from '../data/portfolio';
+import { useIsMobile } from '../hooks/useIsMobile';
 
 interface AboutSectionProps {
   labels: UILabels['about'];
@@ -17,6 +18,7 @@ interface AlphaMask {
 }
 
 export function AboutSection({ labels, onExplorePortfolio }: AboutSectionProps) {
+  const isMobile = useIsMobile();
   const frameRef = useRef<HTMLDivElement>(null);
   const imgRef = useRef<HTMLImageElement>(null);
   const alphaMaskRef = useRef<AlphaMask | null>(null);
@@ -186,34 +188,38 @@ export function AboutSection({ labels, onExplorePortfolio }: AboutSectionProps) 
   const activeLens = isScanning || pinnedScan;
   const tiltX = activeLens ? (50 - lensPos.y) * 0.12 : 0;
   const tiltY = activeLens ? (lensPos.x - 50) * 0.12 : 0;
+  const isIndonesian = labels.lensHintIdle.toLowerCase().includes('kursor');
+  const mobileLensHint = isIndonesian
+    ? 'Sentuh & geser pada foto untuk lensa monokrom'
+    : 'Touch & drag portrait for monochrome lens';
 
   return (
     <section
       id="about"
-      className="relative scroll-mt-20 bg-topo-dark pt-14 pb-16 sm:pt-32 sm:pb-24 px-5 sm:px-8 overflow-hidden"
+      className="relative scroll-mt-20 bg-topo-dark pt-12 pb-14 sm:pt-32 sm:pb-24 px-5 sm:px-8 overflow-hidden"
     >
       <div className="max-w-6xl mx-auto">
         <motion.h2
-          initial={{ opacity: 0, y: 24 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 'some' }}
+          initial={isMobile ? false : { opacity: 0, y: 24 }}
+          whileInView={isMobile ? undefined : { opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: '-80px' }}
           transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-          className="text-center font-extrabold text-3xl sm:text-5xl tracking-[-0.03em] text-[#F4F1EA] mb-12 sm:mb-16"
+          className="text-center font-extrabold text-2xl sm:text-5xl tracking-[-0.03em] text-[#F4F1EA] mb-8 sm:mb-16"
         >
           {labels.heading}
         </motion.h2>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 sm:gap-10 lg:gap-8 items-center">
           {/* Left Column: Identity & Primary Action */}
           <motion.div
-            initial={{ opacity: 0, x: -24 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, amount: 'some' }}
+            initial={isMobile ? false : { opacity: 0, x: -24 }}
+            whileInView={isMobile ? undefined : { opacity: 1, x: 0 }}
+            viewport={{ once: true, margin: '-80px' }}
             transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
-            className="lg:col-span-4 space-y-5 text-center lg:text-left order-2 lg:order-1"
+            className="lg:col-span-4 space-y-4 sm:space-y-5 text-center lg:text-left order-2 lg:order-1"
           >
-            <h3 className="font-extrabold text-3xl sm:text-4xl leading-[1.1] tracking-[-0.03em] text-[#F4F1EA]">
-              <span className="text-[#499F78] block text-xl sm:text-2xl font-bold mb-1">
+            <h3 className="font-extrabold text-2xl sm:text-4xl leading-[1.1] tracking-[-0.03em] text-[#F4F1EA]">
+              <span className="text-[#499F78] block text-lg sm:text-2xl font-bold mb-1">
                 {labels.greeting}
               </span>
               Yosanda Rifky
@@ -242,9 +248,9 @@ export function AboutSection({ labels, onExplorePortfolio }: AboutSectionProps) 
 
           {/* Center Column: Alpha-Masked Cutout Portrait (scan active ONLY on opaque silhouette pixels) */}
           <motion.div
-            initial={{ opacity: 0, scale: 0.96 }}
-            whileInView={{ opacity: 1, scale: 1 }}
-            viewport={{ once: true, amount: 'some' }}
+            initial={isMobile ? false : { opacity: 0, scale: 0.96 }}
+            whileInView={isMobile ? undefined : { opacity: 1, scale: 1 }}
+            viewport={{ once: true, margin: '-80px' }}
             transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
             style={{ perspective: '900px' }}
             className="lg:col-span-4 flex flex-col items-center order-1 lg:order-2"
@@ -272,7 +278,7 @@ export function AboutSection({ labels, onExplorePortfolio }: AboutSectionProps) 
                 transform: `rotateX(${tiltX}deg) rotateY(${tiltY}deg)`,
                 transition: 'transform 180ms ease-out',
               }}
-              className={`relative w-full max-w-[300px] sm:max-w-[340px] aspect-[4/5] select-none group bg-transparent will-change-transform ${
+              className={`relative w-full max-w-[235px] min-[390px]:max-w-[255px] sm:max-w-[340px] aspect-[4/5] select-none group bg-transparent will-change-transform ${
                 isHoveringSubject || activeLens ? 'cursor-crosshair' : 'cursor-default'
               }`}
             >
@@ -356,19 +362,25 @@ export function AboutSection({ labels, onExplorePortfolio }: AboutSectionProps) 
               </div>
             </div>
 
-            <div className="mt-3 flex items-center gap-2 font-mono-tech text-[11px] text-[#9FB0A6] text-center">
+            <div className="mt-2.5 sm:mt-3 flex items-center gap-1.5 sm:gap-2 font-mono-tech text-[10.5px] sm:text-[11px] text-[#9FB0A6] text-center">
               <Sparkles className="w-3.5 h-3.5 text-[#D97736] shrink-0" />
-              <span>{pinnedScan ? labels.lensHintLocked : labels.lensHintIdle}</span>
+              <span>
+                {isMobile
+                  ? mobileLensHint
+                  : pinnedScan
+                    ? labels.lensHintLocked
+                    : labels.lensHintIdle}
+              </span>
             </div>
           </motion.div>
 
           {/* Right Column: Narrative & Explore CTA */}
           <motion.div
-            initial={{ opacity: 0, x: 24 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, amount: 'some' }}
+            initial={isMobile ? false : { opacity: 0, x: 24 }}
+            whileInView={isMobile ? undefined : { opacity: 1, x: 0 }}
+            viewport={{ once: true, margin: '-80px' }}
             transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
-            className="lg:col-span-4 space-y-5 text-center lg:text-left order-3"
+            className="lg:col-span-4 space-y-4 sm:space-y-5 text-center lg:text-left order-3"
           >
             <p className="text-sm sm:text-[15px] leading-relaxed text-[#D7DFD9]">
               {labels.bio1}

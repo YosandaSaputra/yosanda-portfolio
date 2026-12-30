@@ -193,15 +193,15 @@ export function FieldMapContact({ labels, sites, onOpenProject }: FieldMapContac
   return (
     <section
       id="contact"
-      className="relative scroll-mt-20 bg-topo-light text-[#13221B] pt-14 pb-16 sm:pt-20 sm:pb-20 px-5 sm:px-8 border-t border-[#13221B]/10"
+      className="relative scroll-mt-20 bg-topo-light text-[#13221B] pt-12 pb-12 sm:pt-20 sm:pb-20 px-4 sm:px-8 border-t border-[#13221B]/10"
     >
-      <div className="max-w-6xl mx-auto space-y-12">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-          <div className="space-y-1.5">
-            <h2 className="font-extrabold text-3xl sm:text-5xl tracking-[-0.03em] text-[#13221B]">
+      <div className="max-w-6xl mx-auto space-y-8 sm:space-y-12">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3.5 sm:gap-4">
+          <div className="space-y-1 sm:space-y-1.5">
+            <h2 className="font-extrabold text-2xl sm:text-5xl tracking-[-0.03em] text-[#13221B]">
               {labels.heading}
             </h2>
-            <p className="text-sm sm:text-base text-[#485B51] max-w-xl">{labels.sub}</p>
+            <p className="text-xs sm:text-base text-[#485B51] max-w-xl">{labels.sub}</p>
           </div>
           <a
             href={PROFILE.cvUrl}
@@ -300,7 +300,7 @@ export function FieldMapContact({ labels, sites, onOpenProject }: FieldMapContac
               </div>
             </div>
 
-            <div className="relative h-[300px] sm:h-[340px] w-full z-10">
+            <div className="relative h-[250px] sm:h-[340px] w-full z-10">
               <div ref={mapContainerRef} className="w-full h-full" />
               {/* Scroll-safe shield on mobile while map is locked so page scrolling never gets hijacked */}
               {!mapDragEnabled && (
@@ -346,8 +346,8 @@ export function FieldMapContact({ labels, sites, onOpenProject }: FieldMapContac
             </div>
           </div>
 
-          <div className="lg:col-span-5 flex flex-col gap-6">
-            <div className="rounded-3xl bg-white border border-[#13221B]/12 p-6 shadow-[0_14px_38px_rgba(19,34,27,0.06)] space-y-5">
+          <div className="lg:col-span-5 flex flex-col gap-5 sm:gap-6">
+            <div className="rounded-2xl sm:rounded-3xl bg-white border border-[#13221B]/12 p-4 sm:p-6 shadow-[0_14px_38px_rgba(19,34,27,0.06)] space-y-4 sm:space-y-5">
               <div>
                 <h3 className="font-bold text-xl tracking-[-0.02em] text-[#13221B]">
                   {labels.formTitle}
@@ -415,7 +415,7 @@ export function FieldMapContact({ labels, sites, onOpenProject }: FieldMapContac
               </form>
             </div>
 
-            <div className="rounded-3xl bg-white border border-[#13221B]/12 p-6 shadow-[0_14px_38px_rgba(19,34,27,0.06)] space-y-4">
+            <div className="rounded-2xl sm:rounded-3xl bg-white border border-[#13221B]/12 p-4 sm:p-6 shadow-[0_14px_38px_rgba(19,34,27,0.06)] space-y-4">
               <div className="flex items-center justify-between gap-2 p-3 rounded-xl bg-[#F5F3EC] border border-[#13221B]/10">
                 <div className="min-w-0">
                   <div className="font-mono-tech text-[10px] uppercase tracking-wider text-[#5A6E63]">
@@ -428,51 +428,51 @@ export function FieldMapContact({ labels, sites, onOpenProject }: FieldMapContac
                 <button
                   type="button"
                   onClick={handleCopyEmail}
-                  className="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#13221B] hover:bg-[#1E4D3B] active:scale-95 text-[#F4F1EA] text-xs font-semibold transition-all cursor-pointer"
+                  className="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#13221B] hover:bg-[#1E4D3B] active:scale-95 text-[#F4F1EA] text-xs font-semibold transition-all touch-manipulation cursor-pointer"
                 >
                   {copied ? <Check className="w-3.5 h-3.5 text-[#499F78]" /> : <Copy className="w-3.5 h-3.5" />}
                   <span>{copied ? labels.copied : labels.copy}</span>
                 </button>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <div className="grid grid-cols-3 gap-2">
                 <a
                   href={PROFILE.linkedin}
                   target="_blank"
                   rel="noreferrer"
-                  className="flex items-center justify-between gap-1 px-3 py-2.5 rounded-xl bg-[#FAF8F3] hover:bg-[#1E4D3B] hover:text-[#F4F1EA] border border-[#13221B]/10 text-xs font-semibold transition-colors"
+                  className="flex items-center justify-center sm:justify-between gap-1 px-2 sm:px-3 py-2.5 rounded-xl bg-[#FAF8F3] hover:bg-[#1E4D3B] hover:text-[#F4F1EA] border border-[#13221B]/10 text-[11px] sm:text-xs font-semibold transition-colors touch-manipulation"
                 >
-                  <span className="inline-flex items-center gap-1.5 truncate">
+                  <span className="inline-flex items-center gap-1 sm:gap-1.5 truncate">
                     <Linkedin className="w-3.5 h-3.5 shrink-0" />
                     LinkedIn
                   </span>
-                  <ArrowUpRight className="w-3.5 h-3.5 opacity-60 shrink-0" />
+                  <ArrowUpRight className="hidden sm:block w-3.5 h-3.5 opacity-60 shrink-0" />
                 </a>
 
                 <a
                   href={PROFILE.github}
                   target="_blank"
                   rel="noreferrer"
-                  className="flex items-center justify-between gap-1 px-3 py-2.5 rounded-xl bg-[#FAF8F3] hover:bg-[#1E4D3B] hover:text-[#F4F1EA] border border-[#13221B]/10 text-xs font-semibold transition-colors"
+                  className="flex items-center justify-center sm:justify-between gap-1 px-2 sm:px-3 py-2.5 rounded-xl bg-[#FAF8F3] hover:bg-[#1E4D3B] hover:text-[#F4F1EA] border border-[#13221B]/10 text-[11px] sm:text-xs font-semibold transition-colors touch-manipulation"
                 >
-                  <span className="inline-flex items-center gap-1.5 truncate">
+                  <span className="inline-flex items-center gap-1 sm:gap-1.5 truncate">
                     <Github className="w-3.5 h-3.5 shrink-0" />
                     GitHub
                   </span>
-                  <ArrowUpRight className="w-3.5 h-3.5 opacity-60 shrink-0" />
+                  <ArrowUpRight className="hidden sm:block w-3.5 h-3.5 opacity-60 shrink-0" />
                 </a>
 
                 <a
                   href={PROFILE.instagram}
                   target="_blank"
                   rel="noreferrer"
-                  className="flex items-center justify-between gap-1 px-3 py-2.5 rounded-xl bg-[#FAF8F3] hover:bg-[#1E4D3B] hover:text-[#F4F1EA] border border-[#13221B]/10 text-xs font-semibold transition-colors"
+                  className="flex items-center justify-center sm:justify-between gap-1 px-2 sm:px-3 py-2.5 rounded-xl bg-[#FAF8F3] hover:bg-[#1E4D3B] hover:text-[#F4F1EA] border border-[#13221B]/10 text-[11px] sm:text-xs font-semibold transition-colors touch-manipulation"
                 >
-                  <span className="inline-flex items-center gap-1.5 truncate">
+                  <span className="inline-flex items-center gap-1 sm:gap-1.5 truncate">
                     <Instagram className="w-3.5 h-3.5 shrink-0" />
                     Instagram
                   </span>
-                  <ArrowUpRight className="w-3.5 h-3.5 opacity-60 shrink-0" />
+                  <ArrowUpRight className="hidden sm:block w-3.5 h-3.5 opacity-60 shrink-0" />
                 </a>
               </div>
             </div>

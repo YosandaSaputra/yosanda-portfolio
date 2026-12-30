@@ -29,28 +29,28 @@ export function TimelineCapabilities({
   const [activeCapability, setActiveCapability] = useState<number | null>(null);
 
   return (
-    <section className="relative bg-[#0B1410] py-16 sm:py-24 px-5 sm:px-8 border-t border-[#F4F1EA]/8">
-      <div className="max-w-6xl mx-auto space-y-20">
+    <section className="relative bg-[#0B1410] py-12 sm:py-24 px-4 sm:px-8 border-t border-[#F4F1EA]/8">
+      <div className="max-w-6xl mx-auto space-y-12 sm:space-y-20">
         {/* Split Education & Experience Timeline */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-10 items-start">
           {/* Education Column */}
-          <div className="lg:col-span-5 space-y-6">
-            <div className="flex items-center gap-3">
+          <div className="lg:col-span-5 space-y-4 sm:space-y-6">
+            <div className="flex items-center gap-2.5 sm:gap-3">
               <GraduationCap className="w-5 h-5 text-[#499F78]" />
-              <h3 className="font-extrabold text-2xl sm:text-3xl tracking-[-0.03em] text-[#F4F1EA]">
+              <h3 className="font-extrabold text-xl sm:text-3xl tracking-[-0.03em] text-[#F4F1EA]">
                 {labels.education}
               </h3>
             </div>
 
-            <div className="relative pl-5 space-y-6 before:content-[''] before:absolute before:left-[9px] before:top-3 before:bottom-3 before:w-px before:bg-[#F4F1EA]/15">
+            <div className="relative pl-5 space-y-4 sm:space-y-6 before:content-[''] before:absolute before:left-[9px] before:top-3 before:bottom-3 before:w-px before:bg-[#F4F1EA]/15">
               {education.map((edu) => (
                 <motion.article
                   key={edu.id}
-                  initial={{ opacity: 0, y: 18 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, amount: 'some' }}
+                  initial={isMobile ? false : { opacity: 0, y: 18 }}
+                  whileInView={isMobile ? undefined : { opacity: 1, y: 0 }}
+                  viewport={{ once: true, margin: '-60px' }}
                   transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
-                  className="relative rounded-2xl bg-[#111E18]/90 border border-[#F4F1EA]/10 p-5 hover:border-[#499F78]/40 transition-colors"
+                  className="relative rounded-2xl bg-[#111E18]/90 border border-[#F4F1EA]/10 p-4 sm:p-5 hover:border-[#499F78]/40 transition-colors"
                 >
                   <span className="absolute -left-[25px] top-6 w-5 h-5 rounded-full bg-[#0B1410] border-2 border-[#499F78] flex items-center justify-center font-mono-tech text-[10px] font-semibold text-[#F4F1EA]">
                     {edu.id}
@@ -73,11 +73,11 @@ export function TimelineCapabilities({
           </div>
 
           {/* Experience Column (Scrollable Interactive Rail) */}
-          <div className="lg:col-span-7 space-y-6">
+          <div className="lg:col-span-7 space-y-4 sm:space-y-6">
             <div className="flex items-center justify-between gap-4">
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-2.5 sm:gap-3">
                 <Compass className="w-5 h-5 text-[#D97736]" />
-                <h3 className="font-extrabold text-2xl sm:text-3xl tracking-[-0.03em] text-[#F4F1EA]">
+                <h3 className="font-extrabold text-xl sm:text-3xl tracking-[-0.03em] text-[#F4F1EA]">
                   {labels.experience}
                 </h3>
               </div>
@@ -87,11 +87,11 @@ export function TimelineCapabilities({
             </div>
 
             <div className="relative">
-              <div className="timeline-scroll lg:max-h-[430px] lg:overflow-y-auto lg:pr-3 space-y-4">
+              <div className="timeline-scroll lg:max-h-[430px] lg:overflow-y-auto lg:pr-3 space-y-3 sm:space-y-4">
                 {experiences.map((exp, idx) => (
                   <article
                     key={exp.id}
-                    className={`group rounded-2xl bg-[#111E18]/85 border border-[#F4F1EA]/10 hover:border-[#499F78]/45 active:border-[#499F78]/50 p-4 sm:p-5 transition-colors ${
+                    className={`group rounded-2xl bg-[#111E18]/85 border border-[#F4F1EA]/10 hover:border-[#499F78]/45 p-3.5 sm:p-5 transition-colors ${
                       !showAllMobileExp && idx >= 3 ? 'hidden lg:block' : 'block'
                     }`}
                   >
@@ -147,15 +147,15 @@ export function TimelineCapabilities({
         </div>
 
         {/* Core Capabilities Matrix */}
-        <div className="pt-4 space-y-8">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#F4F1EA]/10 pb-5">
-            <h3 className="font-extrabold text-2xl sm:text-3xl tracking-[-0.03em] text-[#F4F1EA]">
+        <div className="pt-2 sm:pt-4 space-y-5 sm:space-y-8">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2.5 sm:gap-4 border-b border-[#F4F1EA]/10 pb-4 sm:pb-5">
+            <h3 className="font-extrabold text-xl sm:text-3xl tracking-[-0.03em] text-[#F4F1EA]">
               {labels.capabilities}
             </h3>
-            <p className="text-sm text-[#9FB0A6] max-w-md">{labels.capabilitiesSub}</p>
+            <p className="text-xs sm:text-sm text-[#9FB0A6] max-w-md">{labels.capabilitiesSub}</p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
             {capabilities.map((group, idx) => {
               const Icon = CAPABILITY_ICONS[idx % CAPABILITY_ICONS.length];
               if (!isMobile) {
@@ -192,7 +192,7 @@ export function TimelineCapabilities({
 
               const isSelected = activeCapability === idx;
               return (
-                <motion.div
+                <div
                   key={group.title}
                   role="button"
                   tabIndex={0}
@@ -203,34 +203,35 @@ export function TimelineCapabilities({
                       setActiveCapability((prev) => (prev === idx ? null : idx));
                     }
                   }}
-                  animate={isSelected ? { y: -4, scale: 1.015 } : { y: 0, scale: 1 }}
-                  whileTap={{ scale: 0.985 }}
-                  transition={{ type: 'spring', stiffness: 300, damping: 24 }}
-                  className={`rounded-2xl bg-[#111E18]/85 border p-5 sm:p-6 flex flex-col justify-between gap-5 transition-colors touch-manipulation cursor-pointer select-none ${
+                  className={`rounded-2xl bg-[#111E18]/88 border p-4 flex flex-col justify-between gap-3 transition-[border-color,transform] duration-200 active:scale-[0.99] touch-manipulation cursor-pointer select-none ${
                     isSelected
-                      ? 'border-[#499F78]/70 shadow-[0_14px_34px_rgba(73,159,120,0.18)]'
-                      : 'border-[#F4F1EA]/10 hover:border-[#499F78]/40'
+                      ? 'border-[#499F78]/70 shadow-[0_10px_24px_rgba(73,159,120,0.16)]'
+                      : 'border-[#F4F1EA]/10'
                   }`}
                 >
-                  <div className="space-y-3">
-                    <div
-                      className={`w-10 h-10 rounded-xl border flex items-center justify-center transition-colors ${
-                        isSelected
-                          ? 'bg-[#2D6A4F] border-[#499F78] text-[#F4F1EA]'
-                          : 'bg-[#1A2E24] border-[#499F78]/35 text-[#499F78]'
-                      }`}
-                    >
-                      <Icon className="w-5 h-5" />
+                  <div className="space-y-2">
+                    <div className="flex items-center gap-3">
+                      <div
+                        className={`shrink-0 w-9 h-9 rounded-xl border flex items-center justify-center transition-colors ${
+                          isSelected
+                            ? 'bg-[#2D6A4F] border-[#499F78] text-[#F4F1EA]'
+                            : 'bg-[#1A2E24] border-[#499F78]/35 text-[#499F78]'
+                        }`}
+                      >
+                        <Icon className="w-4 h-4" />
+                      </div>
+                      <h4 className="font-bold text-base text-[#F4F1EA] leading-snug">
+                        {group.title}
+                      </h4>
                     </div>
-                    <h4 className="font-bold text-lg text-[#F4F1EA]">{group.title}</h4>
-                    <p className="text-sm leading-relaxed text-[#A8B8AF]">{group.summary}</p>
+                    <p className="text-[13px] leading-relaxed text-[#A8B8AF]">{group.summary}</p>
                   </div>
 
-                  <div className="flex flex-wrap gap-2 pt-2 border-t border-[#F4F1EA]/8">
+                  <div className="flex flex-wrap gap-1.5 pt-2 border-t border-[#F4F1EA]/8">
                     {group.tools.map((tool) => (
                       <span
                         key={tool}
-                        className={`font-mono-tech text-[11px] px-2.5 py-1 rounded-md bg-[#0B1410] border transition-colors ${
+                        className={`font-mono-tech text-[10.5px] px-2 py-0.5 rounded-md bg-[#0B1410] border transition-colors ${
                           isSelected
                             ? 'border-[#499F78]/45 text-[#F4F1EA]'
                             : 'border-[#F4F1EA]/12 text-[#D5DFD8]'
@@ -240,7 +241,7 @@ export function TimelineCapabilities({
                       </span>
                     ))}
                   </div>
-                </motion.div>
+                </div>
               );
             })}
           </div>

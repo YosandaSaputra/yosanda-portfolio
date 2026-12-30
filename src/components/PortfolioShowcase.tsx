@@ -81,21 +81,21 @@ export function PortfolioShowcase({
   return (
     <section
       id="portfolio"
-      className="relative scroll-mt-20 bg-topo-light text-[#13221B] pt-8 pb-20 sm:pt-14 sm:pb-28 px-5 sm:px-8"
+      className="relative scroll-mt-20 bg-topo-light text-[#13221B] pt-6 pb-16 sm:pt-14 sm:pb-28 px-4 sm:px-8"
     >
-      <div className="max-w-6xl mx-auto space-y-12">
-        <div className="flex flex-col items-center text-center space-y-6">
-          <div className="space-y-2 max-w-2xl">
-            <h2 className="font-extrabold text-3xl sm:text-5xl tracking-[-0.03em] text-[#13221B]">
+      <div className="max-w-6xl mx-auto space-y-8 sm:space-y-12">
+        <div className="flex flex-col items-center text-center space-y-4 sm:space-y-6">
+          <div className="space-y-1.5 sm:space-y-2 max-w-2xl">
+            <h2 className="font-extrabold text-2xl sm:text-5xl tracking-[-0.03em] text-[#13221B]">
               {labels.heading}
             </h2>
-            <p className="text-sm sm:text-base text-[#485B51]">{labels.sub}</p>
+            <p className="text-xs sm:text-base text-[#485B51]">{labels.sub}</p>
           </div>
 
           <div
             role="tablist"
             aria-label="Portfolio categories"
-            className="inline-flex flex-wrap justify-center items-center gap-1.5 p-1.5 rounded-2xl bg-white/90 border border-[#13221B]/12 shadow-[0_10px_30px_rgba(19,34,27,0.08)]"
+            className="inline-flex flex-wrap justify-center items-center gap-1 sm:gap-1.5 p-1 sm:p-1.5 rounded-2xl bg-white/90 border border-[#13221B]/12 shadow-[0_10px_30px_rgba(19,34,27,0.08)]"
           >
             {tabs.map((tab) => {
               const Icon = tab.icon;
@@ -107,7 +107,7 @@ export function PortfolioShowcase({
                   role="tab"
                   aria-selected={isSelected}
                   onClick={() => onTabChange(tab.id)}
-                  className={`relative flex items-center gap-2 px-5 sm:px-7 py-2.5 rounded-xl text-sm font-semibold transition-colors cursor-pointer ${
+                  className={`relative flex items-center gap-1.5 sm:gap-2 px-3 sm:px-7 py-2 sm:py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-colors touch-manipulation cursor-pointer ${
                     isSelected
                       ? 'text-[#F4F1EA]'
                       : 'text-[#394D43] hover:text-[#13221B]'
@@ -120,7 +120,7 @@ export function PortfolioShowcase({
                       className="absolute inset-0 rounded-xl bg-[#1E4D3B] shadow-[0_6px_18px_rgba(30,77,59,0.3)]"
                     />
                   )}
-                  <Icon className="relative z-10 w-4 h-4" />
+                  <Icon className="relative z-10 w-3.5 h-3.5 sm:w-4 sm:h-4" />
                   <span className="relative z-10">{tab.label}</span>
                 </button>
               );
@@ -156,7 +156,7 @@ export function PortfolioShowcase({
                       key={chip.id}
                       type="button"
                       onClick={() => setDisciplineFilter(chip.id)}
-                      className={`inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium border transition-colors active:scale-95 touch-manipulation cursor-pointer ${
+                      className={`inline-flex items-center gap-1.5 px-3 sm:px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium border transition-colors active:scale-95 touch-manipulation cursor-pointer ${
                         isActive
                           ? 'bg-[#13221B] text-[#F4F1EA] border-[#13221B]'
                           : 'bg-white/85 text-[#394D43] border-[#13221B]/12 hover:border-[#1E4D3B]/45 hover:text-[#13221B]'
@@ -175,11 +175,11 @@ export function PortfolioShowcase({
                 })}
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-7">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-7">
                 {filteredProjects.map((project) => (
                   <article
                     key={project.id}
-                    className="group rounded-3xl bg-white border border-[#13221B]/12 overflow-hidden shadow-[0_14px_38px_rgba(19,34,27,0.06)] hover:shadow-[0_22px_52px_rgba(19,34,27,0.12)] hover:border-[#1E4D3B]/40 transition-[border-color,box-shadow] duration-200 flex flex-col"
+                    className="group rounded-2xl sm:rounded-3xl bg-white border border-[#13221B]/12 overflow-hidden shadow-[0_14px_38px_rgba(19,34,27,0.06)] hover:shadow-[0_22px_52px_rgba(19,34,27,0.12)] hover:border-[#1E4D3B]/40 transition-[border-color,box-shadow] duration-200 flex flex-col"
                   >
                     <button
                       type="button"
@@ -210,18 +210,18 @@ export function PortfolioShowcase({
                       </div>
                     </button>
 
-                    <div className="p-6 flex-1 flex flex-col justify-between gap-5">
-                      <div className="space-y-2.5">
+                    <div className="p-4 sm:p-6 flex-1 flex flex-col justify-between gap-4 sm:gap-5">
+                      <div className="space-y-2 sm:space-y-2.5">
                         <div className="flex flex-col min-[400px]:flex-row min-[400px]:items-baseline justify-between gap-1 min-[400px]:gap-3">
-                          <h3 className="font-extrabold text-xl sm:text-2xl tracking-[-0.025em] text-[#13221B]">
+                          <h3 className="font-extrabold text-lg sm:text-2xl tracking-[-0.025em] text-[#13221B]">
                             {project.title}
                           </h3>
                           <span className="font-mono-tech text-[11px] text-[#5A6E63] shrink-0">
                             {project.category}
                           </span>
                         </div>
-                        <p className="text-sm font-medium text-[#1E4D3B]">{project.subtitle}</p>
-                        <p className="text-sm leading-relaxed text-[#485B51]">{project.shortDesc}</p>
+                        <p className="text-xs sm:text-sm font-medium text-[#1E4D3B]">{project.subtitle}</p>
+                        <p className="text-[13px] sm:text-sm leading-relaxed text-[#485B51]">{project.shortDesc}</p>
                       </div>
 
                       <div className="space-y-4">
@@ -291,7 +291,7 @@ export function PortfolioShowcase({
               {(activeTab === 'certificates' ? certificates : honors).map((item) => (
                 <article
                   key={item.id}
-                  className="group rounded-3xl bg-white border border-[#13221B]/12 overflow-hidden shadow-[0_14px_38px_rgba(19,34,27,0.06)] hover:border-[#1E4D3B]/45 transition-[border-color,box-shadow] duration-200 flex flex-col"
+                  className="group rounded-2xl sm:rounded-3xl bg-white border border-[#13221B]/12 overflow-hidden shadow-[0_14px_38px_rgba(19,34,27,0.06)] hover:border-[#1E4D3B]/45 transition-[border-color,box-shadow] duration-200 flex flex-col"
                 >
                   <button
                     type="button"
@@ -316,13 +316,13 @@ export function PortfolioShowcase({
                     )}
                   </button>
 
-                  <div className="p-6 flex-1 flex flex-col justify-between gap-4">
+                  <div className="p-4 sm:p-6 flex-1 flex flex-col justify-between gap-3.5 sm:gap-4">
                     <div className="space-y-1.5">
-                      <h3 className="font-bold text-lg sm:text-xl tracking-[-0.02em] text-[#13221B] leading-snug">
+                      <h3 className="font-bold text-base sm:text-xl tracking-[-0.02em] text-[#13221B] leading-snug">
                         {item.title}
                       </h3>
-                      <p className="text-sm font-medium text-[#1E4D3B]">{item.issuer}</p>
-                      <p className="text-sm leading-relaxed text-[#485B51] pt-1">{item.summary}</p>
+                      <p className="text-xs sm:text-sm font-medium text-[#1E4D3B]">{item.issuer}</p>
+                      <p className="text-[13px] sm:text-sm leading-relaxed text-[#485B51] pt-1">{item.summary}</p>
                     </div>
 
                     <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-[#13221B]/10 font-mono-tech text-xs text-[#5A6E63]">

@@ -2,7 +2,6 @@ import { useState, useRef, useEffect } from 'react';
 import {
   motion,
   useScroll,
-  useSpring,
   useTransform,
   AnimatePresence,
   type MotionValue,
@@ -133,28 +132,14 @@ function DesktopFieldPlateCard({ photo, index, spreadProgress, onSelect }: Field
 
 /**
  * Dedicated Mobile Fieldwork Collage (<640px — identical on iOS & Android):
- * Separates scroll wrapper from button to prevent double-tap / hover lock on touch devices.
+ * Zero JS scroll-scrubbing so mobile scrolling stays locked at 60/120fps even in Low Power Mode.
+ * Subtle editorial tilt per card with clean 2-column portrait proportions and instant 1-tap lightbox.
  */
 function MobileFieldworkCollage({ labels, photos }: FieldworkCollageProps) {
-  const sectionRef = useRef<HTMLDivElement>(null);
   const [selectedPhotoId, setSelectedPhotoId] = useState<string | null>(null);
   const selectedPhoto = selectedPhotoId
     ? photos.find((p) => p.id === selectedPhotoId) ?? null
     : null;
-
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ['start 95%', 'center 58%'],
-  });
-
-  const smoothScroll = useSpring(scrollYProgress, {
-    stiffness: 420,
-    damping: 42,
-    mass: 1,
-    restDelta: 0.0005,
-  });
-
-  const spreadProgress = useTransform(smoothScroll, [0.05, 0.92], [0, 1]);
 
   useEffect(() => {
     if (!selectedPhotoId) return;
@@ -170,81 +155,57 @@ function MobileFieldworkCollage({ labels, photos }: FieldworkCollageProps) {
   }, [selectedPhotoId]);
 
   return (
-    <section
-      ref={sectionRef}
-      className="relative bg-topo-light text-[#13221B] py-16 px-5 border-t border-[#13221B]/10 overflow-x-clip"
-    >
-      <div className="max-w-6xl mx-auto space-y-10">
-        <div className="flex flex-col gap-3">
-          <div className="space-y-1.5">
-            <h2 className="font-extrabold text-3xl tracking-[-0.03em] text-[#13221B]">
+    <section className="relative bg-topo-light text-[#13221B] py-12 px-4 border-t border-[#13221B]/10 overflow-x-clip">
+      <div className="max-w-6xl mx-auto space-y-7">
+        <div className="flex flex-col gap-2">
+          <div className="space-y-1">
+            <h2 className="font-extrabold text-2xl tracking-[-0.03em] text-[#13221B]">
               {labels.heading}
             </h2>
-            <p className="text-sm text-[#485B51]">{labels.sub}</p>
+            <p className="text-xs leading-relaxed text-[#485B51]">{labels.sub}</p>
           </div>
-          <span className="font-mono-tech text-xs text-[#5A6E63]">{labels.hint}</span>
+          <span className="font-mono-tech text-[11px] text-[#5A6E63]">{labels.hint}</span>
         </div>
 
-        <div className="grid grid-cols-2 gap-4 pb-4">
-          {photos.map((photo, idx) => (
-            <MobileFieldPlateCard
-              key={photo.id}
-              photo={photo}
-              index={idx}
-              spreadProgress={spreadProgress}
-              onSelect={() => setSelectedPhotoId(photo.id)}
-            />
-          ))}
+        <div className="grid grid-cols-2 gap-3">
+          {photos.map((photo) => {
+            const subtleRot = Number((photo.rotate * 0.45).toFixed(2));
+            return (
+              <button
+                key={photo.id}
+                type="button"
+                onClick={() => setSelectedPhotoId(photo.id)}
+                style={{ transform: `rotate(${subtleRot}deg)` }}
+                className="block w-full text-left bg-white p-1.5 rounded-2xl border border-[#13221B]/12 shadow-[0_10px_24px_rgba(19,34,27,0.09)] active:scale-[0.98] transition-transform duration-150 touch-manipulation cursor-pointer"
+              >
+                <div className="pointer-events-none aspect-[4/5] w-full rounded-xl overflow-hidden bg-[#111E18]">
+                  <img
+                    src={photo.src}
+                    alt={photo.caption}
+                    loading="eager"
+                    decoding="async"
+                    className="w-full h-full object-cover object-center"
+                  />
+                </div>
+                <div className="pointer-events-none pt-2 pb-1 px-1 space-y-0.5">
+                  <div className="font-bold text-[11.5px] text-[#13221B] truncate">
+                    {photo.caption}
+                  </div>
+                  <div className="flex items-center justify-between gap-1">
+                    <span className="text-[10px] text-[#485B51] truncate">{photo.location}</span>
+                    <span className="shrink-0 font-mono-tech text-[9.5px] text-[#B55D2D] font-medium">
+                      {photo.elevation}
+                    </span>
+                  </div>
+                </div>
+              </button>
+            );
+          })}
         </div>
       </div>
 
       <FieldLightbox selectedPhoto={selectedPhoto} onClose={() => setSelectedPhotoId(null)} />
     </section>
-  );
-}
-
-function MobileFieldPlateCard({ photo, index, spreadProgress, onSelect }: FieldPlateCardProps) {
-  const startY = (index % 2 === 0 ? 28 : 44) + photo.offsetY;
-  const y = useTransform(spreadProgress, [0, 1], [startY, photo.offsetY]);
-  const rotate = useTransform(spreadProgress, [0, 1], [photo.rotate * 1.9, photo.rotate]);
-  const scale = useTransform(spreadProgress, [0, 1], [0.94, 1]);
-
-  return (
-    <motion.div
-      style={{
-        y,
-        rotate,
-        scale,
-        backfaceVisibility: 'hidden',
-        WebkitBackfaceVisibility: 'hidden',
-      }}
-      className="relative transform-gpu will-change-transform"
-    >
-      <button
-        type="button"
-        onClick={onSelect}
-        className="group block w-full text-left bg-white p-2 rounded-2xl border border-[#13221B]/12 shadow-[0_14px_34px_rgba(19,34,27,0.1)] active:scale-[0.985] transition-transform duration-200 touch-manipulation cursor-pointer"
-      >
-        <div className="pointer-events-none aspect-[4/5] w-full rounded-xl overflow-hidden bg-[#111E18]">
-          <img
-            src={photo.src}
-            alt={photo.caption}
-            loading="eager"
-            decoding="async"
-            className="w-full h-full object-cover object-center"
-          />
-        </div>
-        <div className="pointer-events-none pt-2.5 pb-1 px-1 flex flex-col min-[380px]:flex-row items-start justify-between gap-1 min-[380px]:gap-2">
-          <div className="min-w-0 w-full">
-            <div className="font-bold text-xs text-[#13221B] truncate">{photo.caption}</div>
-            <div className="text-[11px] text-[#485B51] truncate">{photo.location}</div>
-          </div>
-          <span className="shrink-0 font-mono-tech text-[10px] text-[#B55D2D] font-medium min-[380px]:mt-0.5">
-            {photo.elevation}
-          </span>
-        </div>
-      </button>
-    </motion.div>
   );
 }
 

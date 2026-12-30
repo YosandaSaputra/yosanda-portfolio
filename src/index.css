@@ -111,3 +111,26 @@
 .leaflet-popup-close-button {
   color: #9fb0a6 !important;
 }
+
+/* Pure GPU compositor marquee for mobile transition (60/120fps even in iOS Low Power Mode) */
+@keyframes mobile-marquee-track {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.animate-mobile-marquee {
+  display: flex;
+  width: max-content;
+  animation: mobile-marquee-track 18s linear infinite;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-mobile-marquee {
+    animation: none;
+  }
+}
