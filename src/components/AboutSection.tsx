@@ -24,6 +24,7 @@ export function AboutSection({ labels, onExplorePortfolio }: AboutSectionProps) 
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== 'mouse' && e.buttons === 0 && !isScanning) return;
     updateLensFromClient(e.clientX, e.clientY);
   };
 
@@ -33,8 +34,13 @@ export function AboutSection({ labels, onExplorePortfolio }: AboutSectionProps) 
     const x = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
     const y = Math.max(0, Math.min(100, ((e.clientY - rect.top) / rect.height) * 100));
     if (e.pointerType !== 'mouse') {
+      try {
+        e.currentTarget.setPointerCapture(e.pointerId);
+      } catch {
+        // ignore pointer capture failure
+      }
       const dist = Math.hypot(x - lensPos.x, y - lensPos.y);
-      if (pinnedScan && dist < 12) {
+      if (pinnedScan && dist < 10) {
         setPinnedScan(false);
         setIsScanning(false);
         return;
@@ -46,6 +52,18 @@ export function AboutSection({ labels, onExplorePortfolio }: AboutSectionProps) 
     }
     setLensPos({ x, y });
     if (!isScanning) setIsScanning(true);
+  };
+
+  const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== 'mouse') {
+      try {
+        if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+          e.currentTarget.releasePointerCapture(e.pointerId);
+        }
+      } catch {
+        // ignore
+      }
+    }
   };
 
   const activeLens = isScanning || pinnedScan;
@@ -119,10 +137,15 @@ export function AboutSection({ labels, onExplorePortfolio }: AboutSectionProps) 
               ref={frameRef}
               onPointerDown={handlePointerDown}
               onPointerMove={handlePointerMove}
-              onPointerEnter={() => setIsScanning(true)}
-              onPointerLeave={() => setIsScanning(false)}
+              onPointerUp={handlePointerUp}
+              onPointerCancel={handlePointerUp}
+              onPointerEnter={(e) => {
+                if (e.pointerType === 'mouse') setIsScanning(true);
+              }}
+              onPointerLeave={(e) => {
+                if (e.pointerType === 'mouse') setIsScanning(false);
+              }}
               onClick={(e) => {
-                // On mouse click, toggle lock; on touch tap, tapping again near same spot unlocks
                 if (e.detail === 0 || window.matchMedia('(hover: hover)').matches) {
                   setPinnedScan((prev) => !prev);
                 }
@@ -140,9 +163,7 @@ export function AboutSection({ labels, onExplorePortfolio }: AboutSectionProps) 
                 transform: `rotateX(${tiltX}deg) rotateY(${tiltY}deg)`,
                 transition: 'transform 180ms ease-out',
               }}
-              className={`relative w-full max-w-[300px] sm:max-w-[340px] aspect-[4/5] cursor-crosshair select-none group bg-transparent will-change-transform ${
-                pinnedScan ? 'touch-pan-y' : ''
-              }`}
+              className="relative w-full max-w-[300px] sm:max-w-[340px] aspect-[4/5] cursor-crosshair select-none touch-none group bg-transparent will-change-transform"
             >
               {/* Base Transparent Portrait */}
               <img

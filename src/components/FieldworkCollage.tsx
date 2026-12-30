@@ -71,7 +71,7 @@ export function FieldworkCollage({ labels, photos }: FieldworkCollageProps) {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setSelectedPhotoId(null)}
-            className="fixed inset-0 z-[90] bg-[#0B1410]/88 backdrop-blur-md flex items-center justify-center p-4"
+            className="fixed inset-0 z-[90] bg-[#0B1410]/88 backdrop-blur-md flex items-center justify-center p-4 overscroll-contain"
             role="dialog"
             aria-modal="true"
           >
@@ -144,14 +144,14 @@ function FieldPlateCard({ photo, index, spreadProgress, onSelect }: FieldPlateCa
           className="w-full h-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
         />
       </div>
-      <div className="pt-3 pb-1 px-1 flex items-start justify-between gap-2">
-        <div className="min-w-0">
+      <div className="pt-2.5 pb-1 px-1 flex flex-col min-[380px]:flex-row items-start justify-between gap-1 min-[380px]:gap-2">
+        <div className="min-w-0 w-full">
           <div className="font-bold text-xs sm:text-sm text-[#13221B] truncate">
             {photo.caption}
           </div>
           <div className="text-[11px] text-[#485B51] truncate">{photo.location}</div>
         </div>
-        <span className="shrink-0 font-mono-tech text-[10px] text-[#B55D2D] font-medium mt-0.5">
+        <span className="shrink-0 font-mono-tech text-[10px] text-[#B55D2D] font-medium min-[380px]:mt-0.5">
           {photo.elevation}
         </span>
       </div>

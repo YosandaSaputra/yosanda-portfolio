@@ -11,37 +11,56 @@ interface HeroParallaxProps {
 
 export function HeroParallax({ labels, onScrollToAbout }: HeroParallaxProps) {
   const containerRef = useRef<HTMLDivElement>(null);
+  const tapOriginRef = useRef<{ x: number; y: number } | null>(null);
   const [canopyParted, setCanopyParted] = useState(false);
+
+  // offset ['start start', 'end end'] maps 0..1 EXACTLY to the sticky travel window
+  // so every animation completes cleanly right before sticky releases into #about (zero jank/stutter)
   const { scrollYProgress } = useScroll({
     target: containerRef,
-    offset: ['start start', 'end start'],
+    offset: ['start start', 'end end'],
   });
 
-  // Pure GPU-composited transforms (no CSS filter repaints, no 100dvh resize jank)
-  const bgScale = useTransform(scrollYProgress, [0, 0.85], [1, 1.07]);
-  const bgY = useTransform(scrollYProgress, [0, 1], ['0%', '6%']);
+  const bgScale = useTransform(scrollYProgress, [0, 1], [1, 1.07]);
+  const bgY = useTransform(scrollYProgress, [0, 1], ['0%', '5%']);
 
-  const textY = useTransform(scrollYProgress, [0, 0.55, 0.92], ['0%', '-14%', '-28%']);
-  const textOpacity = useTransform(scrollYProgress, [0, 0.12, 0.72, 0.96], [0.92, 1, 1, 0]);
-  const textScale = useTransform(scrollYProgress, [0, 0.55], [0.97, 1.04]);
+  const textY = useTransform(scrollYProgress, [0, 0.7, 1], ['0%', '-10%', '-18%']);
+  const textOpacity = useTransform(scrollYProgress, [0, 0.65, 0.96], [1, 1, 0]);
+  const textScale = useTransform(scrollYProgress, [0, 0.75], [0.98, 1.04]);
 
-  const subjectScale = useTransform(scrollYProgress, [0, 0.85], [1, 1.08]);
-  const subjectY = useTransform(scrollYProgress, [0, 1], ['0%', '5%']);
+  const subjectScale = useTransform(scrollYProgress, [0, 1], [1, 1.08]);
+  const subjectY = useTransform(scrollYProgress, [0, 1], ['0%', '4%']);
 
-  const canopyFade = useTransform(scrollYProgress, [0.58, 0.98], [0, 1]);
-  const hintOpacity = useTransform(scrollYProgress, [0, 0.18], [1, 0]);
+  // Dissolve cleanly to #0B1410 at the end of the sticky window so #about enters seamlessly
+  const canopyFade = useTransform(scrollYProgress, [0.68, 1], [0, 1]);
+  const hintOpacity = useTransform(scrollYProgress, [0, 0.28], [1, 0]);
+
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    tapOriginRef.current = { x: e.clientX, y: e.clientY };
+  };
+
+  const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    const start = tapOriginRef.current;
+    tapOriginRef.current = null;
+    if (!start) return;
+    // Ignore drags/scrolls — toggle canopy only on an intentional stationary tap
+    if (Math.hypot(e.clientX - start.x, e.clientY - start.y) < 10) {
+      setCanopyParted((prev) => !prev);
+    }
+  };
 
   return (
     <section
       id="home"
       ref={containerRef}
-      className="relative h-[145svh] sm:h-[195vh] w-full bg-[#0B1410]"
+      className="relative h-[155svh] sm:h-[185vh] w-full bg-[#0B1410]"
     >
       <div
-        onClick={() => setCanopyParted((prev) => !prev)}
+        onPointerDown={handlePointerDown}
+        onPointerUp={handlePointerUp}
         className="sticky top-0 h-[100svh] sm:h-screen w-full overflow-hidden"
       >
-        {/* Layer 1: Background Landscape (zero CSS filters on animated img for smooth 60fps mobile scroll) */}
+        {/* Layer 1: Background Landscape (zero CSS filters on animated img for 60fps mobile scroll) */}
         <motion.div
           style={{ scale: bgScale, y: bgY }}
           className="absolute inset-0 transform-gpu will-change-transform"
@@ -81,7 +100,7 @@ export function HeroParallax({ labels, onScrollToAbout }: HeroParallaxProps) {
           </motion.h1>
         </motion.div>
 
-        {/* Layer 3: Pixel-Aligned Foreground Subject Cutout (Bucket Hat + KEHUTANAN Jacket) */}
+        {/* Layer 3: Pixel-Aligned Foreground Subject Cutout */}
         <motion.div
           style={{ scale: subjectScale, y: subjectY }}
           className="absolute inset-0 z-20 pointer-events-none transform-gpu will-change-transform"
@@ -96,7 +115,7 @@ export function HeroParallax({ labels, onScrollToAbout }: HeroParallaxProps) {
           />
         </motion.div>
 
-        {/* Layer 3.5: Botanical Forest-Edge Framing (parts smoothly on scroll or tap) */}
+        {/* Layer 3.5: Botanical Forest-Edge Framing */}
         <HeroCanopyCurtain scrollYProgress={scrollYProgress} isParted={canopyParted} />
 
         {/* Bottom seamless dissolve into Dark Canopy About Section */}
@@ -118,6 +137,8 @@ export function HeroParallax({ labels, onScrollToAbout }: HeroParallaxProps) {
 
           <button
             type="button"
+            onPointerDown={(e) => e.stopPropagation()}
+            onPointerUp={(e) => e.stopPropagation()}
             onClick={(e) => {
               e.stopPropagation();
               onScrollToAbout();

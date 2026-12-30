@@ -96,11 +96,22 @@ export function App() {
       updateActive();
     }, 600);
 
+    // Automatically re-measure cached section offsets whenever mobile Timeline expands or filters change
+    let resizeObs: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== 'undefined') {
+      resizeObs = new ResizeObserver(() => {
+        measureOffsets();
+        updateActive();
+      });
+      resizeObs.observe(document.body);
+    }
+
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onResize, { passive: true });
     window.addEventListener('load', onResize, { passive: true });
     return () => {
       window.clearTimeout(remeasureTimer);
+      resizeObs?.disconnect();
       if (rafId) window.cancelAnimationFrame(rafId);
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onResize);
@@ -109,6 +120,10 @@ export function App() {
   }, [lang]);
 
   const scrollToSection = (id: NavSectionId) => {
+    if (id === 'home') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
     const el = document.getElementById(id);
     if (el) {
       el.scrollIntoView({ behavior: 'smooth', block: 'start' });

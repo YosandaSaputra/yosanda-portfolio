@@ -53,6 +53,7 @@ export function FieldMapContact({ labels, sites, onOpenProject }: FieldMapContac
       zoom: 7,
       scrollWheelZoom: false,
       dragging: !isTouchDevice,
+      touchZoom: !isTouchDevice,
       zoomControl: true,
     });
 
@@ -137,8 +138,10 @@ export function FieldMapContact({ labels, sites, onOpenProject }: FieldMapContac
     if (!map) return;
     if (mapDragEnabled) {
       map.dragging.enable();
+      map.touchZoom.enable();
     } else {
       map.dragging.disable();
+      map.touchZoom.disable();
     }
   }, [mapDragEnabled]);
 
@@ -247,54 +250,65 @@ export function FieldMapContact({ labels, sites, onOpenProject }: FieldMapContac
                 </button>
               </div>
 
-              <div className="inline-flex items-center p-0.5 rounded-full bg-white border border-[#13221B]/12 font-mono-tech text-[11px]">
+              <div className="flex flex-wrap items-center gap-2">
                 <button
                   type="button"
-                  onClick={() => setBasemapMode('topo')}
-                  className={`px-2.5 py-1 rounded-full transition-colors cursor-pointer ${
-                    basemapMode === 'topo'
-                      ? 'bg-[#13221B] text-[#F4F1EA]'
-                      : 'text-[#485B51] hover:text-[#13221B]'
+                  onClick={() => setMapDragEnabled((prev) => !prev)}
+                  className={`sm:hidden inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold border transition-all active:scale-95 cursor-pointer ${
+                    mapDragEnabled
+                      ? 'bg-[#D97736] text-[#F4F1EA] border-[#D97736]'
+                      : 'bg-white text-[#13221B] border-[#13221B]/16'
                   }`}
                 >
-                  {labels.topo}
+                  {mapDragEnabled ? (
+                    <>
+                      <Lock className="w-3 h-3" />
+                      <span>{labels.lockMap}</span>
+                    </>
+                  ) : (
+                    <>
+                      <Hand className="w-3 h-3 text-[#1E4D3B]" />
+                      <span>{labels.unlockMap}</span>
+                    </>
+                  )}
                 </button>
-                <button
-                  type="button"
-                  onClick={() => setBasemapMode('satellite')}
-                  className={`px-2.5 py-1 rounded-full transition-colors cursor-pointer ${
-                    basemapMode === 'satellite'
-                      ? 'bg-[#13221B] text-[#F4F1EA]'
-                      : 'text-[#485B51] hover:text-[#13221B]'
-                  }`}
-                >
-                  {labels.satellite}
-                </button>
+
+                <div className="inline-flex items-center p-0.5 rounded-full bg-white border border-[#13221B]/12 font-mono-tech text-[11px]">
+                  <button
+                    type="button"
+                    onClick={() => setBasemapMode('topo')}
+                    className={`px-2.5 py-1 rounded-full transition-colors cursor-pointer ${
+                      basemapMode === 'topo'
+                        ? 'bg-[#13221B] text-[#F4F1EA]'
+                        : 'text-[#485B51] hover:text-[#13221B]'
+                    }`}
+                  >
+                    {labels.topo}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setBasemapMode('satellite')}
+                    className={`px-2.5 py-1 rounded-full transition-colors cursor-pointer ${
+                      basemapMode === 'satellite'
+                        ? 'bg-[#13221B] text-[#F4F1EA]'
+                        : 'text-[#485B51] hover:text-[#13221B]'
+                    }`}
+                  >
+                    {labels.satellite}
+                  </button>
+                </div>
               </div>
             </div>
 
             <div className="relative h-[300px] sm:h-[340px] w-full z-10">
-              <div
-                ref={mapContainerRef}
-                className={`w-full h-full ${mapDragEnabled ? '' : 'touch-pan-y'}`}
-              />
-              <button
-                type="button"
-                onClick={() => setMapDragEnabled((prev) => !prev)}
-                className="sm:hidden absolute bottom-3 left-3 z-[400] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#13221B]/88 text-[#F4F1EA] text-[11px] font-semibold shadow-md backdrop-blur-sm border border-[#F4F1EA]/15 active:scale-95 transition-transform cursor-pointer"
-              >
-                {mapDragEnabled ? (
-                  <>
-                    <Lock className="w-3 h-3 text-[#D97736]" />
-                    <span>{labels.lockMap}</span>
-                  </>
-                ) : (
-                  <>
-                    <Hand className="w-3 h-3 text-[#499F78]" />
-                    <span>{labels.unlockMap}</span>
-                  </>
-                )}
-              </button>
+              <div ref={mapContainerRef} className="w-full h-full" />
+              {/* Scroll-safe shield on mobile while map is locked so page scrolling never gets hijacked */}
+              {!mapDragEnabled && (
+                <div
+                  aria-hidden="true"
+                  className="sm:hidden absolute inset-0 z-[1000] touch-pan-y bg-transparent"
+                />
+              )}
             </div>
 
             <div className="p-5 sm:p-6 bg-[#111E18] text-[#F4F1EA] flex-1 flex flex-col justify-between gap-4">
@@ -387,7 +401,7 @@ export function FieldMapContact({ labels, sites, onOpenProject }: FieldMapContac
 
                 <button
                   type="submit"
-                  className="w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#1E4D3B] hover:bg-[#2D6A4F] text-[#F4F1EA] text-sm font-semibold transition-colors cursor-pointer"
+                  className="w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#1E4D3B] hover:bg-[#2D6A4F] active:scale-[0.98] text-[#F4F1EA] text-sm font-semibold transition-all cursor-pointer"
                 >
                   <Send className="w-4 h-4" />
                   <span>{labels.sendBtn}</span>
@@ -414,7 +428,7 @@ export function FieldMapContact({ labels, sites, onOpenProject }: FieldMapContac
                 <button
                   type="button"
                   onClick={handleCopyEmail}
-                  className="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#13221B] hover:bg-[#1E4D3B] text-[#F4F1EA] text-xs font-semibold transition-colors cursor-pointer"
+                  className="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#13221B] hover:bg-[#1E4D3B] active:scale-95 text-[#F4F1EA] text-xs font-semibold transition-all cursor-pointer"
                 >
                   {copied ? <Check className="w-3.5 h-3.5 text-[#499F78]" /> : <Copy className="w-3.5 h-3.5" />}
                   <span>{copied ? labels.copied : labels.copy}</span>
@@ -465,7 +479,7 @@ export function FieldMapContact({ labels, sites, onOpenProject }: FieldMapContac
           </div>
         </div>
 
-        <footer className="pt-8 border-t border-[#13221B]/12 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#485B51]">
+        <footer className="pt-8 border-t border-[#13221B]/12 flex flex-col sm:flex-row items-center justify-between gap-2.5 text-center sm:text-left text-xs text-[#485B51]">
           <div>
             &copy; 2026 <strong className="text-[#13221B]">{PROFILE.name}</strong> —{' '}
             {labels.footerDegree}

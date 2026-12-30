@@ -214,7 +214,7 @@ export function PortfolioShowcase({
 
                   <div className="p-6 flex-1 flex flex-col justify-between gap-5">
                     <div className="space-y-2.5">
-                      <div className="flex items-baseline justify-between gap-3">
+                      <div className="flex flex-col min-[400px]:flex-row min-[400px]:items-baseline justify-between gap-1 min-[400px]:gap-3">
                         <h3 className="font-extrabold text-xl sm:text-2xl tracking-[-0.025em] text-[#13221B]">
                           {project.title}
                         </h3>
@@ -345,7 +345,7 @@ export function PortfolioShowcase({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setActiveDocId(null)}
-            className="fixed inset-0 z-[90] bg-[#0B1410]/88 backdrop-blur-md flex items-center justify-center p-4 sm:p-8"
+            className="fixed inset-0 z-[90] bg-[#0B1410]/88 backdrop-blur-md flex items-center justify-center p-4 sm:p-8 overscroll-contain"
             role="dialog"
             aria-modal="true"
             aria-label={activeDoc.title}

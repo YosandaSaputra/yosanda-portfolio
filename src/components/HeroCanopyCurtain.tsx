@@ -15,17 +15,17 @@ export function HeroCanopyCurtain({
   scrollYProgress,
   isParted = false,
 }: HeroCanopyCurtainProps) {
-  const leftX = useTransform(scrollYProgress, [0, 0.36], ['0%', '-82%']);
-  const rightX = useTransform(scrollYProgress, [0, 0.36], ['0%', '82%']);
-  const topY = useTransform(scrollYProgress, [0, 0.34], ['0%', '-58%']);
-  const canopyScale = useTransform(scrollYProgress, [0, 0.38], [1, 1.24]);
-  const canopyOpacity = useTransform(scrollYProgress, [0.08, 0.36], [1, 0]);
+  const leftX = useTransform(scrollYProgress, [0, 0.62], ['0%', '-82%']);
+  const rightX = useTransform(scrollYProgress, [0, 0.62], ['0%', '82%']);
+  const topY = useTransform(scrollYProgress, [0, 0.58], ['0%', '-58%']);
+  const canopyScale = useTransform(scrollYProgress, [0, 0.65], [1, 1.24]);
+  const canopyOpacity = useTransform(scrollYProgress, [0.12, 0.62], [1, 0]);
 
-  const mobLeftX = useTransform(scrollYProgress, [0, 0.32], ['0%', '-65%']);
-  const mobRightX = useTransform(scrollYProgress, [0, 0.32], ['0%', '65%']);
-  const mobTopY = useTransform(scrollYProgress, [0, 0.32], ['0%', '-55%']);
-  const mobBotY = useTransform(scrollYProgress, [0, 0.32], ['0%', '55%']);
-  const mobOpacity = useTransform(scrollYProgress, [0.06, 0.32], [1, 0]);
+  const mobLeftX = useTransform(scrollYProgress, [0, 0.58], ['0%', '-65%']);
+  const mobRightX = useTransform(scrollYProgress, [0, 0.58], ['0%', '65%']);
+  const mobTopY = useTransform(scrollYProgress, [0, 0.58], ['0%', '-55%']);
+  const mobBotY = useTransform(scrollYProgress, [0, 0.58], ['0%', '55%']);
+  const mobOpacity = useTransform(scrollYProgress, [0.1, 0.58], [1, 0]);
 
   const tapSpring = { type: 'spring' as const, stiffness: 210, damping: 24 };
 

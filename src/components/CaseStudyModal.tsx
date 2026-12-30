@@ -73,7 +73,7 @@ export function CaseStudyModal({ project, labels, onClose }: CaseStudyModalProps
             exit={{ opacity: 0, y: 16, scale: 0.98 }}
             transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
             onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-3xl bg-[#F5F3EC] text-[#13221B] border border-[#13221B]/15 shadow-[0_30px_90px_rgba(0,0,0,0.55)]"
+            className="relative w-full max-w-4xl max-h-[90dvh] overflow-y-auto overscroll-contain rounded-3xl bg-[#F5F3EC] text-[#13221B] border border-[#13221B]/15 shadow-[0_30px_90px_rgba(0,0,0,0.55)]"
           >
             <div className="sticky top-0 z-20 flex items-center justify-between gap-4 px-5 sm:px-8 py-4 bg-[#F5F3EC]/95 backdrop-blur-md border-b border-[#13221B]/10">
               <div className="min-w-0">
