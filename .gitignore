@@ -4,4 +4,7 @@ dist
 *.log
 assets/
 .agents/
+.vercel
 tsconfig.tsbuildinfo
+
+.vercel
