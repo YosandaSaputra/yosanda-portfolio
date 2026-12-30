@@ -21,8 +21,6 @@
     background-color: var(--bg-canopy);
     color: var(--ink-light);
     font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
-    scroll-behavior: smooth;
-    overflow-x: clip;
   }
 
   body {

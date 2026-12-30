@@ -126,14 +126,13 @@ export function PortfolioShowcase({
           </div>
         </div>
 
-        <AnimatePresence mode="wait">
+        <div className="min-h-[420px]">
           {activeTab === 'projects' && (
             <motion.div
               key="projects-panel"
-              initial={{ opacity: 0, y: 16 }}
+              initial={{ opacity: 0.94, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -12 }}
-              transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
+              transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
               className="space-y-8"
             >
               {/* Discipline Filter Bar */}
@@ -149,12 +148,11 @@ export function PortfolioShowcase({
                       ? projects.length
                       : projects.filter((p) => p.disciplines.includes(chip.id as Exclude<ProjectDiscipline, 'all'>)).length;
                   return (
-                    <motion.button
+                    <button
                       key={chip.id}
                       type="button"
-                      whileTap={{ scale: 0.94 }}
                       onClick={() => setDisciplineFilter(chip.id)}
-                      className={`inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium border transition-colors cursor-pointer ${
+                      className={`inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium border transition-colors active:scale-95 touch-manipulation cursor-pointer ${
                         isActive
                           ? 'bg-[#13221B] text-[#F4F1EA] border-[#13221B]'
                           : 'bg-white/85 text-[#394D43] border-[#13221B]/12 hover:border-[#1E4D3B]/45 hover:text-[#13221B]'
@@ -168,115 +166,111 @@ export function PortfolioShowcase({
                       >
                         {count}
                       </span>
-                    </motion.button>
+                    </button>
                   );
                 })}
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-7">
-              {filteredProjects.map((project, index) => (
-                <motion.article
-                  key={project.id}
-                  initial={{ opacity: 0, y: 18 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, margin: '-40px' }}
-                  whileTap={{ scale: 0.985 }}
-                  transition={{ duration: 0.42, delay: (index % 2) * 0.06, ease: [0.16, 1, 0.3, 1] }}
-                  className="group rounded-3xl bg-white border border-[#13221B]/12 overflow-hidden shadow-[0_14px_38px_rgba(19,34,27,0.06)] hover:shadow-[0_22px_52px_rgba(19,34,27,0.12)] hover:border-[#1E4D3B]/40 active:border-[#1E4D3B]/50 transition-all duration-300 flex flex-col"
-                >
-                  <button
-                    type="button"
-                    onClick={() => onOpenProject(project.id)}
-                    className="relative aspect-[16/10] w-full overflow-hidden bg-[#101C16] text-left cursor-pointer"
+                {filteredProjects.map((project) => (
+                  <article
+                    key={project.id}
+                    className="group rounded-3xl bg-white border border-[#13221B]/12 overflow-hidden shadow-[0_14px_38px_rgba(19,34,27,0.06)] hover:shadow-[0_22px_52px_rgba(19,34,27,0.12)] hover:border-[#1E4D3B]/40 transition-[border-color,box-shadow] duration-200 flex flex-col"
                   >
-                    <img
-                      src={project.cover}
-                      alt={project.title}
-                      loading={index === 0 ? 'eager' : 'lazy'}
-                      className="w-full h-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-[1.04] group-active:scale-[1.03]"
-                    />
-                    <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#0B1410]/70 to-transparent" />
-                    <div className="absolute top-3.5 left-3.5 flex flex-wrap gap-2">
-                      {project.badge && (
-                        <span className="font-mono-tech text-[11px] font-medium px-2.5 py-1 rounded-full bg-[#0B1410]/82 text-[#F4F1EA] backdrop-blur-sm border border-[#F4F1EA]/15">
-                          {project.badge}
-                        </span>
-                      )}
-                    </div>
-                    <div className="absolute bottom-3 left-3.5 right-3.5 flex items-center justify-between text-[#F4F1EA] font-mono-tech text-[11px]">
-                      <span className="inline-flex items-center gap-1">
-                        <MapPin className="w-3 h-3 text-[#D97736]" />
-                        {project.location}
-                      </span>
-                      <span>{project.year}</span>
-                    </div>
-                  </button>
-
-                  <div className="p-6 flex-1 flex flex-col justify-between gap-5">
-                    <div className="space-y-2.5">
-                      <div className="flex flex-col min-[400px]:flex-row min-[400px]:items-baseline justify-between gap-1 min-[400px]:gap-3">
-                        <h3 className="font-extrabold text-xl sm:text-2xl tracking-[-0.025em] text-[#13221B]">
-                          {project.title}
-                        </h3>
-                        <span className="font-mono-tech text-[11px] text-[#5A6E63] shrink-0">
-                          {project.category}
-                        </span>
-                      </div>
-                      <p className="text-sm font-medium text-[#1E4D3B]">{project.subtitle}</p>
-                      <p className="text-sm leading-relaxed text-[#485B51]">{project.shortDesc}</p>
-                    </div>
-
-                    <div className="space-y-4">
-                      <div className="flex flex-wrap gap-1.5">
-                        {project.dataAndTools.slice(0, 3).map((tool) => (
-                          <span
-                            key={tool}
-                            className="font-mono-tech text-[11px] px-2.5 py-1 rounded-md bg-[#F5F3EC] border border-[#13221B]/10 text-[#33463C]"
-                          >
-                            {tool}
+                    <button
+                      type="button"
+                      onClick={() => onOpenProject(project.id)}
+                      className="relative aspect-[16/10] w-full overflow-hidden bg-[#101C16] text-left touch-manipulation cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D97736]"
+                    >
+                      <img
+                        src={project.cover}
+                        alt={project.title}
+                        loading="eager"
+                        decoding="async"
+                        className="w-full h-full object-cover object-center pointer-events-none transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+                      />
+                      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#0B1410]/70 to-transparent" />
+                      <div className="pointer-events-none absolute top-3.5 left-3.5 flex flex-wrap gap-2">
+                        {project.badge && (
+                          <span className="font-mono-tech text-[11px] font-medium px-2.5 py-1 rounded-full bg-[#0B1410]/88 text-[#F4F1EA] border border-[#F4F1EA]/15">
+                            {project.badge}
                           </span>
-                        ))}
+                        )}
+                      </div>
+                      <div className="pointer-events-none absolute bottom-3 left-3.5 right-3.5 flex items-center justify-between text-[#F4F1EA] font-mono-tech text-[11px]">
+                        <span className="inline-flex items-center gap-1">
+                          <MapPin className="w-3 h-3 text-[#D97736]" />
+                          {project.location}
+                        </span>
+                        <span>{project.year}</span>
+                      </div>
+                    </button>
+
+                    <div className="p-6 flex-1 flex flex-col justify-between gap-5">
+                      <div className="space-y-2.5">
+                        <div className="flex flex-col min-[400px]:flex-row min-[400px]:items-baseline justify-between gap-1 min-[400px]:gap-3">
+                          <h3 className="font-extrabold text-xl sm:text-2xl tracking-[-0.025em] text-[#13221B]">
+                            {project.title}
+                          </h3>
+                          <span className="font-mono-tech text-[11px] text-[#5A6E63] shrink-0">
+                            {project.category}
+                          </span>
+                        </div>
+                        <p className="text-sm font-medium text-[#1E4D3B]">{project.subtitle}</p>
+                        <p className="text-sm leading-relaxed text-[#485B51]">{project.shortDesc}</p>
                       </div>
 
-                      <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[#13221B]/10">
-                        <button
-                          type="button"
-                          onClick={() => onOpenProject(project.id)}
-                          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#1E4D3B] hover:bg-[#2D6A4F] active:scale-95 text-[#F4F1EA] text-xs sm:text-sm font-semibold transition-all cursor-pointer"
-                        >
-                          <span>{labels.caseStudyBtn}</span>
-                          <ArrowUpRight className="w-4 h-4" />
-                        </button>
+                      <div className="space-y-4">
+                        <div className="flex flex-wrap gap-1.5">
+                          {project.dataAndTools.slice(0, 3).map((tool) => (
+                            <span
+                              key={tool}
+                              className="font-mono-tech text-[11px] px-2.5 py-1 rounded-md bg-[#F5F3EC] border border-[#13221B]/10 text-[#33463C]"
+                            >
+                              {tool}
+                            </span>
+                          ))}
+                        </div>
 
-                        <div className="flex flex-wrap items-center gap-3">
-                          {project.figmaUrl && (
-                            <a
-                              href={project.figmaUrl}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#13221B] hover:text-[#1E4D3B] active:scale-95 transition-all"
-                            >
-                              <Layers className="w-3.5 h-3.5" />
-                              <span>{labels.figmaBtn}</span>
-                            </a>
-                          )}
-                          {project.liveUrl && (
-                            <a
-                              href={project.liveUrl}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#B55D2D] hover:text-[#8E441E] active:scale-95 transition-all"
-                            >
-                              <span>{labels.liveDemoBtn}</span>
-                              <ExternalLink className="w-3.5 h-3.5" />
-                            </a>
-                          )}
+                        <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[#13221B]/10">
+                          <button
+                            type="button"
+                            onClick={() => onOpenProject(project.id)}
+                            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#1E4D3B] hover:bg-[#2D6A4F] active:scale-95 text-[#F4F1EA] text-xs sm:text-sm font-semibold transition-all touch-manipulation cursor-pointer"
+                          >
+                            <span>{labels.caseStudyBtn}</span>
+                            <ArrowUpRight className="w-4 h-4" />
+                          </button>
+
+                          <div className="flex flex-wrap items-center gap-3">
+                            {project.figmaUrl && (
+                              <a
+                                href={project.figmaUrl}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#13221B] hover:text-[#1E4D3B] active:scale-95 transition-all"
+                              >
+                                <Layers className="w-3.5 h-3.5" />
+                                <span>{labels.figmaBtn}</span>
+                              </a>
+                            )}
+                            {project.liveUrl && (
+                              <a
+                                href={project.liveUrl}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#B55D2D] hover:text-[#8E441E] active:scale-95 transition-all"
+                              >
+                                <span>{labels.liveDemoBtn}</span>
+                                <ExternalLink className="w-3.5 h-3.5" />
+                              </a>
+                            )}
+                          </div>
                         </div>
                       </div>
                     </div>
-                  </div>
-                </motion.article>
-              ))}
+                  </article>
+                ))}
               </div>
             </motion.div>
           )}
@@ -284,34 +278,34 @@ export function PortfolioShowcase({
           {(activeTab === 'certificates' || activeTab === 'honors') && (
             <motion.div
               key={activeTab}
-              initial={{ opacity: 0, y: 16 }}
+              initial={{ opacity: 0.94, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -12 }}
-              transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
+              transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
               className="grid grid-cols-1 md:grid-cols-2 gap-7"
             >
               {(activeTab === 'certificates' ? certificates : honors).map((item) => (
-                <motion.article
+                <article
                   key={item.id}
-                  whileTap={{ scale: 0.985 }}
-                  className="group rounded-3xl bg-white border border-[#13221B]/12 overflow-hidden shadow-[0_14px_38px_rgba(19,34,27,0.06)] hover:border-[#1E4D3B]/45 active:border-[#1E4D3B]/50 transition-all flex flex-col"
+                  className="group rounded-3xl bg-white border border-[#13221B]/12 overflow-hidden shadow-[0_14px_38px_rgba(19,34,27,0.06)] hover:border-[#1E4D3B]/45 transition-[border-color,box-shadow] duration-200 flex flex-col"
                 >
                   <button
                     type="button"
                     onClick={() => setActiveDocId(item.id)}
-                    className="relative aspect-[16/11] w-full bg-[#EAE6DA] overflow-hidden cursor-zoom-in"
+                    className="relative aspect-[16/11] w-full bg-[#EAE6DA] overflow-hidden touch-manipulation cursor-zoom-in"
                   >
                     <img
                       src={item.image}
                       alt={item.title}
-                      className="w-full h-full object-contain p-3 transition-transform duration-400 group-hover:scale-[1.03]"
+                      loading="eager"
+                      decoding="async"
+                      className="w-full h-full object-contain p-3 pointer-events-none transition-transform duration-400 group-hover:scale-[1.03]"
                     />
-                    <span className="absolute bottom-3 right-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#13221B]/85 text-[#F4F1EA] text-xs font-medium opacity-90 group-hover:opacity-100">
+                    <span className="pointer-events-none absolute bottom-3 right-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#13221B]/88 text-[#F4F1EA] text-xs font-medium opacity-90 group-hover:opacity-100">
                       <ZoomIn className="w-3.5 h-3.5" />
                       <span>{labels.inspectBtn}</span>
                     </span>
                     {item.highlight && (
-                      <span className="absolute top-3 left-3 font-mono-tech text-[11px] font-semibold px-3 py-1 rounded-full bg-[#1E4D3B] text-[#F4F1EA]">
+                      <span className="pointer-events-none absolute top-3 left-3 font-mono-tech text-[11px] font-semibold px-3 py-1 rounded-full bg-[#1E4D3B] text-[#F4F1EA]">
                         {item.highlight}
                       </span>
                     )}
@@ -331,11 +325,11 @@ export function PortfolioShowcase({
                       <span className="text-[#B55D2D] font-medium">{item.date}</span>
                     </div>
                   </div>
-                </motion.article>
+                </article>
               ))}
             </motion.div>
           )}
-        </AnimatePresence>
+        </div>
       </div>
 
       <AnimatePresence>

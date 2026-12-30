@@ -46,10 +46,9 @@ export function TimelineCapabilities({
                   key={edu.id}
                   initial={{ opacity: 0, y: 18 }}
                   whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, margin: '-60px' }}
-                  whileTap={{ scale: 0.985 }}
+                  viewport={{ once: true, amount: 'some' }}
                   transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
-                  className="relative rounded-2xl bg-[#111E18]/90 border border-[#F4F1EA]/10 p-5 hover:border-[#499F78]/40 active:border-[#499F78]/55 transition-colors"
+                  className="relative rounded-2xl bg-[#111E18]/90 border border-[#F4F1EA]/10 p-5 hover:border-[#499F78]/40 transition-colors"
                 >
                   <span className="absolute -left-[25px] top-6 w-5 h-5 rounded-full bg-[#0B1410] border-2 border-[#499F78] flex items-center justify-center font-mono-tech text-[10px] font-semibold text-[#F4F1EA]">
                     {edu.id}
@@ -127,7 +126,7 @@ export function TimelineCapabilities({
                 <button
                   type="button"
                   onClick={() => setShowAllMobileExp((prev) => !prev)}
-                  className="lg:hidden mt-4 w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#111E18] border border-[#499F78]/40 text-xs font-semibold text-[#F4F1EA] active:scale-[0.98] transition-all cursor-pointer"
+                  className="lg:hidden mt-4 w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#111E18] border border-[#499F78]/40 text-xs font-semibold text-[#F4F1EA] active:scale-[0.98] transition-all touch-manipulation cursor-pointer"
                 >
                   <span>
                     {showAllMobileExp
@@ -170,13 +169,10 @@ export function TimelineCapabilities({
                       setActiveCapability((prev) => (prev === idx ? null : idx));
                     }
                   }}
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, margin: '-60px' }}
                   animate={isSelected ? { y: -4, scale: 1.015 } : { y: 0, scale: 1 }}
-                  whileTap={{ scale: 0.975 }}
+                  whileTap={{ scale: 0.985 }}
                   transition={{ type: 'spring', stiffness: 300, damping: 24 }}
-                  className={`rounded-2xl bg-[#111E18]/85 border p-5 sm:p-6 flex flex-col justify-between gap-5 transition-colors cursor-pointer select-none ${
+                  className={`rounded-2xl bg-[#111E18]/85 border p-5 sm:p-6 flex flex-col justify-between gap-5 transition-colors touch-manipulation cursor-pointer select-none ${
                     isSelected
                       ? 'border-[#499F78]/70 shadow-[0_14px_34px_rgba(73,159,120,0.18)]'
                       : 'border-[#F4F1EA]/10 hover:border-[#499F78]/40'

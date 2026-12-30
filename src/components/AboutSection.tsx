@@ -196,7 +196,7 @@ export function AboutSection({ labels, onExplorePortfolio }: AboutSectionProps) 
         <motion.h2
           initial={{ opacity: 0, y: 24 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '-80px' }}
+          viewport={{ once: true, amount: 'some' }}
           transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
           className="text-center font-extrabold text-3xl sm:text-5xl tracking-[-0.03em] text-[#F4F1EA] mb-12 sm:mb-16"
         >
@@ -208,7 +208,7 @@ export function AboutSection({ labels, onExplorePortfolio }: AboutSectionProps) 
           <motion.div
             initial={{ opacity: 0, x: -24 }}
             whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, margin: '-80px' }}
+            viewport={{ once: true, amount: 'some' }}
             transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
             className="lg:col-span-4 space-y-5 text-center lg:text-left order-2 lg:order-1"
           >
@@ -244,7 +244,7 @@ export function AboutSection({ labels, onExplorePortfolio }: AboutSectionProps) 
           <motion.div
             initial={{ opacity: 0, scale: 0.96 }}
             whileInView={{ opacity: 1, scale: 1 }}
-            viewport={{ once: true, margin: '-80px' }}
+            viewport={{ once: true, amount: 'some' }}
             transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
             style={{ perspective: '900px' }}
             className="lg:col-span-4 flex flex-col items-center order-1 lg:order-2"
@@ -366,7 +366,7 @@ export function AboutSection({ labels, onExplorePortfolio }: AboutSectionProps) 
           <motion.div
             initial={{ opacity: 0, x: 24 }}
             whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, margin: '-80px' }}
+            viewport={{ once: true, amount: 'some' }}
             transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
             className="lg:col-span-4 space-y-5 text-center lg:text-left order-3"
           >

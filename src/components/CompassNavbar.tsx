@@ -83,7 +83,7 @@ export function CompassNavbar({
                 key={item.id}
                 type="button"
                 onClick={() => onNavigate(item.id)}
-                className={`relative px-1.5 min-[360px]:px-2.5 sm:px-5 py-1.5 rounded-full text-[10px] min-[360px]:text-[11px] sm:text-sm font-medium whitespace-nowrap transition-colors duration-200 active:scale-95 cursor-pointer ${
+                className={`relative px-1.5 min-[360px]:px-2.5 sm:px-5 py-1.5 rounded-full text-[10px] min-[360px]:text-[11px] sm:text-sm font-medium whitespace-nowrap transition-colors duration-200 active:scale-95 touch-manipulation cursor-pointer ${
                   isActive
                     ? 'text-[#F4F1EA]'
                     : isLightSurface
@@ -124,7 +124,7 @@ export function CompassNavbar({
                 type="button"
                 onClick={() => onChangeLang(code)}
                 aria-pressed={active}
-                className={`relative px-1.5 min-[360px]:px-2.5 sm:px-3 py-1 rounded-full text-[10px] min-[360px]:text-[11px] sm:text-xs font-semibold uppercase tracking-wide transition-colors active:scale-95 cursor-pointer ${
+                className={`relative px-1.5 min-[360px]:px-2.5 sm:px-3 py-1 rounded-full text-[10px] min-[360px]:text-[11px] sm:text-xs font-semibold uppercase tracking-wide transition-colors active:scale-95 touch-manipulation cursor-pointer ${
                   active
                     ? 'text-[#F4F1EA]'
                     : isLightSurface

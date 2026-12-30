@@ -95,11 +95,10 @@ export function ArchiveCases({
                 key={folder.tab}
                 role="button"
                 tabIndex={0}
-                whileTap={{ scale: 0.985 }}
                 onViewportEnter={() =>
                   setInViewPeek((prev) => ({ ...prev, [folder.tab]: true }))
                 }
-                viewport={{ once: true, amount: 0.55 }}
+                viewport={{ once: true, amount: 0.25 }}
                 onMouseEnter={() => {
                   if (!isTouchDevice) setHovered(folder.tab);
                 }}
@@ -113,7 +112,7 @@ export function ArchiveCases({
                   }
                 }}
                 onClick={() => handleFolderClick(folder.tab)}
-                className="group relative text-left pt-14 sm:pt-12 focus-visible:outline-none cursor-pointer select-none"
+                className="group relative text-left pt-14 sm:pt-12 focus-visible:outline-none touch-manipulation cursor-pointer select-none"
               >
                 <div
                   className={`relative h-56 rounded-2xl bg-[#13231C] border shadow-[0_20px_50px_rgba(0,0,0,0.45)] transition-colors duration-300 ${
@@ -211,7 +210,7 @@ export function ArchiveCases({
                           setTouchOpen(null);
                           onSelectTab(folder.tab);
                         }}
-                        className={`w-10 h-10 rounded-full border flex items-center justify-center transition-all cursor-pointer active:scale-90 ${
+                        className={`w-10 h-10 rounded-full border flex items-center justify-center transition-all touch-manipulation cursor-pointer active:scale-90 ${
                           isOpen
                             ? 'bg-[#D97736] border-[#D97736] text-[#F4F1EA] scale-105 shadow-[0_0_18px_rgba(217,119,54,0.45)]'
                             : 'bg-[#0B1410]/70 border-[#F4F1EA]/14 text-[#9FB0A6] group-hover:text-[#F4F1EA] group-hover:border-[#D97736]'
