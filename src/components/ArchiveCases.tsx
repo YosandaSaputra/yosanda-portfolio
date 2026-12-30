@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { ArrowUpRight } from 'lucide-react';
 import type { ProjectItem, CredentialItem, UILabels } from '../data/portfolio';
 import { useIsMobile } from '../hooks/useIsMobile';
+import { useInViewOnce } from '../hooks/useInViewOnce';
 
 export type PortfolioTab = 'projects' | 'certificates' | 'honors';
 
@@ -59,10 +60,112 @@ function buildFolders({ labels, projects, credentials }: Omit<ArchiveCasesProps,
   ];
 }
 
+function MobileArchiveFolderCard({
+  folder,
+  folioTag,
+  onSelect,
+}: {
+  folder: ArchiveFolderDef;
+  folioTag: string;
+  onSelect: () => void;
+}) {
+  const { ref, inView } = useInViewOnce<HTMLButtonElement>({
+    threshold: 0.25,
+    rootMargin: '0px 0px -20px 0px',
+  });
+
+  return (
+    <button
+      ref={ref}
+      type="button"
+      onClick={onSelect}
+      className={`block w-full text-left pt-7 focus-visible:outline-none active:scale-[0.985] touch-manipulation cursor-pointer transform-gpu transition-[transform,opacity] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+        inView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-5'
+      }`}
+    >
+      <div className="relative h-40 rounded-2xl bg-[#13231C] border border-[#F4F1EA]/12 shadow-[0_14px_34px_rgba(0,0,0,0.4)]">
+        {/* Folder Tab */}
+        <div className="absolute -top-5 left-0 h-6 w-24 rounded-t-xl bg-[#13231C] border-t border-x border-[#F4F1EA]/12 flex items-center px-2.5">
+          <span
+            className="w-1.5 h-1.5 rounded-full mr-1.5"
+            style={{ backgroundColor: folder.accent }}
+          />
+          <span className="font-mono-tech text-[9.5px] font-semibold uppercase tracking-wider text-[#9FB0A6]">
+            {folioTag}
+          </span>
+        </div>
+
+        {/* GPU fan-out preview cards: rise & fan out cleanly when folder enters viewport */}
+        <div className="pointer-events-none absolute inset-x-4 top-1 h-24">
+          {folder.previews.map((src, idx) => {
+            const total = folder.previews.length;
+            const offsetX =
+              total === 3 ? (idx - 1) * 20 : idx === 0 ? -16 : 16;
+            const rot =
+              total === 3 ? (idx - 1) * 6 : idx === 0 ? -5 : 5;
+            const liftY =
+              total === 3 ? (idx === 1 ? -24 : -15) : idx === 1 ? -22 : -14;
+
+            return (
+              <div
+                key={src}
+                className="absolute inset-x-5 top-0 h-24 rounded-xl overflow-hidden border border-[#F4F1EA]/24 bg-[#0B1410] shadow-[0_8px_18px_rgba(0,0,0,0.42)] transform-gpu will-change-transform transition-transform duration-[680ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
+                style={{
+                  zIndex: idx + 1,
+                  transitionDelay: `${100 + idx * 65}ms`,
+                  transform: inView
+                    ? `translate3d(${offsetX}px, ${liftY}px, 0) rotate(${rot}deg) scale(1)`
+                    : 'translate3d(0px, 10px, 0) rotate(0deg) scale(0.9)',
+                }}
+              >
+                <img
+                  src={src}
+                  alt=""
+                  loading="eager"
+                  decoding="async"
+                  className="w-full h-full object-cover object-top"
+                />
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Front Pocket */}
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[108px] z-20 rounded-2xl bg-gradient-to-b from-[#172A21]/96 to-[#0E1B15]/99 border-t border-[#F4F1EA]/16 px-4 py-3.5 flex flex-col justify-between">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <span className="font-display font-extrabold text-2xl text-[#F4F1EA] leading-none">
+                {folder.count}
+              </span>
+              <h4 className="font-bold text-sm text-[#F4F1EA] mt-0.5">
+                {folder.label}
+              </h4>
+            </div>
+
+            <span
+              className={`shrink-0 w-9 h-9 rounded-full border flex items-center justify-center transition-all duration-500 delay-200 ${
+                inView
+                  ? 'bg-[#D97736]/18 border-[#D97736]/70 text-[#F4F1EA] scale-100'
+                  : 'bg-[#0B1410]/75 border-[#F4F1EA]/16 text-[#9FB0A6] scale-90'
+              }`}
+            >
+              <ArrowUpRight className="w-4 h-4 text-[#D97736]" />
+            </span>
+          </div>
+
+          <p className="font-mono-tech text-[10.5px] text-[#9FB0A6] truncate">
+            {folder.subtitle}
+          </p>
+        </div>
+      </div>
+    </button>
+  );
+}
+
 /**
  * Mobile-native compact archive folio stack (<640px — identical on iOS & Android):
- * Proportioned cleanly for vertical phone screens so fanned preview cards never
- * overflow or collide with adjacent folders, with instant 1-tap navigation.
+ * Proportioned cleanly for vertical phone screens with smooth GPU fan-out on enter
+ * and instant 1-tap navigation.
  */
 function MobileArchiveCases({
   labels,
@@ -76,79 +179,12 @@ function MobileArchiveCases({
     <section className="relative bg-topo-dark py-10 px-4">
       <div className="max-w-md mx-auto space-y-6">
         {folders.map((folder) => (
-          <button
+          <MobileArchiveFolderCard
             key={folder.tab}
-            type="button"
-            onClick={() => onSelectTab(folder.tab)}
-            className="block w-full text-left pt-6 focus-visible:outline-none active:scale-[0.985] transition-transform duration-150 touch-manipulation cursor-pointer"
-          >
-            <div className="relative h-40 rounded-2xl bg-[#13231C] border border-[#F4F1EA]/12 shadow-[0_14px_34px_rgba(0,0,0,0.4)]">
-              {/* Folder Tab */}
-              <div className="absolute -top-5 left-0 h-6 w-24 rounded-t-xl bg-[#13231C] border-t border-x border-[#F4F1EA]/12 flex items-center px-2.5">
-                <span
-                  className="w-1.5 h-1.5 rounded-full mr-1.5"
-                  style={{ backgroundColor: folder.accent }}
-                />
-                <span className="font-mono-tech text-[9.5px] font-semibold uppercase tracking-wider text-[#9FB0A6]">
-                  {labels.folioTag}
-                </span>
-              </div>
-
-              {/* Cleanly proportioned peeking preview cards (never collide with folder above) */}
-              <div className="pointer-events-none absolute inset-x-4 top-1 h-24">
-                {folder.previews.map((src, idx) => {
-                  const total = folder.previews.length;
-                  const offsetX =
-                    total === 3 ? (idx - 1) * 18 : idx === 0 ? -14 : 14;
-                  const rot =
-                    total === 3 ? (idx - 1) * 5 : idx === 0 ? -4 : 4;
-                  const liftY =
-                    total === 3 ? (idx === 1 ? -18 : -12) : idx === 1 ? -16 : -11;
-
-                  return (
-                    <div
-                      key={src}
-                      className="absolute inset-x-5 top-0 h-24 rounded-xl overflow-hidden border border-[#F4F1EA]/22 bg-[#0B1410] shadow-[0_8px_18px_rgba(0,0,0,0.4)]"
-                      style={{
-                        zIndex: idx + 1,
-                        transform: `translate3d(${offsetX}px, ${liftY}px, 0) rotate(${rot}deg)`,
-                      }}
-                    >
-                      <img
-                        src={src}
-                        alt=""
-                        loading="eager"
-                        decoding="async"
-                        className="w-full h-full object-cover object-top"
-                      />
-                    </div>
-                  );
-                })}
-              </div>
-
-              {/* Front Pocket */}
-              <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[108px] z-20 rounded-2xl bg-gradient-to-b from-[#172A21]/96 to-[#0E1B15]/99 border-t border-[#F4F1EA]/16 px-4 py-3.5 flex flex-col justify-between">
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <span className="font-display font-extrabold text-2xl text-[#F4F1EA] leading-none">
-                      {folder.count}
-                    </span>
-                    <h4 className="font-bold text-sm text-[#F4F1EA] mt-0.5">
-                      {folder.label}
-                    </h4>
-                  </div>
-
-                  <span className="shrink-0 w-9 h-9 rounded-full bg-[#0B1410]/75 border border-[#F4F1EA]/16 flex items-center justify-center text-[#F4F1EA]">
-                    <ArrowUpRight className="w-4 h-4 text-[#D97736]" />
-                  </span>
-                </div>
-
-                <p className="font-mono-tech text-[10.5px] text-[#9FB0A6] truncate">
-                  {folder.subtitle}
-                </p>
-              </div>
-            </div>
-          </button>
+            folder={folder}
+            folioTag={labels.folioTag}
+            onSelect={() => onSelectTab(folder.tab)}
+          />
         ))}
       </div>
     </section>

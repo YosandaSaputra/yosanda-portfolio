@@ -8,6 +8,7 @@ import type {
   UILabels,
 } from '../data/portfolio';
 import { useIsMobile } from '../hooks/useIsMobile';
+import { useInViewOnce } from '../hooks/useInViewOnce';
 
 const CAPABILITY_ICONS = [Layers, PenTool, Clapperboard, Trees];
 
@@ -25,6 +26,14 @@ export function TimelineCapabilities({
   capabilities,
 }: TimelineCapabilitiesProps) {
   const isMobile = useIsMobile();
+  const { ref: eduRef, inView: eduInView } = useInViewOnce<HTMLDivElement>({
+    threshold: 0.1,
+    rootMargin: '0px 0px -20px 0px',
+  });
+  const { ref: capRef, inView: capInView } = useInViewOnce<HTMLDivElement>({
+    threshold: 0.08,
+    rootMargin: '0px 0px -20px 0px',
+  });
   const [showAllMobileExp, setShowAllMobileExp] = useState(false);
   const [activeCapability, setActiveCapability] = useState<number | null>(null);
 
@@ -42,14 +51,28 @@ export function TimelineCapabilities({
               </h3>
             </div>
 
-            <div className="relative pl-5 space-y-4 sm:space-y-6 before:content-[''] before:absolute before:left-[9px] before:top-3 before:bottom-3 before:w-px before:bg-[#F4F1EA]/15">
-              {education.map((edu) => (
+            <div
+              ref={isMobile ? eduRef : undefined}
+              className="relative pl-5 space-y-4 sm:space-y-6 before:content-[''] before:absolute before:left-[9px] before:top-3 before:bottom-3 before:w-px before:bg-[#F4F1EA]/15"
+            >
+              {education.map((edu, idx) => (
                 <motion.article
                   key={edu.id}
                   initial={isMobile ? false : { opacity: 0, y: 18 }}
                   whileInView={isMobile ? undefined : { opacity: 1, y: 0 }}
                   viewport={{ once: true, margin: '-60px' }}
                   transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
+                  style={
+                    isMobile
+                      ? {
+                          transition: `transform 560ms cubic-bezier(0.22,1,0.36,1) ${idx * 85}ms, opacity 480ms ease-out ${idx * 85}ms`,
+                          opacity: eduInView ? 1 : 0,
+                          transform: eduInView
+                            ? 'translate3d(0, 0, 0)'
+                            : 'translate3d(0, 18px, 0)',
+                        }
+                      : undefined
+                  }
                   className="relative rounded-2xl bg-[#111E18]/90 border border-[#F4F1EA]/10 p-4 sm:p-5 hover:border-[#499F78]/40 transition-colors"
                 >
                   <span className="absolute -left-[25px] top-6 w-5 h-5 rounded-full bg-[#0B1410] border-2 border-[#499F78] flex items-center justify-center font-mono-tech text-[10px] font-semibold text-[#F4F1EA]">
@@ -155,7 +178,10 @@ export function TimelineCapabilities({
             <p className="text-xs sm:text-sm text-[#9FB0A6] max-w-md">{labels.capabilitiesSub}</p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
+          <div
+            ref={isMobile ? capRef : undefined}
+            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5"
+          >
             {capabilities.map((group, idx) => {
               const Icon = CAPABILITY_ICONS[idx % CAPABILITY_ICONS.length];
               if (!isMobile) {
@@ -203,7 +229,14 @@ export function TimelineCapabilities({
                       setActiveCapability((prev) => (prev === idx ? null : idx));
                     }
                   }}
-                  className={`rounded-2xl bg-[#111E18]/88 border p-4 flex flex-col justify-between gap-3 transition-[border-color,transform] duration-200 active:scale-[0.99] touch-manipulation cursor-pointer select-none ${
+                  style={{
+                    transition: `transform 580ms cubic-bezier(0.22,1,0.36,1) ${idx * 70}ms, opacity 480ms ease-out ${idx * 70}ms, border-color 200ms ease`,
+                    opacity: capInView ? 1 : 0,
+                    transform: capInView
+                      ? 'translate3d(0, 0, 0) scale(1)'
+                      : 'translate3d(0, 20px, 0) scale(0.97)',
+                  }}
+                  className={`rounded-2xl bg-[#111E18]/88 border p-4 flex flex-col justify-between gap-3 active:scale-[0.99] touch-manipulation cursor-pointer select-none transform-gpu ${
                     isSelected
                       ? 'border-[#499F78]/70 shadow-[0_10px_24px_rgba(73,159,120,0.16)]'
                       : 'border-[#F4F1EA]/10'

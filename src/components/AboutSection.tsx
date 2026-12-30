@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { Download, ArrowUpRight, Sparkles, MapPin } from 'lucide-react';
 import { PROFILE, type UILabels } from '../data/portfolio';
 import { useIsMobile } from '../hooks/useIsMobile';
+import { useInViewOnce } from '../hooks/useInViewOnce';
 
 interface AboutSectionProps {
   labels: UILabels['about'];
@@ -19,6 +20,10 @@ interface AlphaMask {
 
 export function AboutSection({ labels, onExplorePortfolio }: AboutSectionProps) {
   const isMobile = useIsMobile();
+  const { ref: mobileSectionRef, inView: mobileInView } = useInViewOnce<HTMLElement>({
+    threshold: 0.08,
+    rootMargin: '0px 0px -20px 0px',
+  });
   const frameRef = useRef<HTMLDivElement>(null);
   const imgRef = useRef<HTMLImageElement>(null);
   const alphaMaskRef = useRef<AlphaMask | null>(null);
@@ -193,9 +198,19 @@ export function AboutSection({ labels, onExplorePortfolio }: AboutSectionProps) 
     ? 'Sentuh & geser pada foto untuk lensa monokrom'
     : 'Touch & drag portrait for monochrome lens';
 
+  const mobileReveal = (delayMs: number) =>
+    isMobile
+      ? {
+          transition: `transform 580ms cubic-bezier(0.22,1,0.36,1) ${delayMs}ms, opacity 520ms ease-out ${delayMs}ms`,
+          opacity: mobileInView ? 1 : 0,
+          transform: mobileInView ? 'translate3d(0, 0, 0) scale(1)' : 'translate3d(0, 18px, 0) scale(0.97)',
+        }
+      : undefined;
+
   return (
     <section
       id="about"
+      ref={isMobile ? mobileSectionRef : undefined}
       className="relative scroll-mt-20 bg-topo-dark pt-12 pb-14 sm:pt-32 sm:pb-24 px-5 sm:px-8 overflow-hidden"
     >
       <div className="max-w-6xl mx-auto">
@@ -204,6 +219,7 @@ export function AboutSection({ labels, onExplorePortfolio }: AboutSectionProps) 
           whileInView={isMobile ? undefined : { opacity: 1, y: 0 }}
           viewport={{ once: true, margin: '-80px' }}
           transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+          style={mobileReveal(0)}
           className="text-center font-extrabold text-2xl sm:text-5xl tracking-[-0.03em] text-[#F4F1EA] mb-8 sm:mb-16"
         >
           {labels.heading}
@@ -216,6 +232,7 @@ export function AboutSection({ labels, onExplorePortfolio }: AboutSectionProps) 
             whileInView={isMobile ? undefined : { opacity: 1, x: 0 }}
             viewport={{ once: true, margin: '-80px' }}
             transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
+            style={mobileReveal(140)}
             className="lg:col-span-4 space-y-4 sm:space-y-5 text-center lg:text-left order-2 lg:order-1"
           >
             <h3 className="font-extrabold text-2xl sm:text-4xl leading-[1.1] tracking-[-0.03em] text-[#F4F1EA]">
@@ -252,7 +269,7 @@ export function AboutSection({ labels, onExplorePortfolio }: AboutSectionProps) 
             whileInView={isMobile ? undefined : { opacity: 1, scale: 1 }}
             viewport={{ once: true, margin: '-80px' }}
             transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-            style={{ perspective: '900px' }}
+            style={{ perspective: '900px', ...mobileReveal(70) }}
             className="lg:col-span-4 flex flex-col items-center order-1 lg:order-2"
           >
             <div
@@ -380,6 +397,7 @@ export function AboutSection({ labels, onExplorePortfolio }: AboutSectionProps) 
             whileInView={isMobile ? undefined : { opacity: 1, x: 0 }}
             viewport={{ once: true, margin: '-80px' }}
             transition={{ duration: 0.75, ease: [0.16, 1, 0.3, 1] }}
+            style={mobileReveal(210)}
             className="lg:col-span-4 space-y-4 sm:space-y-5 text-center lg:text-left order-3"
           >
             <p className="text-sm sm:text-[15px] leading-relaxed text-[#D7DFD9]">

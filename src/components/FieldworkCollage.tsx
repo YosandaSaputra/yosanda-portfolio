@@ -9,6 +9,7 @@ import {
 import { Mountain, X } from 'lucide-react';
 import type { FieldPhoto, UILabels } from '../data/portfolio';
 import { useIsMobile } from '../hooks/useIsMobile';
+import { useInViewOnce } from '../hooks/useInViewOnce';
 
 interface FieldworkCollageProps {
   labels: UILabels['collage'];
@@ -132,10 +133,14 @@ function DesktopFieldPlateCard({ photo, index, spreadProgress, onSelect }: Field
 
 /**
  * Dedicated Mobile Fieldwork Collage (<640px — identical on iOS & Android):
- * Zero JS scroll-scrubbing so mobile scrolling stays locked at 60/120fps even in Low Power Mode.
- * Subtle editorial tilt per card with clean 2-column portrait proportions and instant 1-tap lightbox.
+ * One-shot GPU CSS polaroid spread triggered once on enter (zero per-pixel JS scroll-scrubbing,
+ * locked 60/120fps even in Low Power Mode) + instant 1-tap lightbox.
  */
 function MobileFieldworkCollage({ labels, photos }: FieldworkCollageProps) {
+  const { ref: gridRef, inView } = useInViewOnce<HTMLDivElement>({
+    threshold: 0.12,
+    rootMargin: '0px 0px -24px 0px',
+  });
   const [selectedPhotoId, setSelectedPhotoId] = useState<string | null>(null);
   const selectedPhoto = selectedPhotoId
     ? photos.find((p) => p.id === selectedPhotoId) ?? null
@@ -167,38 +172,50 @@ function MobileFieldworkCollage({ labels, photos }: FieldworkCollageProps) {
           <span className="font-mono-tech text-[11px] text-[#5A6E63]">{labels.hint}</span>
         </div>
 
-        <div className="grid grid-cols-2 gap-3">
-          {photos.map((photo) => {
-            const subtleRot = Number((photo.rotate * 0.45).toFixed(2));
+        <div ref={gridRef} className="grid grid-cols-2 gap-3">
+          {photos.map((photo, idx) => {
+            const finalRot = Number((photo.rotate * 0.55).toFixed(2));
+            const startRot = Number((photo.rotate * 2.1).toFixed(2));
+            const startX = idx % 2 === 0 ? 14 : -14;
             return (
-              <button
+              <div
                 key={photo.id}
-                type="button"
-                onClick={() => setSelectedPhotoId(photo.id)}
-                style={{ transform: `rotate(${subtleRot}deg)` }}
-                className="block w-full text-left bg-white p-1.5 rounded-2xl border border-[#13221B]/12 shadow-[0_10px_24px_rgba(19,34,27,0.09)] active:scale-[0.98] transition-transform duration-150 touch-manipulation cursor-pointer"
+                className="transform-gpu will-change-transform transition-[transform,opacity] duration-[680ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
+                style={{
+                  transitionDelay: `${idx * 65}ms`,
+                  opacity: inView ? 1 : 0,
+                  transform: inView
+                    ? `translate3d(0px, 0px, 0) rotate(${finalRot}deg) scale(1)`
+                    : `translate3d(${startX}px, 28px, 0) rotate(${startRot}deg) scale(0.9)`,
+                }}
               >
-                <div className="pointer-events-none aspect-[4/5] w-full rounded-xl overflow-hidden bg-[#111E18]">
-                  <img
-                    src={photo.src}
-                    alt={photo.caption}
-                    loading="eager"
-                    decoding="async"
-                    className="w-full h-full object-cover object-center"
-                  />
-                </div>
-                <div className="pointer-events-none pt-2 pb-1 px-1 space-y-0.5">
-                  <div className="font-bold text-[11.5px] text-[#13221B] truncate">
-                    {photo.caption}
+                <button
+                  type="button"
+                  onClick={() => setSelectedPhotoId(photo.id)}
+                  className="block w-full text-left bg-white p-1.5 rounded-2xl border border-[#13221B]/12 shadow-[0_10px_24px_rgba(19,34,27,0.09)] active:scale-[0.98] transition-transform duration-150 touch-manipulation cursor-pointer"
+                >
+                  <div className="pointer-events-none aspect-[4/5] w-full rounded-xl overflow-hidden bg-[#111E18]">
+                    <img
+                      src={photo.src}
+                      alt={photo.caption}
+                      loading="eager"
+                      decoding="async"
+                      className="w-full h-full object-cover object-center"
+                    />
                   </div>
-                  <div className="flex items-center justify-between gap-1">
-                    <span className="text-[10px] text-[#485B51] truncate">{photo.location}</span>
-                    <span className="shrink-0 font-mono-tech text-[9.5px] text-[#B55D2D] font-medium">
-                      {photo.elevation}
-                    </span>
+                  <div className="pointer-events-none pt-2 pb-1 px-1 space-y-0.5">
+                    <div className="font-bold text-[11.5px] text-[#13221B] truncate">
+                      {photo.caption}
+                    </div>
+                    <div className="flex items-center justify-between gap-1">
+                      <span className="text-[10px] text-[#485B51] truncate">{photo.location}</span>
+                      <span className="shrink-0 font-mono-tech text-[9.5px] text-[#B55D2D] font-medium">
+                        {photo.elevation}
+                      </span>
+                    </div>
                   </div>
-                </div>
-              </button>
+                </button>
+              </div>
             );
           })}
         </div>

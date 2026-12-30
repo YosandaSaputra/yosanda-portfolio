@@ -12,36 +12,58 @@ interface HeroParallaxProps {
 
 /**
  * Dedicated Mobile Hero (<640px — identical on iOS and Android):
- * - Zero sticky trap & zero per-pixel JS scroll-scrubbing (100% smooth even in iOS Low Power Mode)
- * - Clean 100svh portrait canvas with zero dead black space at bottom
- * - Hybrid Scroll-Trigger GPU: as soon as user scrolls > 20px, pure CSS GPU transitions smoothly
- *   part the side botanical boughs wide outward, sink/fade the title cleanly behind the hat
- *   (never colliding with navbar), and dismiss the scroll CTA with zero ghosting.
+ * - Zero sticky trap & zero per-pixel JS scroll-scrubbing (60/120fps even in iOS Low Power Mode)
+ * - Dramatic GPU entrance on load: forest canopy boughs part open smoothly as title rises from
+ *   behind the bucket hat and landscape settles cleanly
+ * - Snappy GPU exit on scroll (> 14px): canopy parts fully off-screen in 280ms and title sinks
+ *   behind the hat so it is unmistakably felt before Hero scrolls up (never hits navbar).
  */
 function MobileHero({ labels, onScrollToAbout }: HeroParallaxProps) {
+  const [entered, setEntered] = useState(false);
   const [hasScrolled, setHasScrolled] = useState(false);
 
   useEffect(() => {
+    let raf2 = 0;
+    const raf1 = window.requestAnimationFrame(() => {
+      raf2 = window.requestAnimationFrame(() => {
+        setEntered(true);
+      });
+    });
+
     const syncScroll = () => {
       const y = window.scrollY;
       setHasScrolled((prev) => {
-        if (!prev && y > 20) return true;
-        if (prev && y < 10) return false;
+        if (!prev && y > 14) return true;
+        if (prev && y < 8) return false;
         return prev;
       });
     };
     syncScroll();
     window.addEventListener('scroll', syncScroll, { passive: true });
-    return () => window.removeEventListener('scroll', syncScroll);
+    return () => {
+      window.cancelAnimationFrame(raf1);
+      window.cancelAnimationFrame(raf2);
+      window.removeEventListener('scroll', syncScroll);
+    };
   }, []);
+
+  const canopyPhase: 'closed' | 'framed' | 'parted' = hasScrolled
+    ? 'parted'
+    : entered
+      ? 'framed'
+      : 'closed';
 
   return (
     <section
       id="home"
       className="relative h-[100svh] min-h-[580px] w-full bg-[#0B1410] overflow-hidden"
     >
-      {/* Layer 1: Portrait-Centered Background Landscape */}
-      <div className="absolute inset-0">
+      {/* Layer 1: Portrait-Centered Background Landscape (subtle GPU settle on load) */}
+      <div
+        className={`absolute inset-0 transform-gpu transition-transform duration-[1000ms] ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform ${
+          entered ? 'scale-100' : 'scale-[1.06]'
+        }`}
+      >
         <img
           src="/images/hero-landscape.jpg"
           alt="Yosanda wearing a Forestry jacket overlooking an Indonesian reservoir and mountain ridge"
@@ -52,12 +74,14 @@ function MobileHero({ labels, onScrollToAbout }: HeroParallaxProps) {
         <div className="absolute inset-0 bg-gradient-to-b from-[#0B1410]/58 via-transparent to-[#0B1410]/92" />
       </div>
 
-      {/* Layer 2: Portrait Editorial Header (cleanly framed between navbar & bucket hat) */}
+      {/* Layer 2: Portrait Editorial Header (rises cleanly on load, sinks cleanly on scroll) */}
       <div
-        className={`absolute inset-x-0 top-0 z-10 flex flex-col items-center justify-start pt-[14.5svh] px-6 text-center pointer-events-none select-none transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform ${
+        className={`absolute inset-x-0 top-0 z-10 flex flex-col items-center justify-start pt-[14.5svh] px-6 text-center pointer-events-none select-none transform-gpu will-change-transform ${
           hasScrolled
-            ? 'opacity-0 translate-y-4 scale-95'
-            : 'opacity-100 translate-y-0 scale-100'
+            ? 'opacity-0 translate-y-5 scale-95 transition-[transform,opacity] duration-[240ms] ease-out'
+            : entered
+              ? 'opacity-100 translate-y-0 scale-100 transition-[transform,opacity] duration-[850ms] delay-100 ease-[cubic-bezier(0.16,1,0.3,1)]'
+              : 'opacity-0 translate-y-7 scale-95'
         }`}
       >
         <div className="absolute top-[11svh] w-[82vw] h-36 rounded-full bg-[radial-gradient(closest-side,rgba(11,20,16,0.48),transparent)] -z-10" />
@@ -72,7 +96,11 @@ function MobileHero({ labels, onScrollToAbout }: HeroParallaxProps) {
       </div>
 
       {/* Layer 3: Pixel-Aligned Foreground Subject Cutout */}
-      <div className="absolute inset-0 z-20 pointer-events-none">
+      <div
+        className={`absolute inset-0 z-20 pointer-events-none transform-gpu transition-transform duration-[1000ms] ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform ${
+          entered ? 'scale-100' : 'scale-[1.08]'
+        }`}
+      >
         <img
           src="/images/hero-subject.png"
           alt=""
@@ -83,18 +111,20 @@ function MobileHero({ labels, onScrollToAbout }: HeroParallaxProps) {
         />
       </div>
 
-      {/* Layer 3.5: Pure GPU CSS Side Botanical Canopy (parts smoothly when user starts scrolling) */}
-      <MobileCanopyCurtain parted={hasScrolled} />
+      {/* Layer 3.5: Pure GPU CSS Side Botanical Canopy (opens on load, parts fully on scroll) */}
+      <MobileCanopyCurtain phase={canopyPhase} />
 
       {/* Bottom seamless dissolve into Dark Canopy About Section */}
       <div className="absolute inset-x-0 bottom-0 h-40 z-30 bg-gradient-to-t from-[#0B1410] via-[#0B1410]/72 to-transparent pointer-events-none" />
 
       {/* Scroll CTA pinned cleanly at bottom of 100svh; vanishes immediately on scroll */}
       <div
-        className={`absolute inset-x-0 bottom-5 z-40 px-5 flex justify-center text-[#F4F1EA] transition-[transform,opacity] duration-200 ease-out ${
+        className={`absolute inset-x-0 bottom-5 z-40 px-5 flex justify-center text-[#F4F1EA] ${
           hasScrolled
-            ? 'opacity-0 translate-y-2 pointer-events-none'
-            : 'opacity-100 translate-y-0'
+            ? 'opacity-0 translate-y-2 pointer-events-none transition-[transform,opacity] duration-150 ease-out'
+            : entered
+              ? 'opacity-100 translate-y-0 transition-[transform,opacity] duration-700 delay-300 ease-out'
+              : 'opacity-0 translate-y-3 pointer-events-none'
         }`}
       >
         <button

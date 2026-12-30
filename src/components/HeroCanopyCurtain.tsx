@@ -10,16 +10,30 @@ const GPU_STYLE = {
 };
 
 interface MobileCanopyCurtainProps {
-  parted: boolean;
+  phase: 'closed' | 'framed' | 'parted';
 }
 
 /**
  * Mobile Portrait Botanical Curtain (<640px — identical on iOS & Android):
  * Pure GPU CSS transition (60/120fps even in iOS Low Power Mode, zero JS scroll-scrubbing).
- * Organic branches frame the mid-horizon & lower edges cleanly clear of navbar & title,
- * parting wide outward smoothly when scrolling starts and returning cleanly at top.
+ * - 'closed' -> 'framed': parts open smoothly on page entry to reveal the landscape & title
+ * - 'framed' -> 'parted': snaps wide off-screen in 280ms as soon as scrolling begins.
  */
-export function MobileCanopyCurtain({ parted }: MobileCanopyCurtainProps) {
+export function MobileCanopyCurtain({ phase }: MobileCanopyCurtainProps) {
+  const leftMotion =
+    phase === 'parted'
+      ? '-translate-x-[115%] -rotate-[8deg] scale-110 opacity-0 duration-[280ms] ease-out'
+      : phase === 'framed'
+        ? 'translate-x-0 rotate-0 scale-100 opacity-100 duration-[950ms] ease-[cubic-bezier(0.16,1,0.3,1)]'
+        : 'translate-x-[42%] rotate-[4deg] scale-[1.18] opacity-100 duration-0';
+
+  const rightMotion =
+    phase === 'parted'
+      ? 'translate-x-[115%] rotate-[8deg] scale-110 opacity-0 duration-[280ms] ease-out'
+      : phase === 'framed'
+        ? 'translate-x-0 rotate-0 scale-100 opacity-100 duration-[950ms] ease-[cubic-bezier(0.16,1,0.3,1)]'
+        : '-translate-x-[42%] -rotate-[4deg] scale-[1.18] opacity-100 duration-0';
+
   return (
     <div
       aria-hidden="true"
@@ -28,11 +42,7 @@ export function MobileCanopyCurtain({ parted }: MobileCanopyCurtainProps) {
       {/* Left Organic Botanical Framing */}
       <div
         style={GPU_STYLE}
-        className={`absolute left-0 top-[10svh] bottom-0 w-[28vw] max-w-[124px] origin-left transform-gpu will-change-transform transition-[transform,opacity] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-          parted
-            ? '-translate-x-[115%] -rotate-[7deg] scale-110 opacity-0'
-            : 'translate-x-0 rotate-0 scale-100 opacity-100'
-        }`}
+        className={`absolute left-0 top-[10svh] bottom-0 w-[28vw] max-w-[124px] origin-left transform-gpu will-change-transform transition-[transform,opacity] ${leftMotion}`}
       >
         <svg
           viewBox="0 0 180 760"
@@ -84,11 +94,7 @@ export function MobileCanopyCurtain({ parted }: MobileCanopyCurtainProps) {
       {/* Right Organic Botanical Framing */}
       <div
         style={GPU_STYLE}
-        className={`absolute right-0 top-[10svh] bottom-0 w-[28vw] max-w-[124px] origin-right transform-gpu will-change-transform transition-[transform,opacity] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-          parted
-            ? 'translate-x-[115%] rotate-[7deg] scale-110 opacity-0'
-            : 'translate-x-0 rotate-0 scale-100 opacity-100'
-        }`}
+        className={`absolute right-0 top-[10svh] bottom-0 w-[28vw] max-w-[124px] origin-right transform-gpu will-change-transform transition-[transform,opacity] ${rightMotion}`}
       >
         <svg
           viewBox="0 0 180 760"

@@ -125,7 +125,7 @@
 .animate-mobile-marquee {
   display: flex;
   width: max-content;
-  animation: mobile-marquee-track 18s linear infinite;
+  animation: mobile-marquee-track 14s linear infinite;
   will-change: transform;
 }
 
