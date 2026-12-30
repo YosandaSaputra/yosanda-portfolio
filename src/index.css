@@ -1,0 +1,113 @@
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+
+@layer base {
+  :root {
+    --bg-canopy: #0b1410;
+    --bg-canopy-card: #111e18;
+    --bg-atlas: #f5f3ec;
+    --bg-atlas-card: #ffffff;
+    --ink-light: #f4f1ea;
+    --ink-muted-light: #9fb0a6;
+    --ink-dark: #13221b;
+    --ink-muted-dark: #485b51;
+    --accent-forest: #2d6a4f;
+    --accent-forest-bright: #499f78;
+    --accent-survey: #d97736;
+    --accent-survey-deep: #b55d2d;
+  }
+
+  html {
+    background-color: var(--bg-canopy);
+    color: var(--ink-light);
+    font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    overflow-x: hidden;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background-color: #2d6a4f;
+    color: #f4f1ea;
+  }
+
+  :focus-visible {
+    outline: 2px solid #d97736;
+    outline-offset: 3px;
+  }
+
+  /* Custom editorial scrollbar */
+  ::-webkit-scrollbar {
+    width: 9px;
+    height: 9px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #0b1410;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #243b30;
+    border-radius: 999px;
+    border: 2px solid #0b1410;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #2d6a4f;
+  }
+}
+
+.font-display {
+  font-family: "Montserrat", "Inter", sans-serif;
+}
+
+.font-mono-tech {
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle dark topographic contour background for dark canopy sections */
+.bg-topo-dark {
+  background-color: #0b1410;
+  background-image: url("data:image/svg+xml,%3Csvg width='720' height='720' viewBox='0 0 720 720' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cg stroke='%232D6A4F' stroke-opacity='0.14' stroke-width='1.1'%3E%3Cpath d='M-40 120C90 60 200 180 340 140C480 100 570 10 760 90'/%3E%3Cpath d='M-40 190C110 130 220 250 370 205C520 160 600 85 760 160'/%3E%3Cpath d='M-40 270C125 220 240 330 400 280C560 230 620 165 760 245'/%3E%3Cpath d='M-40 370C140 320 250 430 420 375C590 320 640 270 760 355'/%3E%3Cpath d='M-40 480C120 440 240 535 410 495C580 455 645 390 760 470'/%3E%3Cpath d='M-40 595C105 560 250 640 430 600C610 560 655 510 760 585'/%3E%3Cpath d='M120 60C210 20 290 95 250 175C210 255 95 235 80 150C68 85 95 72 120 60Z'/%3E%3Cpath d='M520 390C605 350 675 430 635 510C595 590 480 565 470 480C462 420 495 402 520 390Z'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 720px 720px;
+}
+
+/* Archival map paper topographic contour pattern for light atlas sections */
+.bg-topo-light {
+  background-color: #f5f3ec;
+  background-image: url("data:image/svg+xml,%3Csvg width='760' height='760' viewBox='0 0 760 760' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cg stroke='%231E4D3B' stroke-opacity='0.095' stroke-width='1.15'%3E%3Cpath d='M-40 110C95 55 215 175 360 135C505 95 605 15 800 95'/%3E%3Cpath d='M-40 190C115 130 235 255 390 210C545 165 625 90 800 170'/%3E%3Cpath d='M-40 280C130 230 255 345 420 295C585 245 645 180 800 265'/%3E%3Cpath d='M-40 390C150 335 265 450 440 395C615 340 665 290 800 375'/%3E%3Cpath d='M-40 505C130 465 255 560 435 515C615 470 670 405 800 490'/%3E%3Cpath d='M-40 625C115 590 260 675 450 630C640 585 685 535 800 615'/%3E%3Cpath d='M140 80C230 35 315 115 275 198C235 280 115 258 98 172C86 105 115 92 140 80Z'/%3E%3Cpath d='M550 415C640 375 710 455 670 538C630 620 510 595 498 508C490 445 524 428 550 415Z'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 760px 760px;
+}
+
+/* Scrollable experience panel subtle scrollbar */
+.timeline-scroll::-webkit-scrollbar {
+  width: 5px;
+}
+.timeline-scroll::-webkit-scrollbar-track {
+  background: rgba(244, 241, 234, 0.04);
+  border-radius: 999px;
+}
+.timeline-scroll::-webkit-scrollbar-thumb {
+  background: rgba(73, 159, 120, 0.35);
+  border-radius: 999px;
+}
+
+/* Leaflet overrides to harmonize with archival map paper */
+.leaflet-container {
+  font-family: "Inter", sans-serif;
+  background: #e8e4d8;
+}
+.leaflet-popup-content-wrapper {
+  background: #111e18;
+  color: #f4f1ea;
+  border: 1px solid rgba(244, 241, 234, 0.14);
+  border-radius: 12px;
+  box-shadow: 0 14px 30px rgba(11, 20, 16, 0.3);
+}
+.leaflet-popup-tip {
+  background: #111e18;
+}
+.leaflet-popup-close-button {
+  color: #9fb0a6 !important;
+}

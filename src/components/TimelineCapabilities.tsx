@@ -1,0 +1,169 @@
+import { motion } from 'framer-motion';
+import { GraduationCap, Compass, Layers, Trees, PenTool, Clapperboard } from 'lucide-react';
+import type {
+  EducationItem,
+  ExperienceItem,
+  CapabilityGroup,
+  UILabels,
+} from '../data/portfolio';
+
+const CAPABILITY_ICONS = [Layers, PenTool, Clapperboard, Trees];
+
+interface TimelineCapabilitiesProps {
+  labels: UILabels['timeline'];
+  education: EducationItem[];
+  experiences: ExperienceItem[];
+  capabilities: CapabilityGroup[];
+}
+
+export function TimelineCapabilities({
+  labels,
+  education,
+  experiences,
+  capabilities,
+}: TimelineCapabilitiesProps) {
+  return (
+    <section className="relative bg-[#0B1410] py-16 sm:py-24 px-5 sm:px-8 border-t border-[#F4F1EA]/8">
+      <div className="max-w-6xl mx-auto space-y-20">
+        {/* Split Education & Experience Timeline */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-start">
+          {/* Education Column */}
+          <div className="lg:col-span-5 space-y-6">
+            <div className="flex items-center gap-3">
+              <GraduationCap className="w-5 h-5 text-[#499F78]" />
+              <h3 className="font-extrabold text-2xl sm:text-3xl tracking-[-0.03em] text-[#F4F1EA]">
+                {labels.education}
+              </h3>
+            </div>
+
+            <div className="relative pl-5 space-y-6 before:content-[''] before:absolute before:left-[9px] before:top-3 before:bottom-3 before:w-px before:bg-[#F4F1EA]/15">
+              {education.map((edu) => (
+                <motion.article
+                  key={edu.id}
+                  initial={{ opacity: 0, y: 18 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, margin: '-60px' }}
+                  transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
+                  className="relative rounded-2xl bg-[#111E18]/90 border border-[#F4F1EA]/10 p-5 hover:border-[#499F78]/40 transition-colors"
+                >
+                  <span className="absolute -left-[25px] top-6 w-5 h-5 rounded-full bg-[#0B1410] border-2 border-[#499F78] flex items-center justify-center font-mono-tech text-[10px] font-semibold text-[#F4F1EA]">
+                    {edu.id}
+                  </span>
+
+                  <div className="flex flex-wrap items-baseline justify-between gap-2 mb-1.5">
+                    <h4 className="font-bold text-base sm:text-lg text-[#F4F1EA]">
+                      {edu.institution}
+                    </h4>
+                    <span className="font-mono-tech text-xs text-[#D97736]">{edu.period}</span>
+                  </div>
+                  <p className="text-sm font-semibold text-[#499F78]">{edu.degree}</p>
+                  <p className="font-mono-tech text-xs text-[#9FB0A6] mt-0.5 mb-2.5">
+                    {edu.faculty} ({edu.level})
+                  </p>
+                  <p className="text-sm leading-relaxed text-[#C2CFC7]">{edu.highlights}</p>
+                </motion.article>
+              ))}
+            </div>
+          </div>
+
+          {/* Experience Column (Scrollable Interactive Rail) */}
+          <div className="lg:col-span-7 space-y-6">
+            <div className="flex items-center justify-between gap-4">
+              <div className="flex items-center gap-3">
+                <Compass className="w-5 h-5 text-[#D97736]" />
+                <h3 className="font-extrabold text-2xl sm:text-3xl tracking-[-0.03em] text-[#F4F1EA]">
+                  {labels.experience}
+                </h3>
+              </div>
+              <span className="hidden sm:inline font-mono-tech text-xs text-[#9FB0A6]">
+                {labels.rolesCount(experiences.length)}
+              </span>
+            </div>
+
+            <div className="relative">
+              <div className="timeline-scroll max-h-[430px] overflow-y-auto pr-2 sm:pr-3 space-y-4">
+                {experiences.map((exp) => (
+                  <article
+                    key={exp.id}
+                    className="group rounded-2xl bg-[#111E18]/85 border border-[#F4F1EA]/10 hover:border-[#499F78]/45 p-4 sm:p-5 transition-colors"
+                  >
+                    <div className="flex items-start gap-3.5">
+                      <span className="shrink-0 mt-0.5 w-6 h-6 rounded-full bg-[#192C23] border border-[#499F78]/40 flex items-center justify-center font-mono-tech text-[11px] font-semibold text-[#F4F1EA] group-hover:bg-[#2D6A4F] transition-colors">
+                        {exp.id}
+                      </span>
+                      <div className="flex-1 min-w-0">
+                        <div className="flex flex-wrap items-baseline justify-between gap-2">
+                          <h4 className="font-bold text-sm sm:text-base text-[#F4F1EA]">
+                            {exp.role}
+                          </h4>
+                          <span className="font-mono-tech text-[11px] text-[#D97736]">
+                            {exp.period}
+                          </span>
+                        </div>
+                        <p className="text-xs sm:text-sm font-medium text-[#499F78] mt-0.5">
+                          {exp.organization}
+                        </p>
+                        <p className="font-mono-tech text-[11px] text-[#8FA398] mt-0.5">
+                          {exp.unit} — {exp.category}
+                        </p>
+                        <p className="text-xs sm:text-sm leading-relaxed text-[#C2CFC7] mt-2">
+                          {exp.summary}
+                        </p>
+                      </div>
+                    </div>
+                  </article>
+                ))}
+              </div>
+              <div className="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-[#0B1410] to-transparent" />
+            </div>
+          </div>
+        </div>
+
+        {/* Core Capabilities Matrix */}
+        <div className="pt-4 space-y-8">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#F4F1EA]/10 pb-5">
+            <h3 className="font-extrabold text-2xl sm:text-3xl tracking-[-0.03em] text-[#F4F1EA]">
+              {labels.capabilities}
+            </h3>
+            <p className="text-sm text-[#9FB0A6] max-w-md">{labels.capabilitiesSub}</p>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {capabilities.map((group, idx) => {
+              const Icon = CAPABILITY_ICONS[idx % CAPABILITY_ICONS.length];
+              return (
+                <motion.div
+                  key={group.title}
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, margin: '-60px' }}
+                  transition={{ duration: 0.55, delay: idx * 0.08, ease: [0.16, 1, 0.3, 1] }}
+                  className="rounded-2xl bg-[#111E18]/80 border border-[#F4F1EA]/10 p-6 flex flex-col justify-between gap-5"
+                >
+                  <div className="space-y-3">
+                    <div className="w-10 h-10 rounded-xl bg-[#1A2E24] border border-[#499F78]/35 flex items-center justify-center text-[#499F78]">
+                      <Icon className="w-5 h-5" />
+                    </div>
+                    <h4 className="font-bold text-lg text-[#F4F1EA]">{group.title}</h4>
+                    <p className="text-sm leading-relaxed text-[#A8B8AF]">{group.summary}</p>
+                  </div>
+
+                  <div className="flex flex-wrap gap-2 pt-2 border-t border-[#F4F1EA]/8">
+                    {group.tools.map((tool) => (
+                      <span
+                        key={tool}
+                        className="font-mono-tech text-[11px] px-2.5 py-1 rounded-md bg-[#0B1410] border border-[#F4F1EA]/12 text-[#D5DFD8]"
+                      >
+                        {tool}
+                      </span>
+                    ))}
+                  </div>
+                </motion.div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

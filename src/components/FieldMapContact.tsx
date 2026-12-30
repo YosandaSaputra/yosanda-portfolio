@@ -1,0 +1,441 @@
+import { useEffect, useRef, useState } from 'react';
+import L from 'leaflet';
+import {
+  MapPin,
+  Copy,
+  Check,
+  Send,
+  Linkedin,
+  Github,
+  Instagram,
+  Download,
+  ArrowUpRight,
+  Mountain,
+  Maximize2,
+} from 'lucide-react';
+import { PROFILE, type FieldSite, type UILabels } from '../data/portfolio';
+
+interface FieldMapContactProps {
+  labels: UILabels['contact'];
+  sites: FieldSite[];
+  onOpenProject: (projectId: string) => void;
+}
+
+export function FieldMapContact({ labels, sites, onOpenProject }: FieldMapContactProps) {
+  const mapContainerRef = useRef<HTMLDivElement>(null);
+  const mapInstanceRef = useRef<L.Map | null>(null);
+  const tileLayerRef = useRef<L.TileLayer | null>(null);
+  const markersRef = useRef<Map<string, L.CircleMarker>>(new Map());
+
+  const [selectedSiteId, setSelectedSiteId] = useState<string>('tnbts');
+  const selectedSite = sites.find((s) => s.id === selectedSiteId) ?? sites[0];
+
+  const [basemapMode, setBasemapMode] = useState<'topo' | 'satellite'>('topo');
+  const [copied, setCopied] = useState(false);
+
+  const [senderName, setSenderName] = useState('');
+  const [senderEmail, setSenderEmail] = useState('');
+  const [messageText, setMessageText] = useState('');
+  const [submittedNotice, setSubmittedNotice] = useState(false);
+
+  useEffect(() => {
+    const container = mapContainerRef.current;
+    if (!container || mapInstanceRef.current) return;
+
+    const map = L.map(container, {
+      center: [-7.95, 112.4],
+      zoom: 7,
+      scrollWheelZoom: false,
+      zoomControl: true,
+    });
+
+    const topoLayer = L.tileLayer(
+      'https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}',
+      {
+        attribution: 'Tiles &copy; Esri &mdash; World Topographic Map',
+        maxZoom: 18,
+      }
+    ).addTo(map);
+    tileLayerRef.current = topoLayer;
+
+    L.polyline(
+      sites.map((s) => s.coords),
+      {
+        color: '#1E4D3B',
+        weight: 2,
+        opacity: 0.55,
+        dashArray: '6 8',
+      }
+    ).addTo(map);
+
+    sites.forEach((site) => {
+      const marker = L.circleMarker(site.coords, {
+        radius: site.id === selectedSiteId ? 10 : 8,
+        fillColor: site.id === selectedSiteId ? '#D97736' : '#1E4D3B',
+        color: '#F5F3EC',
+        weight: 2.5,
+        fillOpacity: 0.95,
+      }).addTo(map);
+
+      marker.bindTooltip(`${site.name} (${site.elevation})`, {
+        direction: 'top',
+        offset: [0, -8],
+      });
+
+      marker.on('click', () => {
+        setSelectedSiteId(site.id);
+        map.flyTo(site.coords, 10, { duration: 0.85 });
+      });
+
+      markersRef.current.set(site.id, marker);
+    });
+
+    mapInstanceRef.current = map;
+
+    return () => {
+      map.remove();
+      mapInstanceRef.current = null;
+      tileLayerRef.current = null;
+      markersRef.current.clear();
+    };
+  }, []);
+
+  // Update tooltips when language changes
+  useEffect(() => {
+    sites.forEach((site) => {
+      const marker = markersRef.current.get(site.id);
+      marker?.setTooltipContent(`${site.name} (${site.elevation})`);
+    });
+  }, [sites]);
+
+  useEffect(() => {
+    const map = mapInstanceRef.current;
+    if (!map) return;
+    if (tileLayerRef.current) {
+      map.removeLayer(tileLayerRef.current);
+    }
+    const url =
+      basemapMode === 'topo'
+        ? 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}'
+        : 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
+    const attr =
+      basemapMode === 'topo'
+        ? 'Tiles &copy; Esri &mdash; World Topographic Map'
+        : 'Tiles &copy; Esri &mdash; World Imagery';
+    tileLayerRef.current = L.tileLayer(url, { attribution: attr, maxZoom: 18 }).addTo(map);
+  }, [basemapMode]);
+
+  useEffect(() => {
+    markersRef.current.forEach((marker, id) => {
+      const isSelected = id === selectedSiteId;
+      marker.setStyle({
+        radius: isSelected ? 10.5 : 8,
+        fillColor: isSelected ? '#D97736' : '#1E4D3B',
+      });
+    });
+  }, [selectedSiteId]);
+
+  const handleSelectSite = (site: FieldSite) => {
+    setSelectedSiteId(site.id);
+    mapInstanceRef.current?.flyTo(site.coords, 10, { duration: 0.85 });
+  };
+
+  const handleResetMapView = () => {
+    const map = mapInstanceRef.current;
+    if (!map) return;
+    const bounds = L.latLngBounds(sites.map((s) => s.coords));
+    map.flyToBounds(bounds, { padding: [44, 44], maxZoom: 8, duration: 0.85 });
+  };
+
+  const handleCopyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(PROFILE.email);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2200);
+    } catch {
+      window.location.href = `mailto:${PROFILE.email}`;
+    }
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const subject = encodeURIComponent(
+      `Portfolio Inquiry from ${senderName.trim() || 'Visitor'}`
+    );
+    const body = encodeURIComponent(
+      `Hi Yosanda,\n\n${messageText.trim()}\n\n— ${senderName.trim()} (${senderEmail.trim()})`
+    );
+    window.location.href = `mailto:${PROFILE.email}?subject=${subject}&body=${body}`;
+    setSubmittedNotice(true);
+    setTimeout(() => setSubmittedNotice(false), 4500);
+  };
+
+  return (
+    <section
+      id="contact"
+      className="relative scroll-mt-20 bg-topo-light text-[#13221B] pt-14 pb-16 sm:pt-20 sm:pb-20 px-5 sm:px-8 border-t border-[#13221B]/10"
+    >
+      <div className="max-w-6xl mx-auto space-y-12">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div className="space-y-1.5">
+            <h2 className="font-extrabold text-3xl sm:text-5xl tracking-[-0.03em] text-[#13221B]">
+              {labels.heading}
+            </h2>
+            <p className="text-sm sm:text-base text-[#485B51] max-w-xl">{labels.sub}</p>
+          </div>
+          <a
+            href={PROFILE.cvUrl}
+            download="CV_Yosanda_Rifky_Saputra.pdf"
+            className="inline-flex items-center gap-2 self-start sm:self-auto whitespace-nowrap shrink-0 px-5 py-2.5 rounded-full bg-[#13221B] hover:bg-[#1E4D3B] text-[#F4F1EA] text-sm font-semibold transition-colors"
+          >
+            <Download className="w-4 h-4" />
+            <span>{labels.downloadCv}</span>
+          </a>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+          <div className="lg:col-span-7 rounded-3xl bg-white border border-[#13221B]/12 shadow-[0_18px_46px_rgba(19,34,27,0.08)] overflow-hidden flex flex-col">
+            <div className="p-4 sm:p-5 bg-[#FAF8F3] border-b border-[#13221B]/10 flex flex-wrap items-center justify-between gap-2.5">
+              <div className="flex flex-wrap gap-2">
+                {sites.map((site) => {
+                  const isSelected = site.id === selectedSiteId;
+                  return (
+                    <button
+                      key={site.id}
+                      type="button"
+                      onClick={() => handleSelectSite(site)}
+                      className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer ${
+                        isSelected
+                          ? 'bg-[#1E4D3B] text-[#F4F1EA]'
+                          : 'bg-white text-[#33463C] border border-[#13221B]/12 hover:border-[#1E4D3B]/40'
+                      }`}
+                    >
+                      <MapPin
+                        className={`w-3.5 h-3.5 ${
+                          isSelected ? 'text-[#D97736]' : 'text-[#1E4D3B]'
+                        }`}
+                      />
+                      <span>{site.shortLabel}</span>
+                    </button>
+                  );
+                })}
+                <button
+                  type="button"
+                  onClick={handleResetMapView}
+                  title={labels.allJava}
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-medium bg-white text-[#485B51] border border-[#13221B]/12 hover:border-[#1E4D3B]/45 hover:text-[#13221B] transition-colors cursor-pointer"
+                >
+                  <Maximize2 className="w-3 h-3" />
+                  <span>{labels.allJava}</span>
+                </button>
+              </div>
+
+              <div className="inline-flex items-center p-0.5 rounded-full bg-white border border-[#13221B]/12 font-mono-tech text-[11px]">
+                <button
+                  type="button"
+                  onClick={() => setBasemapMode('topo')}
+                  className={`px-2.5 py-1 rounded-full transition-colors cursor-pointer ${
+                    basemapMode === 'topo'
+                      ? 'bg-[#13221B] text-[#F4F1EA]'
+                      : 'text-[#485B51] hover:text-[#13221B]'
+                  }`}
+                >
+                  {labels.topo}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setBasemapMode('satellite')}
+                  className={`px-2.5 py-1 rounded-full transition-colors cursor-pointer ${
+                    basemapMode === 'satellite'
+                      ? 'bg-[#13221B] text-[#F4F1EA]'
+                      : 'text-[#485B51] hover:text-[#13221B]'
+                  }`}
+                >
+                  {labels.satellite}
+                </button>
+              </div>
+            </div>
+
+            <div className="relative h-[300px] sm:h-[340px] w-full z-10">
+              <div ref={mapContainerRef} className="w-full h-full" />
+            </div>
+
+            <div className="p-5 sm:p-6 bg-[#111E18] text-[#F4F1EA] flex-1 flex flex-col justify-between gap-4">
+              <div className="space-y-1.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="font-bold text-lg sm:text-xl tracking-[-0.02em] text-[#F4F1EA]">
+                    {selectedSite.name}
+                  </h3>
+                  <span className="inline-flex items-center gap-1 font-mono-tech text-xs text-[#D97736]">
+                    <Mountain className="w-3.5 h-3.5" />
+                    {selectedSite.elevation}
+                  </span>
+                </div>
+                <p className="font-mono-tech text-xs text-[#9FB0A6]">
+                  {selectedSite.region} ({selectedSite.coordLabel})
+                </p>
+                <p className="text-sm leading-relaxed text-[#D0DAD3] pt-1">
+                  {selectedSite.summary}
+                </p>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[#F4F1EA]/12">
+                <span className="font-mono-tech text-xs text-[#499F78]">
+                  {selectedSite.projectTitle}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => onOpenProject(selectedSite.relatedProjectId)}
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#F4F1EA] hover:text-[#D97736] transition-colors cursor-pointer"
+                >
+                  <span>{labels.openCaseStudy}</span>
+                  <ArrowUpRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div className="lg:col-span-5 flex flex-col gap-6">
+            <div className="rounded-3xl bg-white border border-[#13221B]/12 p-6 shadow-[0_14px_38px_rgba(19,34,27,0.06)] space-y-5">
+              <div>
+                <h3 className="font-bold text-xl tracking-[-0.02em] text-[#13221B]">
+                  {labels.formTitle}
+                </h3>
+                <p className="text-xs sm:text-sm text-[#485B51] mt-0.5">{labels.formSub}</p>
+              </div>
+
+              <form onSubmit={handleSubmit} className="space-y-3.5">
+                <div>
+                  <label htmlFor="contact-name" className="block text-xs font-semibold text-[#33463C] mb-1">
+                    {labels.nameLabel}
+                  </label>
+                  <input
+                    id="contact-name"
+                    type="text"
+                    required
+                    value={senderName}
+                    onChange={(e) => setSenderName(e.target.value)}
+                    placeholder={labels.namePlaceholder}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F3EC] border border-[#13221B]/14 text-sm text-[#13221B] placeholder:text-[#708379] focus:border-[#1E4D3B] focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="contact-email" className="block text-xs font-semibold text-[#33463C] mb-1">
+                    {labels.emailLabel}
+                  </label>
+                  <input
+                    id="contact-email"
+                    type="email"
+                    required
+                    value={senderEmail}
+                    onChange={(e) => setSenderEmail(e.target.value)}
+                    placeholder={labels.emailPlaceholder}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F3EC] border border-[#13221B]/14 text-sm text-[#13221B] placeholder:text-[#708379] focus:border-[#1E4D3B] focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="contact-msg" className="block text-xs font-semibold text-[#33463C] mb-1">
+                    {labels.messageLabel}
+                  </label>
+                  <textarea
+                    id="contact-msg"
+                    rows={3}
+                    required
+                    value={messageText}
+                    onChange={(e) => setMessageText(e.target.value)}
+                    placeholder={labels.messagePlaceholder}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F3EC] border border-[#13221B]/14 text-sm text-[#13221B] placeholder:text-[#708379] focus:border-[#1E4D3B] focus:outline-none resize-none"
+                  />
+                </div>
+
+                <button
+                  type="submit"
+                  className="w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#1E4D3B] hover:bg-[#2D6A4F] text-[#F4F1EA] text-sm font-semibold transition-colors cursor-pointer"
+                >
+                  <Send className="w-4 h-4" />
+                  <span>{labels.sendBtn}</span>
+                </button>
+
+                {submittedNotice && (
+                  <p className="text-xs text-[#1E4D3B] font-medium">
+                    {labels.sentNotice(PROFILE.email)}
+                  </p>
+                )}
+              </form>
+            </div>
+
+            <div className="rounded-3xl bg-white border border-[#13221B]/12 p-6 shadow-[0_14px_38px_rgba(19,34,27,0.06)] space-y-4">
+              <div className="flex items-center justify-between gap-2 p-3 rounded-xl bg-[#F5F3EC] border border-[#13221B]/10">
+                <div className="min-w-0">
+                  <div className="font-mono-tech text-[10px] uppercase tracking-wider text-[#5A6E63]">
+                    {labels.directEmailLabel}
+                  </div>
+                  <div className="font-mono-tech text-xs sm:text-sm font-medium text-[#13221B] truncate">
+                    {PROFILE.email}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleCopyEmail}
+                  className="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#13221B] hover:bg-[#1E4D3B] text-[#F4F1EA] text-xs font-semibold transition-colors cursor-pointer"
+                >
+                  {copied ? <Check className="w-3.5 h-3.5 text-[#499F78]" /> : <Copy className="w-3.5 h-3.5" />}
+                  <span>{copied ? labels.copied : labels.copy}</span>
+                </button>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <a
+                  href={PROFILE.linkedin}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="flex items-center justify-between gap-1 px-3 py-2.5 rounded-xl bg-[#FAF8F3] hover:bg-[#1E4D3B] hover:text-[#F4F1EA] border border-[#13221B]/10 text-xs font-semibold transition-colors"
+                >
+                  <span className="inline-flex items-center gap-1.5 truncate">
+                    <Linkedin className="w-3.5 h-3.5 shrink-0" />
+                    LinkedIn
+                  </span>
+                  <ArrowUpRight className="w-3.5 h-3.5 opacity-60 shrink-0" />
+                </a>
+
+                <a
+                  href={PROFILE.github}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="flex items-center justify-between gap-1 px-3 py-2.5 rounded-xl bg-[#FAF8F3] hover:bg-[#1E4D3B] hover:text-[#F4F1EA] border border-[#13221B]/10 text-xs font-semibold transition-colors"
+                >
+                  <span className="inline-flex items-center gap-1.5 truncate">
+                    <Github className="w-3.5 h-3.5 shrink-0" />
+                    GitHub
+                  </span>
+                  <ArrowUpRight className="w-3.5 h-3.5 opacity-60 shrink-0" />
+                </a>
+
+                <a
+                  href={PROFILE.instagram}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="flex items-center justify-between gap-1 px-3 py-2.5 rounded-xl bg-[#FAF8F3] hover:bg-[#1E4D3B] hover:text-[#F4F1EA] border border-[#13221B]/10 text-xs font-semibold transition-colors"
+                >
+                  <span className="inline-flex items-center gap-1.5 truncate">
+                    <Instagram className="w-3.5 h-3.5 shrink-0" />
+                    Instagram
+                  </span>
+                  <ArrowUpRight className="w-3.5 h-3.5 opacity-60 shrink-0" />
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <footer className="pt-8 border-t border-[#13221B]/12 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#485B51]">
+          <div>
+            &copy; 2026 <strong className="text-[#13221B]">{PROFILE.name}</strong> —{' '}
+            {labels.footerDegree}
+          </div>
+          <div className="font-mono-tech text-[11px] text-[#5A6E63]">{labels.footerRight}</div>
+        </footer>
+      </div>
+    </section>
+  );
+}
