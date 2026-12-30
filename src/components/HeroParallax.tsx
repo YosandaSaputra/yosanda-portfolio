@@ -1,5 +1,5 @@
 import { useRef, useState, useEffect } from 'react';
-import { motion, useScroll, useSpring, useTransform } from 'framer-motion';
+import { motion, useScroll, useTransform } from 'framer-motion';
 import { ArrowDown } from 'lucide-react';
 import { type UILabels } from '../data/portfolio';
 import { HeroCanopyCurtain } from './HeroCanopyCurtain';
@@ -23,45 +23,39 @@ export function HeroParallax({ labels, onScrollToAbout }: HeroParallaxProps) {
     return () => mq.removeEventListener('change', sync);
   }, []);
 
-  // Identical scroll-driven choreography on iOS, Android, and desktop.
-  // offset ['start start', 'end end'] maps 0..1 strictly to the sticky travel window.
+  // Direct 1:1 scroll-linked parallax (zero spring lag, zero sticky trap on mobile).
+  // Both iOS and Android scroll effortlessly straight from Hero into About Me while
+  // the botanical canopy parts outward and the 3 depth layers glide cleanly.
   const { scrollYProgress } = useScroll({
     target: containerRef,
-    offset: ['start start', 'end end'],
+    offset: ['start start', 'end start'],
   });
 
-  // Exact critically-damped micro-spring (zeta = 1.0, zero overshoot):
-  // stays locked to finger/wheel position with high precision while eliminating
-  // 1-2 frame scroll jitter on iOS Safari & Android mobile browsers.
-  const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 700,
-    damping: 53,
-    mass: 1,
-    restDelta: 0.0005,
-  });
+  const bgScale = useTransform(scrollYProgress, [0, 1], [1, 1.07]);
+  const bgY = useTransform(scrollYProgress, [0, 1], ['0%', isMobile ? '14%' : '6%']);
 
-  const bgScale = useTransform(smoothProgress, [0, 1], [1, 1.07]);
-  const bgY = useTransform(smoothProgress, [0, 1], ['0%', '4.5%']);
+  const textY = useTransform(
+    scrollYProgress,
+    [0, 1],
+    isMobile ? ['0%', '22%'] : ['0%', '-16%']
+  );
+  const textOpacity = useTransform(scrollYProgress, [0, 0.52, 0.88], [1, 1, 0]);
+  const textScale = useTransform(scrollYProgress, [0, 0.7], [0.99, 1.04]);
 
-  const textY = useTransform(smoothProgress, [0, 0.72, 1], ['0%', '-11%', '-20%']);
-  const textOpacity = useTransform(smoothProgress, [0, 0.66, 0.96], [1, 1, 0]);
-  const textScale = useTransform(smoothProgress, [0, 0.78], [0.98, 1.04]);
+  const subjectScale = useTransform(scrollYProgress, [0, 1], [1, 1.09]);
+  const subjectY = useTransform(scrollYProgress, [0, 1], ['0%', isMobile ? '7%' : '4%']);
 
-  const subjectScale = useTransform(smoothProgress, [0, 1], [1, 1.09]);
-  const subjectY = useTransform(smoothProgress, [0, 1], ['0%', '3.5%']);
-
-  // Dissolve cleanly into #0B1410 at the end of the sticky window so #about enters seamlessly
-  const canopyFade = useTransform(smoothProgress, [0.72, 1], [0, 0.94]);
-  const hintOpacity = useTransform(smoothProgress, [0, 0.28], [1, 0]);
+  const canopyFade = useTransform(scrollYProgress, [0.55, 0.96], [0, 0.88]);
+  const hintOpacity = useTransform(scrollYProgress, [0, 0.2], [1, 0]);
 
   return (
     <section
       id="home"
       ref={containerRef}
-      className="relative h-[175lvh] sm:h-[185vh] w-full bg-[#0B1410]"
+      className="relative h-[100lvh] sm:h-[145vh] w-full bg-[#0B1410]"
     >
-      {/* Constant 100lvh height prevents mobile address-bar resize jank during sticky scroll */}
-      <div className="sticky top-0 h-[100lvh] sm:h-screen w-full overflow-hidden">
+      {/* Mobile flows natively (no sticky drag); desktop keeps a crisp 45vh sticky window */}
+      <div className="relative h-[100lvh] sm:sticky sm:top-0 sm:h-screen w-full overflow-hidden">
         {/* Layer 1: Background Landscape */}
         <motion.div
           style={{
@@ -125,14 +119,14 @@ export function HeroParallax({ labels, onScrollToAbout }: HeroParallaxProps) {
           />
         </motion.div>
 
-        {/* Layer 3.5: Botanical Forest-Edge Framing (parts smoothly on scroll) */}
-        <HeroCanopyCurtain scrollYProgress={smoothProgress} isMobile={isMobile} />
+        {/* Layer 3.5: Botanical Forest-Edge Framing (parts smoothly 1:1 on scroll) */}
+        <HeroCanopyCurtain scrollYProgress={scrollYProgress} isMobile={isMobile} />
 
         {/* Bottom seamless dissolve into Dark Canopy About Section */}
         <div className="absolute inset-x-0 bottom-0 h-44 z-30 bg-gradient-to-t from-[#0B1410] via-[#0B1410]/65 to-transparent pointer-events-none" />
         <motion.div
           style={{ opacity: canopyFade }}
-          className="absolute inset-0 z-30 bg-[#0B1410] pointer-events-none will-change-[opacity]"
+          className="absolute inset-0 z-30 bg-[#0B1410] pointer-events-none"
         />
 
         {/* Corner Metadata & Scroll Prompt pinned inside initial 100svh so never clipped by mobile address bar */}
@@ -149,7 +143,7 @@ export function HeroParallax({ labels, onScrollToAbout }: HeroParallaxProps) {
             <button
               type="button"
               onClick={onScrollToAbout}
-              className="pointer-events-auto mx-auto sm:mx-0 flex items-center gap-2.5 px-4 py-2 rounded-full bg-[#0B1410]/78 border border-[#F4F1EA]/20 text-[11px] sm:text-xs font-mono-tech font-medium uppercase tracking-[0.12em] sm:tracking-[0.14em] text-[#F4F1EA] hover:border-[#499F78] active:scale-95 transition-all cursor-pointer"
+              className="pointer-events-auto mx-auto sm:mx-0 flex items-center gap-2.5 px-4 py-2 rounded-full bg-[#0B1410]/78 border border-[#F4F1EA]/20 text-[11px] sm:text-xs font-mono-tech font-medium uppercase tracking-[0.12em] sm:tracking-[0.14em] text-[#F4F1EA] hover:border-[#499F78] active:scale-95 transition-all touch-manipulation cursor-pointer"
             >
               <span>{labels.scrollCta}</span>
               <ArrowDown className="w-3.5 h-3.5 text-[#D97736] animate-bounce" />

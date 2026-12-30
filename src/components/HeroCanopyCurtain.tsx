@@ -14,18 +14,18 @@ export function HeroCanopyCurtain({
   scrollYProgress,
   isMobile,
 }: HeroCanopyCurtainProps) {
-  const leftX = useTransform(scrollYProgress, [0, 0.65], ['0%', '-82%']);
-  const rightX = useTransform(scrollYProgress, [0, 0.65], ['0%', '82%']);
-  const topY = useTransform(scrollYProgress, [0, 0.6], ['0%', '-58%']);
-  const canopyScale = useTransform(scrollYProgress, [0, 0.68], [1, 1.24]);
-  const canopyOpacity = useTransform(scrollYProgress, [0.14, 0.66], [1, 0]);
+  const leftX = useTransform(scrollYProgress, [0, 0.52], ['0%', '-85%']);
+  const rightX = useTransform(scrollYProgress, [0, 0.52], ['0%', '85%']);
+  const topY = useTransform(scrollYProgress, [0, 0.5], ['0%', '-52%']);
+  const canopyScale = useTransform(scrollYProgress, [0, 0.55], [1, 1.24]);
+  const canopyOpacity = useTransform(scrollYProgress, [0.12, 0.52], [1, 0]);
 
-  const mobLeftX = useTransform(scrollYProgress, [0, 0.66], ['0%', '-72%']);
-  const mobRightX = useTransform(scrollYProgress, [0, 0.66], ['0%', '72%']);
-  const mobTopY = useTransform(scrollYProgress, [0, 0.66], ['0%', '-52%']);
-  const mobBotY = useTransform(scrollYProgress, [0, 0.66], ['0%', '52%']);
-  const mobScale = useTransform(scrollYProgress, [0, 0.66], [1, 1.12]);
-  const mobOpacity = useTransform(scrollYProgress, [0.16, 0.66], [1, 0]);
+  const mobLeftX = useTransform(scrollYProgress, [0, 0.52], ['0%', '-85%']);
+  const mobRightX = useTransform(scrollYProgress, [0, 0.52], ['0%', '85%']);
+  const mobTopY = useTransform(scrollYProgress, [0, 0.52], ['0%', '-58%']);
+  const mobBotY = useTransform(scrollYProgress, [0, 0.52], ['0%', '58%']);
+  const mobScale = useTransform(scrollYProgress, [0, 0.52], [1, 1.15]);
+  const mobOpacity = useTransform(scrollYProgress, [0.1, 0.5], [1, 0]);
 
   const gpuStyle = {
     backfaceVisibility: 'hidden' as const,

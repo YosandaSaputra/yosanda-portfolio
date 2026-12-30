@@ -190,7 +190,7 @@ export function AboutSection({ labels, onExplorePortfolio }: AboutSectionProps) 
   return (
     <section
       id="about"
-      className="relative scroll-mt-20 bg-topo-dark pt-20 pb-18 sm:pt-32 sm:pb-24 px-5 sm:px-8 overflow-hidden"
+      className="relative scroll-mt-20 bg-topo-dark pt-14 pb-16 sm:pt-24 sm:pb-24 px-5 sm:px-8 overflow-hidden"
     >
       <div className="max-w-6xl mx-auto">
         <motion.h2
