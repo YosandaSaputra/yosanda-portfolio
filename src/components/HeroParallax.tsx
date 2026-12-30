@@ -1,5 +1,5 @@
 import { useRef, useState, useEffect } from 'react';
-import { motion, useScroll, useTransform } from 'framer-motion';
+import { motion, useScroll, useTransform, useMotionValueEvent } from 'framer-motion';
 import { ArrowDown } from 'lucide-react';
 import { type UILabels } from '../data/portfolio';
 import { MobileCanopyCurtain, DesktopCanopyCurtain } from './HeroCanopyCurtain';
@@ -17,37 +17,47 @@ const GPU_STYLE = {
 /**
  * Dedicated Mobile Hero (<640px — identical on iOS and Android):
  * - Portrait-proportioned framing (centers hat & KEHUTANAN jacket cleanly at 51.5% X)
- * - Clean vertical rhythm: Navbar clear zone -> Tagline & Display Title -> Subject -> CTA
- * - Crisp 24lvh micro-sticky (~190px): canopy curtains part wide left & right on the very
- *   first half-swipe, then About Me immediately rises with zero sticky drag.
+ * - Display title sits cleanly below the navbar and sinks subtly behind the bucket hat on scroll
+ *   (never collides with the top navbar)
+ * - Scroll CTA vanishes cleanly as soon as scrolling starts (never ghosts over the jacket)
+ * - Crisp 26lvh micro-sticky: side botanical boughs part wide outward on the first half-swipe,
+ *   then About Me immediately rises with zero sticky drag.
  */
 function MobileHero({ labels, onScrollToAbout }: HeroParallaxProps) {
   const containerRef = useRef<HTMLDivElement>(null);
+  const [showScrollHint, setShowScrollHint] = useState(true);
 
+  const { scrollY } = useScroll();
   const { scrollYProgress } = useScroll({
     target: containerRef,
     offset: ['start start', 'end start'],
+  });
+
+  // Hide Scroll CTA deterministically as soon as the user scrolls past 36px (prevents ghosting on iOS)
+  useMotionValueEvent(scrollY, 'change', (latest) => {
+    const shouldShow = latest < 36;
+    setShowScrollHint((prev) => (prev === shouldShow ? prev : shouldShow));
   });
 
   // Direct 1:1 scroll transforms (no spring lag)
   const bgScale = useTransform(scrollYProgress, [0, 0.85], [1, 1.07]);
   const bgY = useTransform(scrollYProgress, [0, 1], ['0%', '6%']);
 
-  const textY = useTransform(scrollYProgress, [0, 0.8], ['0%', '-10%']);
-  const textScale = useTransform(scrollYProgress, [0, 0.7], [0.99, 1.04]);
-  const textOpacity = useTransform(scrollYProgress, [0, 0.5, 0.82], [1, 1, 0]);
+  // Title sinks subtly behind the bucket hat silhouette instead of rising into the top navbar
+  const textY = useTransform(scrollYProgress, [0, 0.55], ['0%', '12%']);
+  const textScale = useTransform(scrollYProgress, [0, 0.55], [1, 0.94]);
+  const textOpacity = useTransform(scrollYProgress, [0, 0.26, 0.5], [1, 0.78, 0]);
 
-  const subjectScale = useTransform(scrollYProgress, [0, 0.85], [1, 1.09]);
+  const subjectScale = useTransform(scrollYProgress, [0, 0.85], [1, 1.08]);
   const subjectY = useTransform(scrollYProgress, [0, 1], ['0%', '3%']);
 
-  const canopyFade = useTransform(scrollYProgress, [0.46, 0.9], [0, 0.88]);
-  const hintOpacity = useTransform(scrollYProgress, [0, 0.16], [1, 0]);
+  const canopyFade = useTransform(scrollYProgress, [0.42, 0.85], [0, 0.92]);
 
   return (
     <section
       id="home"
       ref={containerRef}
-      className="relative h-[124lvh] w-full bg-[#0B1410]"
+      className="relative h-[126lvh] w-full bg-[#0B1410]"
     >
       <div className="sticky top-0 h-[100lvh] w-full overflow-hidden">
         {/* Layer 1: Portrait-Centered Background Landscape */}
@@ -63,20 +73,20 @@ function MobileHero({ labels, onScrollToAbout }: HeroParallaxProps) {
             className="w-full h-full object-cover object-[51.5%_center]"
           />
           <div className="absolute inset-0 bg-[#0B1410]/20" />
-          <div className="absolute inset-0 bg-gradient-to-b from-[#0B1410]/58 via-transparent to-[#0B1410]/88" />
+          <div className="absolute inset-0 bg-gradient-to-b from-[#0B1410]/60 via-transparent to-[#0B1410]/90" />
         </motion.div>
 
         {/* Layer 2: Clean Portrait Editorial Header sitting strictly between navbar & bucket hat */}
         <motion.div
           style={{ y: textY, scale: textScale, opacity: textOpacity, ...GPU_STYLE }}
-          className="absolute inset-x-0 top-0 h-[100svh] z-10 flex flex-col items-center justify-start pt-[13.5svh] px-5 text-center pointer-events-none select-none transform-gpu will-change-transform"
+          className="absolute inset-x-0 top-0 h-[100svh] z-10 flex flex-col items-center justify-start pt-[15.5svh] px-6 text-center pointer-events-none select-none transform-gpu will-change-transform"
         >
-          <div className="absolute top-[11svh] w-[86vw] h-40 rounded-full bg-[radial-gradient(closest-side,rgba(11,20,16,0.48),transparent)] -z-10" />
+          <div className="absolute top-[12svh] w-[84vw] h-40 rounded-full bg-[radial-gradient(closest-side,rgba(11,20,16,0.46),transparent)] -z-10" />
 
-          <p className="mb-3 font-mono-tech text-[9.5px] min-[375px]:text-[10.5px] font-medium tracking-[0.14em] uppercase text-[#F4F1EA] bg-[#0B1410]/72 border border-[#F4F1EA]/20 px-3.5 py-1.5 rounded-full shadow-[0_6px_18px_rgba(0,0,0,0.32)] max-w-[90vw]">
+          <p className="mb-3 font-mono-tech text-[9.5px] min-[375px]:text-[10.5px] font-medium tracking-[0.13em] uppercase text-[#F4F1EA] bg-[#0B1410]/74 border border-[#F4F1EA]/20 px-3.5 py-1.5 rounded-full shadow-[0_6px_18px_rgba(0,0,0,0.32)] max-w-[88vw]">
             {labels.tagline}
           </p>
-          <h1 className="font-display font-black uppercase tracking-[-0.03em] leading-[0.92] text-[#F4F1EA] [text-shadow:0_10px_28px_rgba(11,20,16,0.82)] text-[clamp(2.55rem,12.2vw,3.75rem)]">
+          <h1 className="font-display font-black uppercase tracking-[-0.03em] leading-[0.92] text-[#F4F1EA] [text-shadow:0_10px_28px_rgba(11,20,16,0.82)] text-[clamp(2.45rem,11.6vw,3.55rem)]">
             YOSANDA
             <span className="block">RIFKY</span>
           </h1>
@@ -97,31 +107,37 @@ function MobileHero({ labels, onScrollToAbout }: HeroParallaxProps) {
           />
         </motion.div>
 
-        {/* Layer 3.5: Portrait-Tailored Side Botanical Canopy (parts wide horizontally on first scroll) */}
+        {/* Layer 3.5: Organic Portrait Side Botanical Canopy (clear of title & navbar, parts wide on scroll) */}
         <MobileCanopyCurtain scrollYProgress={scrollYProgress} />
 
         {/* Bottom seamless dissolve into Dark Canopy About Section */}
-        <div className="absolute inset-x-0 bottom-0 h-40 z-30 bg-gradient-to-t from-[#0B1410] via-[#0B1410]/68 to-transparent pointer-events-none" />
+        <div className="absolute inset-x-0 bottom-0 h-48 z-30 bg-gradient-to-t from-[#0B1410] via-[#0B1410]/72 to-transparent pointer-events-none" />
         <motion.div
           style={{ opacity: canopyFade }}
           className="absolute inset-0 z-30 bg-[#0B1410] pointer-events-none"
         />
 
-        {/* Scroll CTA pinned inside initial 100svh so never hidden by mobile address bar */}
+        {/* Scroll CTA pinned inside initial 100svh; disappears immediately on scroll so never ghosts */}
         <div className="absolute top-0 inset-x-0 h-[100svh] z-40 pointer-events-none">
-          <motion.div
-            style={{ opacity: hintOpacity }}
-            className="absolute inset-x-0 bottom-5 px-5 flex justify-center text-[#F4F1EA]"
+          <div
+            className={`absolute inset-x-0 bottom-5 px-5 flex justify-center text-[#F4F1EA] transition-all duration-200 ease-out ${
+              showScrollHint
+                ? 'opacity-100 translate-y-0'
+                : 'opacity-0 translate-y-3 pointer-events-none'
+            }`}
           >
             <button
               type="button"
+              tabIndex={showScrollHint ? 0 : -1}
               onClick={onScrollToAbout}
-              className="pointer-events-auto flex items-center gap-2 px-4 py-2 rounded-full bg-[#0B1410]/82 border border-[#F4F1EA]/22 text-[11px] font-mono-tech font-medium uppercase tracking-[0.12em] text-[#F4F1EA] active:scale-95 transition-transform touch-manipulation cursor-pointer"
+              className={`${
+                showScrollHint ? 'pointer-events-auto' : 'pointer-events-none'
+              } flex items-center gap-2 px-4 py-2 rounded-full bg-[#0B1410]/82 border border-[#F4F1EA]/22 text-[11px] font-mono-tech font-medium uppercase tracking-[0.12em] text-[#F4F1EA] active:scale-95 transition-transform touch-manipulation cursor-pointer`}
             >
               <span>{labels.scrollCta}</span>
               <ArrowDown className="w-3.5 h-3.5 text-[#D97736] animate-bounce" />
             </button>
-          </motion.div>
+          </div>
         </div>
       </div>
     </section>

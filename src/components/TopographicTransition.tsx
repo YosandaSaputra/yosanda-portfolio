@@ -59,6 +59,64 @@ function DesktopMarqueeTransition({ marqueeText }: TopographicTransitionProps) {
   );
 }
 
+/**
+ * Mobile Topographic Marquee Transition (<640px — identical on iOS & Android):
+ * Restores the exact dark-to-light topographic contour reveal & horizontal sliding
+ * display marquee from desktop, scaled cleanly for portrait screens with a lightweight
+ * 15lvh sticky travel so it feels crisp and never drags.
+ */
+function MobileMarqueeTransition({ marqueeText }: TopographicTransitionProps) {
+  const ref = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ['start end', 'end start'],
+  });
+
+  const xShift = useTransform(scrollYProgress, [0.06, 0.94], ['46vw', '-82%']);
+  const textScale = useTransform(scrollYProgress, [0.15, 0.55, 0.9], [0.96, 1.02, 1.05]);
+  const lightReveal = useTransform(scrollYProgress, [0.3, 0.62], [0, 1]);
+  const darkTextOpacity = useTransform(scrollYProgress, [0.32, 0.56], [1, 0]);
+  const lightTextOpacity = useTransform(scrollYProgress, [0.38, 0.62], [0, 1]);
+
+  return (
+    <div
+      ref={ref}
+      aria-hidden="true"
+      className="relative h-[115lvh] w-full bg-topo-dark"
+    >
+      <div className="sticky top-0 h-[100lvh] w-full flex items-center overflow-hidden">
+        <motion.div
+          style={{ opacity: lightReveal }}
+          className="absolute inset-0 bg-topo-light pointer-events-none"
+        />
+
+        <motion.div
+          style={{
+            x: xShift,
+            scale: textScale,
+            backfaceVisibility: 'hidden',
+            WebkitBackfaceVisibility: 'hidden',
+          }}
+          className="relative z-10 whitespace-nowrap select-none transform-gpu will-change-transform px-6"
+        >
+          <motion.span
+            style={{ opacity: darkTextOpacity }}
+            className="block font-display font-black uppercase tracking-[-0.03em] leading-none text-[#F4F1EA] text-[clamp(2.25rem,11.5vw,3.4rem)]"
+          >
+            {marqueeText}
+          </motion.span>
+          <motion.span
+            style={{ opacity: lightTextOpacity }}
+            className="absolute inset-0 px-6 font-display font-black uppercase tracking-[-0.03em] leading-none text-[#13221B] text-[clamp(2.25rem,11.5vw,3.4rem)]"
+          >
+            {marqueeText}
+          </motion.span>
+        </motion.div>
+      </div>
+    </div>
+  );
+}
+
 export function TopographicTransition({ marqueeText }: TopographicTransitionProps) {
   const [isMobile, setIsMobile] = useState(() =>
     typeof window !== 'undefined' ? window.matchMedia('(max-width: 639px)').matches : false
@@ -72,20 +130,9 @@ export function TopographicTransition({ marqueeText }: TopographicTransitionProp
     return () => mq.removeEventListener('change', sync);
   }, []);
 
-  if (isMobile) {
-    return (
-      <div
-        aria-hidden="true"
-        className="relative w-full py-12 px-5 bg-gradient-to-b from-[#0B1410] via-[#34493E] to-[#F5F3EC] overflow-hidden"
-      >
-        <div className="text-center">
-          <span className="inline-block font-display font-extrabold uppercase tracking-[0.12em] text-xs text-[#F4F1EA]/90 bg-[#0B1410]/70 border border-[#F4F1EA]/15 px-4 py-2 rounded-full">
-            {marqueeText}
-          </span>
-        </div>
-      </div>
-    );
-  }
-
-  return <DesktopMarqueeTransition marqueeText={marqueeText} />;
+  return isMobile ? (
+    <MobileMarqueeTransition marqueeText={marqueeText} />
+  ) : (
+    <DesktopMarqueeTransition marqueeText={marqueeText} />
+  );
 }
