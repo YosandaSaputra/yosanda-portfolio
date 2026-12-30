@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect, useCallback } from 'react';
 import { motion } from 'framer-motion';
 import { Download, ArrowUpRight, Sparkles, MapPin } from 'lucide-react';
 import { PROFILE, type UILabels } from '../data/portfolio';
@@ -8,66 +8,182 @@ interface AboutSectionProps {
   onExplorePortfolio: () => void;
 }
 
+interface AlphaMask {
+  width: number;
+  height: number;
+  naturalWidth: number;
+  naturalHeight: number;
+  data: Uint8ClampedArray;
+}
+
 export function AboutSection({ labels, onExplorePortfolio }: AboutSectionProps) {
   const frameRef = useRef<HTMLDivElement>(null);
+  const imgRef = useRef<HTMLImageElement>(null);
+  const alphaMaskRef = useRef<AlphaMask | null>(null);
+  const touchActiveOnSubjectRef = useRef(false);
+
   const [lensPos, setLensPos] = useState({ x: 50, y: 42 });
   const [isScanning, setIsScanning] = useState(false);
   const [pinnedScan, setPinnedScan] = useState(false);
+  const [isHoveringSubject, setIsHoveringSubject] = useState(false);
 
-  const updateLensFromClient = (clientX: number, clientY: number) => {
-    const rect = frameRef.current?.getBoundingClientRect();
-    if (!rect) return;
-    const x = Math.max(0, Math.min(100, ((clientX - rect.left) / rect.width) * 100));
-    const y = Math.max(0, Math.min(100, ((clientY - rect.top) / rect.height) * 100));
-    setLensPos({ x, y });
-    if (!isScanning) setIsScanning(true);
-  };
+  // Build lightweight offscreen alpha mask once portrait PNG loads so transparent background never triggers scan
+  const buildAlphaMask = useCallback((img: HTMLImageElement) => {
+    if (!img.naturalWidth || !img.naturalHeight) return;
+    const sampleW = 160;
+    const sampleH = Math.max(1, Math.round((img.naturalHeight / img.naturalWidth) * sampleW));
+    const canvas = document.createElement('canvas');
+    canvas.width = sampleW;
+    canvas.height = sampleH;
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    if (!ctx) return;
+    try {
+      ctx.drawImage(img, 0, 0, sampleW, sampleH);
+      const imageData = ctx.getImageData(0, 0, sampleW, sampleH);
+      alphaMaskRef.current = {
+        width: sampleW,
+        height: sampleH,
+        naturalWidth: img.naturalWidth,
+        naturalHeight: img.naturalHeight,
+        data: imageData.data,
+      };
+    } catch {
+      alphaMaskRef.current = null;
+    }
+  }, []);
 
-  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (e.pointerType !== 'mouse' && e.buttons === 0 && !isScanning) return;
-    updateLensFromClient(e.clientX, e.clientY);
-  };
+  useEffect(() => {
+    const img = imgRef.current;
+    if (img && img.complete && img.naturalWidth > 0) {
+      buildAlphaMask(img);
+    }
+  }, [buildAlphaMask]);
 
-  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    const rect = frameRef.current?.getBoundingClientRect();
-    if (!rect) return;
-    const x = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
-    const y = Math.max(0, Math.min(100, ((e.clientY - rect.top) / rect.height) * 100));
-    if (e.pointerType !== 'mouse') {
-      try {
-        e.currentTarget.setPointerCapture(e.pointerId);
-      } catch {
-        // ignore pointer capture failure
-      }
-      const dist = Math.hypot(x - lensPos.x, y - lensPos.y);
-      if (pinnedScan && dist < 10) {
+  // Exact hit-test against non-transparent silhouette pixels inside object-contain object-bottom box
+  const hitTestPortrait = useCallback((clientX: number, clientY: number) => {
+    const frame = frameRef.current;
+    if (!frame) return { hit: false, xPct: 50, yPct: 50 };
+    const rect = frame.getBoundingClientRect();
+    const relX = clientX - rect.left;
+    const relY = clientY - rect.top;
+    const xPct = Math.max(0, Math.min(100, (relX / rect.width) * 100));
+    const yPct = Math.max(0, Math.min(100, (relY / rect.height) * 100));
+
+    const mask = alphaMaskRef.current;
+    if (!mask) {
+      // Fallback before mask is ready: assume inside frame
+      return { hit: relX >= 0 && relX <= rect.width && relY >= 0 && relY <= rect.height, xPct, yPct };
+    }
+
+    // Compute exact rendered bounds for object-contain + object-bottom
+    const imgRatio = mask.naturalWidth / mask.naturalHeight;
+    const boxRatio = rect.width / rect.height;
+    let drawW: number;
+    let drawH: number;
+    if (imgRatio > boxRatio) {
+      drawW = rect.width;
+      drawH = rect.width / imgRatio;
+    } else {
+      drawH = rect.height;
+      drawW = rect.height * imgRatio;
+    }
+    const offsetX = (rect.width - drawW) / 2;
+    const offsetY = rect.height - drawH; // object-bottom
+
+    const localX = relX - offsetX;
+    const localY = relY - offsetY;
+    if (localX < 0 || localX > drawW || localY < 0 || localY > drawH) {
+      return { hit: false, xPct, yPct };
+    }
+
+    const px = Math.min(mask.width - 1, Math.max(0, Math.floor((localX / drawW) * mask.width)));
+    const py = Math.min(mask.height - 1, Math.max(0, Math.floor((localY / drawH) * mask.height)));
+    const alpha = mask.data[(py * mask.width + px) * 4 + 3];
+    return { hit: alpha > 24, xPct, yPct };
+  }, []);
+
+  // Native non-passive touch listeners: lock page scroll ONLY when finger starts on opaque portrait pixels!
+  // Touching transparent removed-background areas lets the page scroll normally with zero interference.
+  useEffect(() => {
+    const el = frameRef.current;
+    if (!el) return;
+
+    const onTouchStart = (e: TouchEvent) => {
+      if (e.touches.length !== 1) return;
+      const t = e.touches[0];
+      const { hit, xPct, yPct } = hitTestPortrait(t.clientX, t.clientY);
+      if (hit) {
+        touchActiveOnSubjectRef.current = true;
+        e.preventDefault();
+        setLensPos({ x: xPct, y: yPct });
+        setIsScanning(true);
         setPinnedScan(false);
+      } else {
+        touchActiveOnSubjectRef.current = false;
         setIsScanning(false);
-        return;
+        setPinnedScan(false);
       }
-      setLensPos({ x, y });
+    };
+
+    const onTouchMove = (e: TouchEvent) => {
+      if (!touchActiveOnSubjectRef.current || e.touches.length !== 1) return;
+      // Block vertical & horizontal page scroll while dragging across the portrait
+      e.preventDefault();
+      const t = e.touches[0];
+      const { hit, xPct, yPct } = hitTestPortrait(t.clientX, t.clientY);
+      if (hit) {
+        setLensPos({ x: xPct, y: yPct });
+        setIsScanning(true);
+      } else {
+        // Finger moved into transparent background -> hide scan lens cleanly
+        setIsScanning(false);
+      }
+    };
+
+    const onTouchEnd = () => {
+      if (touchActiveOnSubjectRef.current) {
+        touchActiveOnSubjectRef.current = false;
+        setIsScanning(false);
+      }
+    };
+
+    el.addEventListener('touchstart', onTouchStart, { passive: false });
+    el.addEventListener('touchmove', onTouchMove, { passive: false });
+    el.addEventListener('touchend', onTouchEnd, { passive: true });
+    el.addEventListener('touchcancel', onTouchEnd, { passive: true });
+    return () => {
+      el.removeEventListener('touchstart', onTouchStart);
+      el.removeEventListener('touchmove', onTouchMove);
+      el.removeEventListener('touchend', onTouchEnd);
+      el.removeEventListener('touchcancel', onTouchEnd);
+    };
+  }, [hitTestPortrait]);
+
+  const handleMouseMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== 'mouse') return;
+    const { hit, xPct, yPct } = hitTestPortrait(e.clientX, e.clientY);
+    setIsHoveringSubject(hit);
+    if (hit) {
+      setLensPos({ x: xPct, y: yPct });
       setIsScanning(true);
-      setPinnedScan(true);
+    } else if (!pinnedScan) {
+      setIsScanning(false);
+    }
+  };
+
+  const handleMouseClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (!window.matchMedia('(hover: hover)').matches) return;
+    const { hit, xPct, yPct } = hitTestPortrait(e.clientX, e.clientY);
+    if (!hit) {
+      setPinnedScan(false);
+      setIsScanning(false);
       return;
     }
-    setLensPos({ x, y });
-    if (!isScanning) setIsScanning(true);
-  };
-
-  const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (e.pointerType !== 'mouse') {
-      try {
-        if (e.currentTarget.hasPointerCapture(e.pointerId)) {
-          e.currentTarget.releasePointerCapture(e.pointerId);
-        }
-      } catch {
-        // ignore
-      }
-    }
+    setLensPos({ x: xPct, y: yPct });
+    setPinnedScan((prev) => !prev);
   };
 
   const activeLens = isScanning || pinnedScan;
-  // Subtle 3D magnetic tilt responding to pointer position
   const tiltX = activeLens ? (50 - lensPos.y) * 0.12 : 0;
   const tiltY = activeLens ? (lensPos.x - 50) * 0.12 : 0;
 
@@ -124,7 +240,7 @@ export function AboutSection({ labels, onExplorePortfolio }: AboutSectionProps) 
             </div>
           </motion.div>
 
-          {/* Center Column: Transparent Cutout Portrait with Subtle 3D Tilt & Editorial Monochrome Lens */}
+          {/* Center Column: Alpha-Masked Cutout Portrait (scan active ONLY on opaque silhouette pixels) */}
           <motion.div
             initial={{ opacity: 0, scale: 0.96 }}
             whileInView={{ opacity: 1, scale: 1 }}
@@ -135,21 +251,14 @@ export function AboutSection({ labels, onExplorePortfolio }: AboutSectionProps) 
           >
             <div
               ref={frameRef}
-              onPointerDown={handlePointerDown}
-              onPointerMove={handlePointerMove}
-              onPointerUp={handlePointerUp}
-              onPointerCancel={handlePointerUp}
-              onPointerEnter={(e) => {
-                if (e.pointerType === 'mouse') setIsScanning(true);
-              }}
+              onPointerMove={handleMouseMove}
               onPointerLeave={(e) => {
-                if (e.pointerType === 'mouse') setIsScanning(false);
-              }}
-              onClick={(e) => {
-                if (e.detail === 0 || window.matchMedia('(hover: hover)').matches) {
-                  setPinnedScan((prev) => !prev);
+                if (e.pointerType === 'mouse') {
+                  setIsHoveringSubject(false);
+                  setIsScanning(false);
                 }
               }}
+              onClick={handleMouseClick}
               role="button"
               tabIndex={0}
               onKeyDown={(e) => {
@@ -163,22 +272,35 @@ export function AboutSection({ labels, onExplorePortfolio }: AboutSectionProps) 
                 transform: `rotateX(${tiltX}deg) rotateY(${tiltY}deg)`,
                 transition: 'transform 180ms ease-out',
               }}
-              className="relative w-full max-w-[300px] sm:max-w-[340px] aspect-[4/5] cursor-crosshair select-none touch-none group bg-transparent will-change-transform"
+              className={`relative w-full max-w-[300px] sm:max-w-[340px] aspect-[4/5] select-none group bg-transparent will-change-transform ${
+                isHoveringSubject || activeLens ? 'cursor-crosshair' : 'cursor-default'
+              }`}
             >
               {/* Base Transparent Portrait */}
               <img
+                ref={imgRef}
                 src="/images/profile-cutout.png"
                 alt="Yosanda Rifky Saputra portrait"
-                className="w-full h-full object-contain object-bottom drop-shadow-[0_18px_36px_rgba(0,0,0,0.45)]"
+                decoding="async"
+                onLoad={(e) => buildAlphaMask(e.currentTarget)}
+                className="w-full h-full object-contain object-bottom drop-shadow-[0_18px_36px_rgba(0,0,0,0.45)] pointer-events-none"
               />
 
-              {/* Revealed High-Contrast Editorial Monochrome + Warm Studio Rim Lens */}
+              {/* Revealed High-Contrast Editorial Monochrome Lens — masked strictly to the portrait silhouette */}
               <div
                 aria-hidden="true"
-                className="absolute inset-0 pointer-events-none transition-opacity duration-200 overflow-hidden"
+                className="absolute inset-0 pointer-events-none transition-opacity duration-150 overflow-hidden"
                 style={{
                   opacity: activeLens ? 1 : 0,
                   clipPath: `circle(88px at ${lensPos.x}% ${lensPos.y}%)`,
+                  WebkitMaskImage: "url('/images/profile-cutout.png')",
+                  maskImage: "url('/images/profile-cutout.png')",
+                  WebkitMaskSize: 'contain',
+                  maskSize: 'contain',
+                  WebkitMaskPosition: 'bottom center',
+                  maskPosition: 'bottom center',
+                  WebkitMaskRepeat: 'no-repeat',
+                  maskRepeat: 'no-repeat',
                 }}
               >
                 <img
@@ -186,7 +308,7 @@ export function AboutSection({ labels, onExplorePortfolio }: AboutSectionProps) 
                   alt=""
                   className="w-full h-full object-contain object-bottom grayscale contrast-[1.38] brightness-[1.06]"
                 />
-                {/* Fine editorial crosshair grid inside lens (no campus coordinates) */}
+                {/* Fine editorial crosshair grid confined strictly inside portrait silhouette */}
                 <svg
                   viewBox="0 0 320 400"
                   className="absolute inset-0 w-full h-full opacity-45"
@@ -200,22 +322,36 @@ export function AboutSection({ labels, onExplorePortfolio }: AboutSectionProps) 
                 </svg>
               </div>
 
-              {/* Clean Optical Lens Ring Following Cursor */}
+              {/* Clean Optical Lens Ring — masked to portrait area so ring never floats over removed background */}
               <div
                 aria-hidden="true"
-                className="absolute pointer-events-none transition-opacity duration-200"
+                className="absolute inset-0 pointer-events-none transition-opacity duration-150"
                 style={{
-                  left: `${lensPos.x}%`,
-                  top: `${lensPos.y}%`,
-                  transform: 'translate(-50%, -50%)',
                   opacity: activeLens ? 1 : 0,
+                  WebkitMaskImage: "url('/images/profile-cutout.png')",
+                  maskImage: "url('/images/profile-cutout.png')",
+                  WebkitMaskSize: 'contain',
+                  maskSize: 'contain',
+                  WebkitMaskPosition: 'bottom center',
+                  maskPosition: 'bottom center',
+                  WebkitMaskRepeat: 'no-repeat',
+                  maskRepeat: 'no-repeat',
                 }}
               >
-                <div className="w-[176px] h-[176px] rounded-full border border-[#F4F1EA]/55 shadow-[0_0_28px_rgba(217,119,54,0.22)] relative">
-                  <span className="absolute top-1/2 -left-2 w-2.5 h-px bg-[#D97736]" />
-                  <span className="absolute top-1/2 -right-2 w-2.5 h-px bg-[#D97736]" />
-                  <span className="absolute left-1/2 -top-2 h-2.5 w-px bg-[#D97736]" />
-                  <span className="absolute left-1/2 -bottom-2 h-2.5 w-px bg-[#D97736]" />
+                <div
+                  className="absolute"
+                  style={{
+                    left: `${lensPos.x}%`,
+                    top: `${lensPos.y}%`,
+                    transform: 'translate(-50%, -50%)',
+                  }}
+                >
+                  <div className="w-[176px] h-[176px] rounded-full border border-[#F4F1EA]/60 shadow-[0_0_24px_rgba(217,119,54,0.25)] relative">
+                    <span className="absolute top-1/2 -left-2 w-2.5 h-px bg-[#D97736]" />
+                    <span className="absolute top-1/2 -right-2 w-2.5 h-px bg-[#D97736]" />
+                    <span className="absolute left-1/2 -top-2 h-2.5 w-px bg-[#D97736]" />
+                    <span className="absolute left-1/2 -bottom-2 h-2.5 w-px bg-[#D97736]" />
+                  </div>
                 </div>
               </div>
             </div>
