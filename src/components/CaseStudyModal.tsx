@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X, ExternalLink, Github, MapPin, ChevronLeft, ChevronRight, Layers } from 'lucide-react';
 import type { ProjectItem, UILabels } from '../data/portfolio';
@@ -11,6 +11,24 @@ interface CaseStudyModalProps {
 
 export function CaseStudyModal({ project, labels, onClose }: CaseStudyModalProps) {
   const [slideIdx, setSlideIdx] = useState(0);
+  const touchStartX = useRef<number | null>(null);
+
+  const handleTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
+    touchStartX.current = e.touches[0]?.clientX ?? null;
+  };
+
+  const handleTouchEnd = (e: React.TouchEvent<HTMLDivElement>) => {
+    if (touchStartX.current === null || !project || project.gallery.length <= 1) return;
+    const endX = e.changedTouches[0]?.clientX ?? touchStartX.current;
+    const delta = endX - touchStartX.current;
+    touchStartX.current = null;
+    if (Math.abs(delta) < 40) return;
+    if (delta < 0) {
+      setSlideIdx((i) => (i + 1) % project.gallery.length);
+    } else {
+      setSlideIdx((i) => (i - 1 + project.gallery.length) % project.gallery.length);
+    }
+  };
 
   useEffect(() => {
     setSlideIdx(0);
@@ -76,7 +94,7 @@ export function CaseStudyModal({ project, labels, onClose }: CaseStudyModalProps
                 type="button"
                 onClick={onClose}
                 aria-label="Close case study"
-                className="shrink-0 w-9 h-9 rounded-full bg-[#13221B]/8 hover:bg-[#13221B]/16 flex items-center justify-center text-[#13221B] transition-colors cursor-pointer"
+                className="shrink-0 w-10 h-10 rounded-full bg-[#13221B]/10 hover:bg-[#13221B]/18 active:scale-95 flex items-center justify-center text-[#13221B] transition-all cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -84,7 +102,11 @@ export function CaseStudyModal({ project, labels, onClose }: CaseStudyModalProps
 
             <div className="p-4 sm:p-8 space-y-6 sm:space-y-8">
               <div className="space-y-3">
-                <div className="relative rounded-2xl overflow-hidden bg-[#111E18] border border-[#13221B]/12 aspect-[16/10] flex items-center justify-center">
+                <div
+                  onTouchStart={handleTouchStart}
+                  onTouchEnd={handleTouchEnd}
+                  className="relative rounded-2xl overflow-hidden bg-[#111E18] border border-[#13221B]/12 aspect-[16/10] flex items-center justify-center touch-pan-y select-none"
+                >
                   <img
                     src={project.gallery[slideIdx].src}
                     alt={project.gallery[slideIdx].caption}
@@ -93,6 +115,9 @@ export function CaseStudyModal({ project, labels, onClose }: CaseStudyModalProps
 
                   {project.gallery.length > 1 && (
                     <>
+                      <span className="absolute top-2.5 right-2.5 font-mono-tech text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#0B1410]/78 text-[#F4F1EA] backdrop-blur-sm border border-[#F4F1EA]/15">
+                        {slideIdx + 1} / {project.gallery.length}
+                      </span>
                       <button
                         type="button"
                         onClick={() =>
@@ -101,7 +126,7 @@ export function CaseStudyModal({ project, labels, onClose }: CaseStudyModalProps
                           )
                         }
                         aria-label="Previous image"
-                        className="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-[#0B1410]/80 hover:bg-[#2D6A4F] text-[#F4F1EA] flex items-center justify-center transition-colors cursor-pointer"
+                        className="absolute left-2.5 sm:left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-[#0B1410]/80 hover:bg-[#2D6A4F] active:scale-95 text-[#F4F1EA] flex items-center justify-center transition-all cursor-pointer"
                       >
                         <ChevronLeft className="w-4 h-4" />
                       </button>
@@ -111,7 +136,7 @@ export function CaseStudyModal({ project, labels, onClose }: CaseStudyModalProps
                           setSlideIdx((i) => (i + 1) % project.gallery.length)
                         }
                         aria-label="Next image"
-                        className="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-[#0B1410]/80 hover:bg-[#2D6A4F] text-[#F4F1EA] flex items-center justify-center transition-colors cursor-pointer"
+                        className="absolute right-2.5 sm:right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-[#0B1410]/80 hover:bg-[#2D6A4F] active:scale-95 text-[#F4F1EA] flex items-center justify-center transition-all cursor-pointer"
                       >
                         <ChevronRight className="w-4 h-4" />
                       </button>

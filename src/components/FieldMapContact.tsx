@@ -12,6 +12,8 @@ import {
   ArrowUpRight,
   Mountain,
   Maximize2,
+  Hand,
+  Lock,
 } from 'lucide-react';
 import { PROFILE, type FieldSite, type UILabels } from '../data/portfolio';
 
@@ -31,6 +33,9 @@ export function FieldMapContact({ labels, sites, onOpenProject }: FieldMapContac
   const selectedSite = sites.find((s) => s.id === selectedSiteId) ?? sites[0];
 
   const [basemapMode, setBasemapMode] = useState<'topo' | 'satellite'>('topo');
+  const [mapDragEnabled, setMapDragEnabled] = useState(() =>
+    typeof window !== 'undefined' ? !window.matchMedia('(pointer: coarse)').matches : true
+  );
   const [copied, setCopied] = useState(false);
 
   const [senderName, setSenderName] = useState('');
@@ -42,10 +47,12 @@ export function FieldMapContact({ labels, sites, onOpenProject }: FieldMapContac
     const container = mapContainerRef.current;
     if (!container || mapInstanceRef.current) return;
 
+    const isTouchDevice = window.matchMedia('(pointer: coarse)').matches;
     const map = L.map(container, {
       center: [-7.95, 112.4],
       zoom: 7,
       scrollWheelZoom: false,
+      dragging: !isTouchDevice,
       zoomControl: true,
     });
 
@@ -124,6 +131,16 @@ export function FieldMapContact({ labels, sites, onOpenProject }: FieldMapContac
         : 'Tiles &copy; Esri &mdash; World Imagery';
     tileLayerRef.current = L.tileLayer(url, { attribution: attr, maxZoom: 18 }).addTo(map);
   }, [basemapMode]);
+
+  useEffect(() => {
+    const map = mapInstanceRef.current;
+    if (!map) return;
+    if (mapDragEnabled) {
+      map.dragging.enable();
+    } else {
+      map.dragging.disable();
+    }
+  }, [mapDragEnabled]);
 
   useEffect(() => {
     markersRef.current.forEach((marker, id) => {
@@ -257,7 +274,27 @@ export function FieldMapContact({ labels, sites, onOpenProject }: FieldMapContac
             </div>
 
             <div className="relative h-[300px] sm:h-[340px] w-full z-10">
-              <div ref={mapContainerRef} className="w-full h-full" />
+              <div
+                ref={mapContainerRef}
+                className={`w-full h-full ${mapDragEnabled ? '' : 'touch-pan-y'}`}
+              />
+              <button
+                type="button"
+                onClick={() => setMapDragEnabled((prev) => !prev)}
+                className="sm:hidden absolute bottom-3 left-3 z-[400] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#13221B]/88 text-[#F4F1EA] text-[11px] font-semibold shadow-md backdrop-blur-sm border border-[#F4F1EA]/15 active:scale-95 transition-transform cursor-pointer"
+              >
+                {mapDragEnabled ? (
+                  <>
+                    <Lock className="w-3 h-3 text-[#D97736]" />
+                    <span>{labels.lockMap}</span>
+                  </>
+                ) : (
+                  <>
+                    <Hand className="w-3 h-3 text-[#499F78]" />
+                    <span>{labels.unlockMap}</span>
+                  </>
+                )}
+              </button>
             </div>
 
             <div className="p-5 sm:p-6 bg-[#111E18] text-[#F4F1EA] flex-1 flex flex-col justify-between gap-4">
@@ -316,7 +353,7 @@ export function FieldMapContact({ labels, sites, onOpenProject }: FieldMapContac
                     value={senderName}
                     onChange={(e) => setSenderName(e.target.value)}
                     placeholder={labels.namePlaceholder}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F3EC] border border-[#13221B]/14 text-sm text-[#13221B] placeholder:text-[#708379] focus:border-[#1E4D3B] focus:outline-none"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F3EC] border border-[#13221B]/14 text-base sm:text-sm text-[#13221B] placeholder:text-[#708379] focus:border-[#1E4D3B] focus:outline-none"
                   />
                 </div>
                 <div>
@@ -330,7 +367,7 @@ export function FieldMapContact({ labels, sites, onOpenProject }: FieldMapContac
                     value={senderEmail}
                     onChange={(e) => setSenderEmail(e.target.value)}
                     placeholder={labels.emailPlaceholder}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F3EC] border border-[#13221B]/14 text-sm text-[#13221B] placeholder:text-[#708379] focus:border-[#1E4D3B] focus:outline-none"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F3EC] border border-[#13221B]/14 text-base sm:text-sm text-[#13221B] placeholder:text-[#708379] focus:border-[#1E4D3B] focus:outline-none"
                   />
                 </div>
                 <div>
@@ -344,7 +381,7 @@ export function FieldMapContact({ labels, sites, onOpenProject }: FieldMapContac
                     value={messageText}
                     onChange={(e) => setMessageText(e.target.value)}
                     placeholder={labels.messagePlaceholder}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F3EC] border border-[#13221B]/14 text-sm text-[#13221B] placeholder:text-[#708379] focus:border-[#1E4D3B] focus:outline-none resize-none"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#F5F3EC] border border-[#13221B]/14 text-base sm:text-sm text-[#13221B] placeholder:text-[#708379] focus:border-[#1E4D3B] focus:outline-none resize-none"
                   />
                 </div>
 

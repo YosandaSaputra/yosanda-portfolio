@@ -116,6 +116,8 @@ export interface UILabels {
     education: string;
     experience: string;
     rolesCount: (n: number) => string;
+    showAllRoles: (n: number) => string;
+    showLessRoles: string;
     capabilities: string;
     capabilitiesSub: string;
   };
@@ -167,6 +169,8 @@ export interface UILabels {
     allJava: string;
     topo: string;
     satellite: string;
+    unlockMap: string;
+    lockMap: string;
     openCaseStudy: string;
     formTitle: string;
     formSub: string;
@@ -230,6 +234,8 @@ const LABELS: Record<Language, UILabels> = {
       education: 'Education',
       experience: 'Field, Lab & Leadership',
       rolesCount: (n) => `${n} roles (scroll list)`,
+      showAllRoles: (n) => `Show all ${n} roles`,
+      showLessRoles: 'Show less',
       capabilities: 'Core Capabilities & Toolstack',
       capabilitiesSub:
         'Multidisciplinary toolkit spanning GIS, Figma visual design, video editing, and field science.',
@@ -282,6 +288,8 @@ const LABELS: Record<Language, UILabels> = {
       allJava: 'All Java',
       topo: 'Topo',
       satellite: 'Satellite',
+      unlockMap: 'Drag Map',
+      lockMap: 'Lock Map',
       openCaseStudy: 'Open Case Study',
       formTitle: 'Send a Message',
       formSub:
@@ -332,6 +340,8 @@ const LABELS: Record<Language, UILabels> = {
       education: 'Pendidikan',
       experience: 'Pengalaman Lapangan, Lab & Organisasi',
       rolesCount: (n) => `${n} peran (gulir daftar)`,
+      showAllRoles: (n) => `Lihat semua ${n} peran`,
+      showLessRoles: 'Tampilkan ringkas',
       capabilities: 'Keahlian Utama & Perangkat',
       capabilitiesSub:
         'Keahlian multidisiplin mencakup GIS, desain visual Figma, editing video, dan ilmu kehutanan lapangan.',
@@ -384,6 +394,8 @@ const LABELS: Record<Language, UILabels> = {
       allJava: 'Seluruh Jawa',
       topo: 'Topografi',
       satellite: 'Satelit',
+      unlockMap: 'Geser Peta',
+      lockMap: 'Kunci Peta',
       openCaseStudy: 'Buka Studi Kasus',
       formTitle: 'Kirim Pesan',
       formSub:

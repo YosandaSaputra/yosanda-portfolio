@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { ArrowUpRight } from 'lucide-react';
 import type { ProjectItem, CredentialItem, UILabels } from '../data/portfolio';
@@ -29,7 +29,14 @@ export function ArchiveCases({
 }: ArchiveCasesProps) {
   const [hovered, setHovered] = useState<PortfolioTab | null>(null);
   const [touchOpen, setTouchOpen] = useState<PortfolioTab | null>(null);
+  const [inViewPeek, setInViewPeek] = useState<Partial<Record<PortfolioTab, boolean>>>({});
   const navTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (navTimerRef.current) window.clearTimeout(navTimerRef.current);
+    };
+  }, []);
 
   const handleFolderClick = (tab: PortfolioTab) => {
     const isTouchLike = window.matchMedia('(hover: none)').matches;
@@ -81,11 +88,16 @@ export function ArchiveCases({
         <div className="grid grid-cols-1 md:grid-cols-3 gap-10 md:gap-8">
           {folders.map((folder) => {
             const isOpen = hovered === folder.tab || touchOpen === folder.tab;
+            const isPeeking = !isOpen && Boolean(inViewPeek[folder.tab]);
             return (
               <motion.button
                 key={folder.tab}
                 type="button"
                 whileTap={{ scale: 0.98 }}
+                onViewportEnter={() =>
+                  setInViewPeek((prev) => ({ ...prev, [folder.tab]: true }))
+                }
+                viewport={{ once: true, amount: 0.55 }}
                 onMouseEnter={() => setHovered(folder.tab)}
                 onMouseLeave={() => setHovered(null)}
                 onFocus={() => setHovered(folder.tab)}
@@ -125,12 +137,19 @@ export function ArchiveCases({
                                   rotate: spreadAngle,
                                   scale: 1.04,
                                 }
-                              : {
-                                  y: -14 + idx * 4,
-                                  x: (idx - (total - 1) / 2) * 8,
-                                  rotate: (idx - (total - 1) / 2) * 2,
-                                  scale: 0.96,
-                                }
+                              : isPeeking
+                                ? {
+                                    y: -26 + idx * 5,
+                                    x: (idx - (total - 1) / 2) * 14,
+                                    rotate: (idx - (total - 1) / 2) * 5,
+                                    scale: 0.99,
+                                  }
+                                : {
+                                    y: -14 + idx * 4,
+                                    x: (idx - (total - 1) / 2) * 8,
+                                    rotate: (idx - (total - 1) / 2) * 2,
+                                    scale: 0.96,
+                                  }
                           }
                           transition={{ type: 'spring', stiffness: 280, damping: 22 }}
                           className="absolute inset-x-2 top-0 h-32 rounded-xl overflow-hidden border border-[#F4F1EA]/25 bg-[#0B1410] shadow-[0_12px_26px_rgba(0,0,0,0.45)]"

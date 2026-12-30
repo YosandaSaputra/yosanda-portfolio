@@ -1,5 +1,6 @@
+import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { GraduationCap, Compass, Layers, Trees, PenTool, Clapperboard } from 'lucide-react';
+import { GraduationCap, Compass, Layers, Trees, PenTool, Clapperboard, ChevronDown, ChevronUp } from 'lucide-react';
 import type {
   EducationItem,
   ExperienceItem,
@@ -22,6 +23,8 @@ export function TimelineCapabilities({
   experiences,
   capabilities,
 }: TimelineCapabilitiesProps) {
+  const [showAllMobileExp, setShowAllMobileExp] = useState(false);
+
   return (
     <section className="relative bg-[#0B1410] py-16 sm:py-24 px-5 sm:px-8 border-t border-[#F4F1EA]/8">
       <div className="max-w-6xl mx-auto space-y-20">
@@ -75,17 +78,19 @@ export function TimelineCapabilities({
                   {labels.experience}
                 </h3>
               </div>
-              <span className="hidden sm:inline font-mono-tech text-xs text-[#9FB0A6]">
+              <span className="hidden lg:inline font-mono-tech text-xs text-[#9FB0A6]">
                 {labels.rolesCount(experiences.length)}
               </span>
             </div>
 
             <div className="relative">
-              <div className="timeline-scroll max-h-[430px] overflow-y-auto pr-2 sm:pr-3 space-y-4">
-                {experiences.map((exp) => (
+              <div className="timeline-scroll lg:max-h-[430px] lg:overflow-y-auto lg:pr-3 space-y-4">
+                {experiences.map((exp, idx) => (
                   <article
                     key={exp.id}
-                    className="group rounded-2xl bg-[#111E18]/85 border border-[#F4F1EA]/10 hover:border-[#499F78]/45 p-4 sm:p-5 transition-colors"
+                    className={`group rounded-2xl bg-[#111E18]/85 border border-[#F4F1EA]/10 hover:border-[#499F78]/45 active:border-[#499F78]/50 p-4 sm:p-5 transition-colors ${
+                      !showAllMobileExp && idx >= 3 ? 'hidden lg:block' : 'block'
+                    }`}
                   >
                     <div className="flex items-start gap-3.5">
                       <span className="shrink-0 mt-0.5 w-6 h-6 rounded-full bg-[#192C23] border border-[#499F78]/40 flex items-center justify-center font-mono-tech text-[11px] font-semibold text-[#F4F1EA] group-hover:bg-[#2D6A4F] transition-colors">
@@ -114,7 +119,26 @@ export function TimelineCapabilities({
                   </article>
                 ))}
               </div>
-              <div className="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-[#0B1410] to-transparent" />
+              <div className="hidden lg:block pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-[#0B1410] to-transparent" />
+
+              {experiences.length > 3 && (
+                <button
+                  type="button"
+                  onClick={() => setShowAllMobileExp((prev) => !prev)}
+                  className="lg:hidden mt-4 w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#111E18] border border-[#499F78]/40 text-xs font-semibold text-[#F4F1EA] active:scale-[0.98] transition-all cursor-pointer"
+                >
+                  <span>
+                    {showAllMobileExp
+                      ? labels.showLessRoles
+                      : labels.showAllRoles(experiences.length)}
+                  </span>
+                  {showAllMobileExp ? (
+                    <ChevronUp className="w-4 h-4 text-[#D97736]" />
+                  ) : (
+                    <ChevronDown className="w-4 h-4 text-[#D97736]" />
+                  )}
+                </button>
+              )}
             </div>
           </div>
         </div>
