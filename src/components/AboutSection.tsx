@@ -94,7 +94,7 @@ export function AboutSection({ labels, onExplorePortfolio }: AboutSectionProps) 
               <a
                 href={PROFILE.cvUrl}
                 download="CV_Yosanda_Rifky_Saputra.pdf"
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#2D6A4F] hover:bg-[#3A8161] text-[#F4F1EA] text-sm font-semibold transition-colors shadow-[0_8px_22px_rgba(45,106,79,0.35)]"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#2D6A4F] hover:bg-[#3A8161] active:scale-95 text-[#F4F1EA] text-sm font-semibold transition-all shadow-[0_8px_22px_rgba(45,106,79,0.35)]"
               >
                 <Download className="w-4 h-4" />
                 <span>{labels.downloadCv}</span>
@@ -222,7 +222,7 @@ export function AboutSection({ labels, onExplorePortfolio }: AboutSectionProps) 
               <button
                 type="button"
                 onClick={onExplorePortfolio}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#111E18] hover:bg-[#192C23] text-[#F4F1EA] border border-[#499F78]/45 text-sm font-semibold transition-colors cursor-pointer"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#111E18] hover:bg-[#192C23] active:scale-95 text-[#F4F1EA] border border-[#499F78]/45 text-sm font-semibold transition-all cursor-pointer"
               >
                 <span>{labels.viewProjects}</span>
                 <ArrowUpRight className="w-4 h-4 text-[#D97736]" />

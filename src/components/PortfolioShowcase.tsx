@@ -59,8 +59,12 @@ export function PortfolioShowcase({
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setActiveDocId(null);
     };
+    document.body.style.overflow = 'hidden';
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = '';
+      window.removeEventListener('keydown', onKey);
+    };
   }, [activeDocId]);
 
   const tabs: { id: PortfolioTab; label: string; icon: typeof FolderKanban }[] = [
@@ -145,9 +149,10 @@ export function PortfolioShowcase({
                       ? projects.length
                       : projects.filter((p) => p.disciplines.includes(chip.id as Exclude<ProjectDiscipline, 'all'>)).length;
                   return (
-                    <button
+                    <motion.button
                       key={chip.id}
                       type="button"
+                      whileTap={{ scale: 0.94 }}
                       onClick={() => setDisciplineFilter(chip.id)}
                       className={`inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium border transition-colors cursor-pointer ${
                         isActive
@@ -163,7 +168,7 @@ export function PortfolioShowcase({
                       >
                         {count}
                       </span>
-                    </button>
+                    </motion.button>
                   );
                 })}
               </div>
@@ -365,16 +370,16 @@ export function PortfolioShowcase({
                   type="button"
                   onClick={() => setActiveDocId(null)}
                   aria-label="Close preview"
-                  className="w-8 h-8 rounded-full bg-[#13221B]/10 hover:bg-[#13221B]/20 flex items-center justify-center text-[#13221B] cursor-pointer"
+                  className="shrink-0 w-10 h-10 rounded-full bg-[#13221B]/10 hover:bg-[#13221B]/20 active:scale-95 flex items-center justify-center text-[#13221B] transition-all cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
               </div>
-              <div className="p-4 sm:p-6 bg-[#EAE6DA] flex items-center justify-center max-h-[78vh]">
+              <div className="p-2.5 sm:p-6 bg-[#EAE6DA] flex items-center justify-center max-h-[80vh]">
                 <img
                   src={activeDoc.image}
                   alt={activeDoc.title}
-                  className="max-h-[70vh] w-auto object-contain rounded-lg shadow-md"
+                  className="max-h-[74vh] w-auto object-contain rounded-lg shadow-md"
                 />
               </div>
             </motion.div>

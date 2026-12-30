@@ -46,28 +46,34 @@ export function App() {
 
   useEffect(() => {
     let rafId = 0;
+    let offsets = { about: Infinity, portfolio: Infinity, contact: Infinity };
 
-    const updateActive = () => {
-      const probeY = window.scrollY + window.innerHeight * 0.34;
+    const measureOffsets = () => {
       const aboutEl = document.getElementById('about');
       const portfolioEl = document.getElementById('portfolio');
       const contactEl = document.getElementById('contact');
+      offsets = {
+        about: aboutEl ? aboutEl.offsetTop : Infinity,
+        portfolio: portfolioEl ? portfolioEl.offsetTop : Infinity,
+        contact: contactEl ? contactEl.offsetTop : Infinity,
+      };
+    };
 
-      const aboutTop = aboutEl ? aboutEl.offsetTop : Infinity;
-      const portfolioTop = portfolioEl ? portfolioEl.offsetTop : Infinity;
-      const contactTop = contactEl ? contactEl.offsetTop : Infinity;
+    const updateActive = () => {
+      const scrollY = window.scrollY;
+      const probeY = scrollY + window.innerHeight * 0.34;
 
-      if (probeY >= contactTop) {
+      if (probeY >= offsets.contact) {
         setActiveSection('contact');
-      } else if (probeY >= portfolioTop - 120) {
+      } else if (probeY >= offsets.portfolio - 120) {
         setActiveSection('portfolio');
-      } else if (probeY >= aboutTop - 120) {
+      } else if (probeY >= offsets.about - 120) {
         setActiveSection('about');
       } else {
         setActiveSection('home');
       }
 
-      setIsLightSurface(window.scrollY + 80 >= portfolioTop - 60);
+      setIsLightSurface(scrollY + 80 >= offsets.portfolio - 60);
     };
 
     const onScroll = () => {
@@ -78,15 +84,29 @@ export function App() {
       });
     };
 
+    const onResize = () => {
+      measureOffsets();
+      updateActive();
+    };
+
+    measureOffsets();
     updateActive();
+    const remeasureTimer = window.setTimeout(() => {
+      measureOffsets();
+      updateActive();
+    }, 600);
+
     window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll, { passive: true });
+    window.addEventListener('resize', onResize, { passive: true });
+    window.addEventListener('load', onResize, { passive: true });
     return () => {
+      window.clearTimeout(remeasureTimer);
       if (rafId) window.cancelAnimationFrame(rafId);
       window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', onScroll);
+      window.removeEventListener('resize', onResize);
+      window.removeEventListener('load', onResize);
     };
-  }, []);
+  }, [lang]);
 
   const scrollToSection = (id: NavSectionId) => {
     const el = document.getElementById(id);

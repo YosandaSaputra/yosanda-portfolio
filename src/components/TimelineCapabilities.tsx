@@ -24,6 +24,7 @@ export function TimelineCapabilities({
   capabilities,
 }: TimelineCapabilitiesProps) {
   const [showAllMobileExp, setShowAllMobileExp] = useState(false);
+  const [activeCapability, setActiveCapability] = useState<number | null>(null);
 
   return (
     <section className="relative bg-[#0B1410] py-16 sm:py-24 px-5 sm:px-8 border-t border-[#F4F1EA]/8">
@@ -46,8 +47,9 @@ export function TimelineCapabilities({
                   initial={{ opacity: 0, y: 18 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, margin: '-60px' }}
+                  whileTap={{ scale: 0.985 }}
                   transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
-                  className="relative rounded-2xl bg-[#111E18]/90 border border-[#F4F1EA]/10 p-5 hover:border-[#499F78]/40 transition-colors"
+                  className="relative rounded-2xl bg-[#111E18]/90 border border-[#F4F1EA]/10 p-5 hover:border-[#499F78]/40 active:border-[#499F78]/55 transition-colors"
                 >
                   <span className="absolute -left-[25px] top-6 w-5 h-5 rounded-full bg-[#0B1410] border-2 border-[#499F78] flex items-center justify-center font-mono-tech text-[10px] font-semibold text-[#F4F1EA]">
                     {edu.id}
@@ -155,18 +157,39 @@ export function TimelineCapabilities({
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {capabilities.map((group, idx) => {
               const Icon = CAPABILITY_ICONS[idx % CAPABILITY_ICONS.length];
+              const isSelected = activeCapability === idx;
               return (
                 <motion.div
                   key={group.title}
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => setActiveCapability((prev) => (prev === idx ? null : idx))}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      setActiveCapability((prev) => (prev === idx ? null : idx));
+                    }
+                  }}
                   initial={{ opacity: 0, y: 20 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, margin: '-60px' }}
-                  whileTap={{ scale: 0.98 }}
-                  transition={{ duration: 0.55, delay: idx * 0.08, ease: [0.16, 1, 0.3, 1] }}
-                  className="rounded-2xl bg-[#111E18]/80 border border-[#F4F1EA]/10 active:border-[#499F78]/50 p-5 sm:p-6 flex flex-col justify-between gap-5 transition-colors"
+                  animate={isSelected ? { y: -4, scale: 1.015 } : { y: 0, scale: 1 }}
+                  whileTap={{ scale: 0.975 }}
+                  transition={{ type: 'spring', stiffness: 300, damping: 24 }}
+                  className={`rounded-2xl bg-[#111E18]/85 border p-5 sm:p-6 flex flex-col justify-between gap-5 transition-colors cursor-pointer select-none ${
+                    isSelected
+                      ? 'border-[#499F78]/70 shadow-[0_14px_34px_rgba(73,159,120,0.18)]'
+                      : 'border-[#F4F1EA]/10 hover:border-[#499F78]/40'
+                  }`}
                 >
                   <div className="space-y-3">
-                    <div className="w-10 h-10 rounded-xl bg-[#1A2E24] border border-[#499F78]/35 flex items-center justify-center text-[#499F78]">
+                    <div
+                      className={`w-10 h-10 rounded-xl border flex items-center justify-center transition-colors ${
+                        isSelected
+                          ? 'bg-[#2D6A4F] border-[#499F78] text-[#F4F1EA]'
+                          : 'bg-[#1A2E24] border-[#499F78]/35 text-[#499F78]'
+                      }`}
+                    >
                       <Icon className="w-5 h-5" />
                     </div>
                     <h4 className="font-bold text-lg text-[#F4F1EA]">{group.title}</h4>
@@ -177,7 +200,11 @@ export function TimelineCapabilities({
                     {group.tools.map((tool) => (
                       <span
                         key={tool}
-                        className="font-mono-tech text-[11px] px-2.5 py-1 rounded-md bg-[#0B1410] border border-[#F4F1EA]/12 text-[#D5DFD8]"
+                        className={`font-mono-tech text-[11px] px-2.5 py-1 rounded-md bg-[#0B1410] border transition-colors ${
+                          isSelected
+                            ? 'border-[#499F78]/45 text-[#F4F1EA]'
+                            : 'border-[#F4F1EA]/12 text-[#D5DFD8]'
+                        }`}
                       >
                         {tool}
                       </span>

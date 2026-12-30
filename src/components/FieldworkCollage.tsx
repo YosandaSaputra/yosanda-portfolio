@@ -27,8 +27,12 @@ export function FieldworkCollage({ labels, photos }: FieldworkCollageProps) {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setSelectedPhotoId(null);
     };
+    document.body.style.overflow = 'hidden';
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = '';
+      window.removeEventListener('keydown', onKey);
+    };
   }, [selectedPhotoId]);
 
   return (
@@ -82,7 +86,7 @@ export function FieldworkCollage({ labels, photos }: FieldworkCollageProps) {
                 type="button"
                 onClick={() => setSelectedPhotoId(null)}
                 aria-label="Close photo"
-                className="absolute top-3 right-3 z-10 w-9 h-9 rounded-full bg-[#0B1410]/80 text-[#F4F1EA] flex items-center justify-center hover:bg-[#2D6A4F] transition-colors cursor-pointer"
+                className="absolute top-3 right-3 z-10 w-10 h-10 rounded-full bg-[#0B1410]/82 text-[#F4F1EA] flex items-center justify-center hover:bg-[#2D6A4F] active:scale-95 transition-all cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -130,7 +134,7 @@ function FieldPlateCard({ photo, index, spreadProgress, onSelect }: FieldPlateCa
       whileTap={{ rotate: 0, scale: 1.04, y: photo.offsetY - 4, zIndex: 20 }}
       transition={{ type: 'spring', stiffness: 300, damping: 24 }}
       onClick={onSelect}
-      className="group relative text-left bg-white p-2 sm:p-3 rounded-2xl border border-[#13221B]/12 shadow-[0_14px_34px_rgba(19,34,27,0.1)] hover:shadow-[0_24px_48px_rgba(19,34,27,0.18)] active:shadow-[0_20px_42px_rgba(19,34,27,0.2)] cursor-pointer will-change-transform"
+      className="group relative text-left bg-white p-2 sm:p-3 rounded-2xl border border-[#13221B]/12 shadow-[0_14px_34px_rgba(19,34,27,0.1)] hover:shadow-[0_24px_48px_rgba(19,34,27,0.18)] active:shadow-[0_20px_42px_rgba(19,34,27,0.2)] cursor-pointer transform-gpu will-change-transform"
     >
       <div className="aspect-[4/5] w-full rounded-xl overflow-hidden bg-[#111E18]">
         <img

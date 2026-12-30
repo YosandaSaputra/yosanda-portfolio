@@ -39,7 +39,7 @@ export function HeroCanopyCurtain({
         {/* Top-Left Corner Branch */}
         <motion.div
           style={{ x: mobLeftX, y: mobTopY, opacity: mobOpacity }}
-          className="absolute top-0 left-0 w-[48vw] max-w-[210px] aspect-square origin-top-left will-change-transform"
+          className="absolute top-0 left-0 w-[48vw] max-w-[210px] aspect-square origin-top-left transform-gpu will-change-transform"
         >
           <motion.svg
             animate={
@@ -86,7 +86,7 @@ export function HeroCanopyCurtain({
         {/* Top-Right Corner Branch */}
         <motion.div
           style={{ x: mobRightX, y: mobTopY, opacity: mobOpacity }}
-          className="absolute top-0 right-0 w-[48vw] max-w-[210px] aspect-square origin-top-right will-change-transform"
+          className="absolute top-0 right-0 w-[48vw] max-w-[210px] aspect-square origin-top-right transform-gpu will-change-transform"
         >
           <motion.svg
             animate={
@@ -128,7 +128,7 @@ export function HeroCanopyCurtain({
         {/* Bottom-Left Fern Cluster */}
         <motion.div
           style={{ x: mobLeftX, y: mobBotY, opacity: mobOpacity }}
-          className="absolute bottom-0 left-0 w-[44vw] max-w-[195px] aspect-square origin-bottom-left will-change-transform"
+          className="absolute bottom-0 left-0 w-[44vw] max-w-[195px] aspect-square origin-bottom-left transform-gpu will-change-transform"
         >
           <motion.svg
             animate={
@@ -169,7 +169,7 @@ export function HeroCanopyCurtain({
         {/* Bottom-Right Fern Cluster */}
         <motion.div
           style={{ x: mobRightX, y: mobBotY, opacity: mobOpacity }}
-          className="absolute bottom-0 right-0 w-[44vw] max-w-[195px] aspect-square origin-bottom-right will-change-transform"
+          className="absolute bottom-0 right-0 w-[44vw] max-w-[195px] aspect-square origin-bottom-right transform-gpu will-change-transform"
         >
           <motion.svg
             animate={
