@@ -160,14 +160,14 @@ export function MobileCanopyCurtain({ scrollYProgress }: CanopyCurtainProps) {
 
 /**
  * Desktop / Widescreen Botanical Curtain (>=640px):
- * Lush full-height left & right canopy framing parting smoothly on desktop scroll.
+ * Exact original deploy (c2b8361) curves & framing — untouched by mobile edits.
  */
 export function DesktopCanopyCurtain({ scrollYProgress }: CanopyCurtainProps) {
-  const leftX = useTransform(scrollYProgress, [0, 0.52], ['0%', '-85%']);
-  const rightX = useTransform(scrollYProgress, [0, 0.52], ['0%', '85%']);
-  const topY = useTransform(scrollYProgress, [0, 0.5], ['0%', '-52%']);
-  const canopyScale = useTransform(scrollYProgress, [0, 0.55], [1, 1.24]);
-  const canopyOpacity = useTransform(scrollYProgress, [0.12, 0.52], [1, 0]);
+  const leftX = useTransform(scrollYProgress, [0, 0.36], ['0%', '-82%']);
+  const rightX = useTransform(scrollYProgress, [0, 0.36], ['0%', '82%']);
+  const topY = useTransform(scrollYProgress, [0, 0.34], ['0%', '-58%']);
+  const canopyScale = useTransform(scrollYProgress, [0, 0.38], [1, 1.24]);
+  const canopyOpacity = useTransform(scrollYProgress, [0.08, 0.36], [1, 0]);
 
   return (
     <div

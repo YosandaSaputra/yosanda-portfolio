@@ -146,8 +146,7 @@ function MobileHero({ labels, onScrollToAbout }: HeroParallaxProps) {
 
 /**
  * Dedicated Desktop / Landscape Hero (>=640px):
- * Preserves the full widescreen cinematic composition, lush left/right canopy curtains,
- * giant display typography rising behind the bucket hat & KEHUTANAN jacket, and corner metadata.
+ * Exact original deploy (c2b8361) choreography, height, filters, and curves — untouched by mobile edits.
  */
 function DesktopHero({ labels, onScrollToAbout }: HeroParallaxProps) {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -157,74 +156,69 @@ function DesktopHero({ labels, onScrollToAbout }: HeroParallaxProps) {
     offset: ['start start', 'end start'],
   });
 
-  const bgScale = useTransform(scrollYProgress, [0, 0.9], [1, 1.07]);
-  const bgY = useTransform(scrollYProgress, [0, 1], ['0%', '6%']);
+  const bgScale = useTransform(scrollYProgress, [0, 0.85], [1, 1.09]);
+  const bgY = useTransform(scrollYProgress, [0, 1], ['0%', '8%']);
 
-  const textY = useTransform(scrollYProgress, [0, 0.85], ['0%', '-18%']);
-  const textOpacity = useTransform(scrollYProgress, [0, 0.56, 0.9], [1, 1, 0]);
-  const textScale = useTransform(scrollYProgress, [0, 0.72], [0.98, 1.04]);
+  const textY = useTransform(scrollYProgress, [0, 0.5, 0.92], ['6%', '-16%', '-34%']);
+  const textOpacity = useTransform(scrollYProgress, [0, 0.12, 0.72, 0.96], [0.85, 1, 1, 0]);
+  const textScale = useTransform(scrollYProgress, [0, 0.55], [0.95, 1.06]);
 
-  const subjectScale = useTransform(scrollYProgress, [0, 0.9], [1, 1.09]);
-  const subjectY = useTransform(scrollYProgress, [0, 1], ['0%', '4%']);
+  const subjectScale = useTransform(scrollYProgress, [0, 0.85], [1, 1.11]);
+  const subjectY = useTransform(scrollYProgress, [0, 1], ['0%', '6%']);
 
-  const canopyFade = useTransform(scrollYProgress, [0.58, 0.96], [0, 0.9]);
-  const hintOpacity = useTransform(scrollYProgress, [0, 0.2], [1, 0]);
+  const canopyFade = useTransform(scrollYProgress, [0.55, 0.98], [0, 1]);
+  const hintOpacity = useTransform(scrollYProgress, [0, 0.16], [1, 0]);
 
   return (
     <section
       id="home"
       ref={containerRef}
-      className="relative h-[155vh] w-full bg-[#0B1410]"
+      className="relative h-[195vh] w-full bg-[#0B1410]"
     >
       <div className="sticky top-0 h-screen w-full overflow-hidden">
-        {/* Layer 1: Background Landscape */}
+        {/* Layer 1: Background Landscape (Reservoir, Hills, Misty Ridge) */}
         <motion.div
-          style={{ scale: bgScale, y: bgY, ...GPU_STYLE }}
-          className="absolute inset-0 transform-gpu will-change-transform"
+          style={{ scale: bgScale, y: bgY }}
+          className="absolute inset-0 will-change-transform"
         >
           <img
             src="/images/hero-landscape.jpg"
             alt="Yosanda wearing a Forestry jacket overlooking an Indonesian reservoir and mountain ridge"
-            decoding="async"
-            fetchPriority="high"
-            className="w-full h-full object-cover object-center"
+            className="w-full h-full object-cover object-center brightness-[0.82] contrast-[1.06] saturate-[0.92]"
           />
-          <div className="absolute inset-0 bg-[#0B1410]/22" />
-          <div className="absolute inset-0 bg-gradient-to-b from-[#0B1410]/48 via-transparent to-[#0B1410]/84" />
+          <div className="absolute inset-0 bg-gradient-to-b from-[#0B1410]/45 via-transparent to-[#0B1410]/80" />
         </motion.div>
 
         {/* Layer 2: Giant Editorial Display Type BEHIND Yosanda's silhouette */}
         <motion.div
-          style={{ y: textY, opacity: textOpacity, scale: textScale, ...GPU_STYLE }}
-          className="absolute inset-0 z-10 flex flex-col items-center justify-center px-4 text-center pointer-events-none select-none transform-gpu will-change-transform"
+          style={{ y: textY, opacity: textOpacity, scale: textScale }}
+          className="absolute inset-0 z-10 flex flex-col items-center justify-center px-4 text-center pointer-events-none select-none will-change-transform"
         >
-          <div className="absolute w-[min(92vw,860px)] h-52 rounded-full bg-[radial-gradient(closest-side,rgba(11,20,16,0.42),transparent)] -z-10" />
+          <div className="absolute w-[min(92vw,900px)] h-56 rounded-full bg-[#0B1410]/32 blur-3xl -z-10" />
 
-          <p className="mb-4 font-mono-tech text-xs font-medium tracking-[0.22em] uppercase text-[#F4F1EA] bg-[#0B1410]/68 border border-[#F4F1EA]/20 px-4 py-1.5 rounded-full shadow-[0_6px_18px_rgba(0,0,0,0.3)]">
+          <p className="mb-4 font-mono-tech text-xs font-medium tracking-[0.22em] uppercase text-[#F4F1EA] bg-[#0B1410]/55 backdrop-blur-sm border border-[#F4F1EA]/20 px-4 py-1.5 rounded-full shadow-[0_6px_20px_rgba(0,0,0,0.3)] max-w-[92vw]">
             {labels.tagline}
           </p>
-          <h1 className="font-display font-black uppercase tracking-[-0.03em] leading-[0.9] text-[#F4F1EA] [text-shadow:0_12px_32px_rgba(11,20,16,0.78)] text-[clamp(4.2rem,10.5vw,8.8rem)]">
+          <h1 className="font-display font-black uppercase tracking-[-0.03em] leading-[0.9] text-[#F4F1EA] drop-shadow-[0_14px_38px_rgba(11,20,16,0.72)] text-[clamp(2.7rem,11vw,8.8rem)]">
             YOSANDA
             <span className="block">RIFKY</span>
           </h1>
         </motion.div>
 
-        {/* Layer 3: Pixel-Aligned Foreground Subject Cutout */}
+        {/* Layer 3: Pixel-Aligned Foreground Subject Cutout (Bucket Hat + KEHUTANAN Jacket) */}
         <motion.div
-          style={{ scale: subjectScale, y: subjectY, ...GPU_STYLE }}
-          className="absolute inset-0 z-20 pointer-events-none transform-gpu will-change-transform"
+          style={{ scale: subjectScale, y: subjectY }}
+          className="absolute inset-0 z-20 pointer-events-none will-change-transform"
         >
           <img
             src="/images/hero-subject.png"
             alt=""
             aria-hidden="true"
-            decoding="async"
-            fetchPriority="high"
-            className="w-full h-full object-cover object-center"
+            className="w-full h-full object-cover object-center brightness-[0.84] contrast-[1.06]"
           />
         </motion.div>
 
-        {/* Layer 3.5: Full Lush Botanical Side Canopy Framing */}
+        {/* Layer 3.5: Refined Botanical Forest-Edge Framing (parts & fades smoothly on scroll) */}
         <DesktopCanopyCurtain scrollYProgress={scrollYProgress} />
 
         {/* Bottom seamless dissolve into Dark Canopy About Section */}
@@ -247,7 +241,7 @@ function DesktopHero({ labels, onScrollToAbout }: HeroParallaxProps) {
           <button
             type="button"
             onClick={onScrollToAbout}
-            className="flex items-center gap-2.5 px-4 py-2 rounded-full bg-[#0B1410]/78 border border-[#F4F1EA]/20 text-xs font-mono-tech font-medium uppercase tracking-[0.14em] text-[#F4F1EA] hover:border-[#499F78] active:scale-95 transition-all cursor-pointer"
+            className="flex items-center gap-2.5 px-4 py-2 rounded-full bg-[#0B1410]/70 backdrop-blur-md border border-[#F4F1EA]/20 text-xs font-mono-tech font-medium uppercase tracking-[0.14em] text-[#F4F1EA] hover:border-[#499F78] transition-colors cursor-pointer"
           >
             <span>{labels.scrollCta}</span>
             <ArrowDown className="w-3.5 h-3.5 text-[#D97736] animate-bounce" />

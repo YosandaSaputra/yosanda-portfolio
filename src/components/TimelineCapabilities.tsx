@@ -7,6 +7,7 @@ import type {
   CapabilityGroup,
   UILabels,
 } from '../data/portfolio';
+import { useIsMobile } from '../hooks/useIsMobile';
 
 const CAPABILITY_ICONS = [Layers, PenTool, Clapperboard, Trees];
 
@@ -23,6 +24,7 @@ export function TimelineCapabilities({
   experiences,
   capabilities,
 }: TimelineCapabilitiesProps) {
+  const isMobile = useIsMobile();
   const [showAllMobileExp, setShowAllMobileExp] = useState(false);
   const [activeCapability, setActiveCapability] = useState<number | null>(null);
 
@@ -156,6 +158,38 @@ export function TimelineCapabilities({
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {capabilities.map((group, idx) => {
               const Icon = CAPABILITY_ICONS[idx % CAPABILITY_ICONS.length];
+              if (!isMobile) {
+                return (
+                  <motion.div
+                    key={group.title}
+                    initial={{ opacity: 0, y: 20 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, margin: '-60px' }}
+                    transition={{ duration: 0.55, delay: idx * 0.08, ease: [0.16, 1, 0.3, 1] }}
+                    className="rounded-2xl bg-[#111E18]/80 border border-[#F4F1EA]/10 p-6 flex flex-col justify-between gap-5"
+                  >
+                    <div className="space-y-3">
+                      <div className="w-10 h-10 rounded-xl bg-[#1A2E24] border border-[#499F78]/35 flex items-center justify-center text-[#499F78]">
+                        <Icon className="w-5 h-5" />
+                      </div>
+                      <h4 className="font-bold text-lg text-[#F4F1EA]">{group.title}</h4>
+                      <p className="text-sm leading-relaxed text-[#A8B8AF]">{group.summary}</p>
+                    </div>
+
+                    <div className="flex flex-wrap gap-2 pt-2 border-t border-[#F4F1EA]/8">
+                      {group.tools.map((tool) => (
+                        <span
+                          key={tool}
+                          className="font-mono-tech text-[11px] px-2.5 py-1 rounded-md bg-[#0B1410] border border-[#F4F1EA]/12 text-[#D5DFD8]"
+                        >
+                          {tool}
+                        </span>
+                      ))}
+                    </div>
+                  </motion.div>
+                );
+              }
+
               const isSelected = activeCapability === idx;
               return (
                 <motion.div

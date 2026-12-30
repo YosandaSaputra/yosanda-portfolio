@@ -89,15 +89,17 @@ export function ArchiveCases({
         <div className="grid grid-cols-1 md:grid-cols-3 gap-12 md:gap-8">
           {folders.map((folder) => {
             const isOpen = hovered === folder.tab || touchOpen === folder.tab;
-            const isPeeking = !isOpen && Boolean(inViewPeek[folder.tab]);
+            const isPeeking = isTouchDevice && !isOpen && Boolean(inViewPeek[folder.tab]);
             return (
               <motion.div
                 key={folder.tab}
                 role="button"
                 tabIndex={0}
-                onViewportEnter={() =>
-                  setInViewPeek((prev) => ({ ...prev, [folder.tab]: true }))
-                }
+                onViewportEnter={() => {
+                  if (isTouchDevice) {
+                    setInViewPeek((prev) => ({ ...prev, [folder.tab]: true }));
+                  }
+                }}
                 viewport={{ once: true, amount: 0.25 }}
                 onMouseEnter={() => {
                   if (!isTouchDevice) setHovered(folder.tab);

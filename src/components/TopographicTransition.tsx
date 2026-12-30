@@ -1,10 +1,14 @@
-import { useRef, useState, useEffect } from 'react';
-import { motion, useScroll, useSpring, useTransform } from 'framer-motion';
+import { useRef } from 'react';
+import { motion, useScroll, useTransform } from 'framer-motion';
+import { useIsMobile } from '../hooks/useIsMobile';
 
 interface TopographicTransitionProps {
   marqueeText: string;
 }
 
+/**
+ * Exact original deploy (c2b8361) Desktop Topographic Marquee Transition — untouched by mobile edits.
+ */
 function DesktopMarqueeTransition({ marqueeText }: TopographicTransitionProps) {
   const ref = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({
@@ -12,18 +16,11 @@ function DesktopMarqueeTransition({ marqueeText }: TopographicTransitionProps) {
     offset: ['start end', 'end start'],
   });
 
-  const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 500,
-    damping: 45,
-    mass: 1,
-    restDelta: 0.0005,
-  });
-
-  const xShift = useTransform(smoothProgress, [0.08, 0.92], ['32vw', '-68%']);
-  const textScale = useTransform(smoothProgress, [0.15, 0.55, 0.9], [0.96, 1.02, 1.05]);
-  const lightReveal = useTransform(smoothProgress, [0.34, 0.64], [0, 1]);
-  const darkTextOpacity = useTransform(smoothProgress, [0.36, 0.58], [1, 0]);
-  const lightTextOpacity = useTransform(smoothProgress, [0.42, 0.66], [0, 1]);
+  const xShift = useTransform(scrollYProgress, [0.08, 0.92], ['32vw', '-68%']);
+  const textScale = useTransform(scrollYProgress, [0.15, 0.55, 0.9], [0.96, 1.02, 1.05]);
+  const lightReveal = useTransform(scrollYProgress, [0.34, 0.64], [0, 1]);
+  const darkTextOpacity = useTransform(scrollYProgress, [0.36, 0.58], [1, 0]);
+  const lightTextOpacity = useTransform(scrollYProgress, [0.42, 0.66], [0, 1]);
 
   return (
     <div
@@ -39,7 +36,7 @@ function DesktopMarqueeTransition({ marqueeText }: TopographicTransitionProps) {
 
         <motion.div
           style={{ x: xShift, scale: textScale }}
-          className="relative z-10 whitespace-nowrap select-none transform-gpu will-change-transform px-8"
+          className="relative z-10 whitespace-nowrap select-none will-change-transform px-8"
         >
           <motion.span
             style={{ opacity: darkTextOpacity }}
@@ -118,17 +115,7 @@ function MobileMarqueeTransition({ marqueeText }: TopographicTransitionProps) {
 }
 
 export function TopographicTransition({ marqueeText }: TopographicTransitionProps) {
-  const [isMobile, setIsMobile] = useState(() =>
-    typeof window !== 'undefined' ? window.matchMedia('(max-width: 639px)').matches : false
-  );
-
-  useEffect(() => {
-    const mq = window.matchMedia('(max-width: 639px)');
-    const sync = () => setIsMobile(mq.matches);
-    sync();
-    mq.addEventListener('change', sync);
-    return () => mq.removeEventListener('change', sync);
-  }, []);
+  const isMobile = useIsMobile();
 
   return isMobile ? (
     <MobileMarqueeTransition marqueeText={marqueeText} />

@@ -18,6 +18,7 @@ import type {
   ProjectDiscipline,
 } from '../data/portfolio';
 import type { PortfolioTab } from './ArchiveCases';
+import { useIsMobile } from '../hooks/useIsMobile';
 
 interface PortfolioShowcaseProps {
   labels: UILabels['portfolio'];
@@ -36,6 +37,7 @@ export function PortfolioShowcase({
   onTabChange,
   onOpenProject,
 }: PortfolioShowcaseProps) {
+  const isMobile = useIsMobile();
   const [activeDocId, setActiveDocId] = useState<string | null>(null);
   const [disciplineFilter, setDisciplineFilter] = useState<ProjectDiscipline>('all');
   const activeDoc = activeDocId
@@ -127,12 +129,14 @@ export function PortfolioShowcase({
         </div>
 
         <div className="min-h-[420px]">
+          <AnimatePresence mode={isMobile ? 'sync' : 'wait'}>
           {activeTab === 'projects' && (
             <motion.div
               key="projects-panel"
-              initial={{ opacity: 0.94, y: 6 }}
+              initial={isMobile ? { opacity: 0.94, y: 6 } : { opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+              exit={isMobile ? undefined : { opacity: 0, y: -12 }}
+              transition={{ duration: isMobile ? 0.18 : 0.32, ease: [0.16, 1, 0.3, 1] }}
               className="space-y-8"
             >
               {/* Discipline Filter Bar */}
@@ -278,9 +282,10 @@ export function PortfolioShowcase({
           {(activeTab === 'certificates' || activeTab === 'honors') && (
             <motion.div
               key={activeTab}
-              initial={{ opacity: 0.94, y: 6 }}
+              initial={isMobile ? { opacity: 0.94, y: 6 } : { opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+              exit={isMobile ? undefined : { opacity: 0, y: -12 }}
+              transition={{ duration: isMobile ? 0.18 : 0.32, ease: [0.16, 1, 0.3, 1] }}
               className="grid grid-cols-1 md:grid-cols-2 gap-7"
             >
               {(activeTab === 'certificates' ? certificates : honors).map((item) => (
@@ -329,6 +334,7 @@ export function PortfolioShowcase({
               ))}
             </motion.div>
           )}
+          </AnimatePresence>
         </div>
       </div>
 
