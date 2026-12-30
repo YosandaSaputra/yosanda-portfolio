@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import { ArrowDown } from 'lucide-react';
 import { type UILabels } from '../data/portfolio';
@@ -11,6 +11,7 @@ interface HeroParallaxProps {
 
 export function HeroParallax({ labels, onScrollToAbout }: HeroParallaxProps) {
   const containerRef = useRef<HTMLDivElement>(null);
+  const [canopyParted, setCanopyParted] = useState(false);
   const { scrollYProgress } = useScroll({
     target: containerRef,
     offset: ['start start', 'end start'],
@@ -37,9 +38,12 @@ export function HeroParallax({ labels, onScrollToAbout }: HeroParallaxProps) {
     <section
       id="home"
       ref={containerRef}
-      className="relative h-[160vh] sm:h-[195vh] w-full bg-[#0B1410]"
+      className="relative h-[155vh] sm:h-[195vh] w-full bg-[#0B1410]"
     >
-      <div className="sticky top-0 h-screen w-full overflow-hidden">
+      <div
+        onClick={() => setCanopyParted((prev) => !prev)}
+        className="sticky top-0 h-[100dvh] w-full overflow-hidden"
+      >
         {/* Layer 1: Background Landscape (Reservoir, Hills, Misty Ridge) */}
         <motion.div
           style={{ scale: bgScale, y: bgY }}
@@ -56,17 +60,21 @@ export function HeroParallax({ labels, onScrollToAbout }: HeroParallaxProps) {
         {/* Layer 2: Giant Editorial Display Type BEHIND Yosanda's silhouette */}
         <motion.div
           style={{ y: textY, opacity: textOpacity, scale: textScale }}
-          className="absolute inset-0 z-10 flex flex-col items-center justify-center px-4 text-center pointer-events-none select-none will-change-transform"
+          className="absolute inset-0 z-10 flex flex-col items-center justify-start pt-[17dvh] sm:justify-center sm:pt-0 px-4 text-center pointer-events-none select-none will-change-transform"
         >
           <div className="absolute w-[min(92vw,900px)] h-56 rounded-full bg-[#0B1410]/32 blur-3xl -z-10" />
 
-          <p className="mb-3 sm:mb-4 font-mono-tech text-[10px] sm:text-xs font-medium tracking-[0.14em] sm:tracking-[0.22em] uppercase text-[#F4F1EA] bg-[#0B1410]/55 backdrop-blur-sm border border-[#F4F1EA]/20 px-3 sm:px-4 py-1.5 rounded-full shadow-[0_6px_20px_rgba(0,0,0,0.3)] max-w-[92vw]">
+          <p className="mb-3 sm:mb-4 font-mono-tech text-[9.5px] min-[375px]:text-[10.5px] sm:text-xs font-medium tracking-[0.12em] sm:tracking-[0.22em] uppercase text-[#F4F1EA] bg-[#0B1410]/55 backdrop-blur-sm border border-[#F4F1EA]/20 px-3 sm:px-4 py-1.5 rounded-full shadow-[0_6px_20px_rgba(0,0,0,0.3)] max-w-[92vw]">
             {labels.tagline}
           </p>
-          <h1 className="font-display font-black uppercase tracking-[-0.03em] leading-[0.9] text-[#F4F1EA] drop-shadow-[0_14px_38px_rgba(11,20,16,0.72)] text-[clamp(2.7rem,11vw,8.8rem)]">
+          <motion.h1
+            animate={canopyParted ? { scale: 1.04 } : { scale: 1 }}
+            transition={{ type: 'spring', stiffness: 220, damping: 24 }}
+            className="font-display font-black uppercase tracking-[-0.03em] leading-[0.9] text-[#F4F1EA] drop-shadow-[0_14px_38px_rgba(11,20,16,0.72)] text-[clamp(2.35rem,11.5vw,8.8rem)]"
+          >
             YOSANDA
             <span className="block">RIFKY</span>
-          </h1>
+          </motion.h1>
         </motion.div>
 
         {/* Layer 3: Pixel-Aligned Foreground Subject Cutout (Bucket Hat + KEHUTANAN Jacket) */}
@@ -82,8 +90,8 @@ export function HeroParallax({ labels, onScrollToAbout }: HeroParallaxProps) {
           />
         </motion.div>
 
-        {/* Layer 3.5: Refined Botanical Forest-Edge Framing (parts & fades smoothly on scroll) */}
-        <HeroCanopyCurtain scrollYProgress={scrollYProgress} />
+        {/* Layer 3.5: Refined Botanical Forest-Edge Framing (parts & fades smoothly on scroll or tap) */}
+        <HeroCanopyCurtain scrollYProgress={scrollYProgress} isParted={canopyParted} />
 
         {/* Bottom seamless dissolve into Dark Canopy About Section */}
         <div className="absolute inset-x-0 bottom-0 h-44 z-30 bg-gradient-to-t from-[#0B1410] via-[#0B1410]/65 to-transparent pointer-events-none" />
@@ -104,8 +112,11 @@ export function HeroParallax({ labels, onScrollToAbout }: HeroParallaxProps) {
 
           <button
             type="button"
-            onClick={onScrollToAbout}
-            className="mx-auto sm:mx-0 flex items-center gap-2.5 px-4 py-2 rounded-full bg-[#0B1410]/65 border border-[#F4F1EA]/18 backdrop-blur-md text-xs font-mono-tech font-medium uppercase tracking-[0.14em] text-[#F4F1EA] hover:border-[#499F78] transition-colors cursor-pointer"
+            onClick={(e) => {
+              e.stopPropagation();
+              onScrollToAbout();
+            }}
+            className="mx-auto sm:mx-0 flex items-center gap-2.5 px-4 py-2 rounded-full bg-[#0B1410]/65 border border-[#F4F1EA]/18 backdrop-blur-md text-[11px] sm:text-xs font-mono-tech font-medium uppercase tracking-[0.12em] sm:tracking-[0.14em] text-[#F4F1EA] hover:border-[#499F78] active:scale-95 transition-all cursor-pointer"
           >
             <span>{labels.scrollCta}</span>
             <ArrowDown className="w-3.5 h-3.5 text-[#D97736] animate-bounce" />

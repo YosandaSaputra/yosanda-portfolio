@@ -36,12 +36,12 @@ export function CompassNavbar({
     : 'bg-[#0E1B15]/84 border-[#F4F1EA]/14 shadow-[0_12px_34px_rgba(0,0,0,0.45)]';
 
   return (
-    <header className="fixed top-3.5 sm:top-4 inset-x-0 z-50 px-3 sm:px-6 pointer-events-none">
-      <div className="max-w-7xl mx-auto flex items-center justify-between md:justify-center relative gap-2">
+    <header className="fixed top-3 sm:top-4 inset-x-0 z-50 px-2 min-[380px]:px-3 sm:px-6 pointer-events-none">
+      <div className="max-w-7xl mx-auto flex items-center justify-between md:justify-center relative gap-1.5 sm:gap-2">
         {/* Center Navigation Pill */}
         <nav
           aria-label="Primary navigation"
-          className={`pointer-events-auto relative flex items-center gap-0.5 sm:gap-1 p-1 sm:p-1.5 rounded-full border backdrop-blur-md transition-colors duration-500 ${pillSurfaceClass}`}
+          className={`pointer-events-auto relative flex items-center gap-0 min-[380px]:gap-0.5 sm:gap-1 p-1 sm:p-1.5 rounded-full border backdrop-blur-md transition-colors duration-500 ${pillSurfaceClass}`}
         >
           {/* Live Compass Dial Indicator */}
           <div
@@ -83,7 +83,7 @@ export function CompassNavbar({
                 key={item.id}
                 type="button"
                 onClick={() => onNavigate(item.id)}
-                className={`relative px-2.5 sm:px-5 py-1.5 rounded-full text-[11px] sm:text-sm font-medium transition-colors duration-200 cursor-pointer ${
+                className={`relative px-2 min-[380px]:px-2.5 sm:px-5 py-1.5 rounded-full text-[10px] min-[380px]:text-[11px] sm:text-sm font-medium whitespace-nowrap transition-colors duration-200 active:scale-95 cursor-pointer ${
                   isActive
                     ? 'text-[#F4F1EA]'
                     : isLightSurface
@@ -124,7 +124,7 @@ export function CompassNavbar({
                 type="button"
                 onClick={() => onChangeLang(code)}
                 aria-pressed={active}
-                className={`relative px-2.5 sm:px-3 py-1 rounded-full text-[11px] sm:text-xs font-semibold uppercase tracking-wide transition-colors cursor-pointer ${
+                className={`relative px-2 min-[380px]:px-2.5 sm:px-3 py-1 rounded-full text-[10px] min-[380px]:text-[11px] sm:text-xs font-semibold uppercase tracking-wide transition-colors active:scale-95 cursor-pointer ${
                   active
                     ? 'text-[#F4F1EA]'
                     : isLightSurface

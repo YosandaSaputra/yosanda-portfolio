@@ -168,11 +168,16 @@ export function PortfolioShowcase({
                 })}
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-7">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-7">
               {filteredProjects.map((project, index) => (
-                <article
+                <motion.article
                   key={project.id}
-                  className="group rounded-3xl bg-white border border-[#13221B]/12 overflow-hidden shadow-[0_14px_38px_rgba(19,34,27,0.06)] hover:shadow-[0_22px_52px_rgba(19,34,27,0.12)] hover:border-[#1E4D3B]/40 transition-all duration-300 flex flex-col"
+                  initial={{ opacity: 0, y: 18 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, margin: '-40px' }}
+                  whileTap={{ scale: 0.985 }}
+                  transition={{ duration: 0.42, delay: (index % 2) * 0.06, ease: [0.16, 1, 0.3, 1] }}
+                  className="group rounded-3xl bg-white border border-[#13221B]/12 overflow-hidden shadow-[0_14px_38px_rgba(19,34,27,0.06)] hover:shadow-[0_22px_52px_rgba(19,34,27,0.12)] hover:border-[#1E4D3B]/40 active:border-[#1E4D3B]/50 transition-all duration-300 flex flex-col"
                 >
                   <button
                     type="button"
@@ -183,7 +188,7 @@ export function PortfolioShowcase({
                       src={project.cover}
                       alt={project.title}
                       loading={index === 0 ? 'eager' : 'lazy'}
-                      className="w-full h-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+                      className="w-full h-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-[1.04] group-active:scale-[1.03]"
                     />
                     <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#0B1410]/70 to-transparent" />
                     <div className="absolute top-3.5 left-3.5 flex flex-wrap gap-2">
@@ -232,7 +237,7 @@ export function PortfolioShowcase({
                         <button
                           type="button"
                           onClick={() => onOpenProject(project.id)}
-                          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#1E4D3B] hover:bg-[#2D6A4F] text-[#F4F1EA] text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
+                          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#1E4D3B] hover:bg-[#2D6A4F] active:scale-95 text-[#F4F1EA] text-xs sm:text-sm font-semibold transition-all cursor-pointer"
                         >
                           <span>{labels.caseStudyBtn}</span>
                           <ArrowUpRight className="w-4 h-4" />
@@ -244,7 +249,7 @@ export function PortfolioShowcase({
                               href={project.figmaUrl}
                               target="_blank"
                               rel="noreferrer"
-                              className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#13221B] hover:text-[#1E4D3B] transition-colors"
+                              className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#13221B] hover:text-[#1E4D3B] active:scale-95 transition-all"
                             >
                               <Layers className="w-3.5 h-3.5" />
                               <span>{labels.figmaBtn}</span>
@@ -255,7 +260,7 @@ export function PortfolioShowcase({
                               href={project.liveUrl}
                               target="_blank"
                               rel="noreferrer"
-                              className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#B55D2D] hover:text-[#8E441E] transition-colors"
+                              className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#B55D2D] hover:text-[#8E441E] active:scale-95 transition-all"
                             >
                               <span>{labels.liveDemoBtn}</span>
                               <ExternalLink className="w-3.5 h-3.5" />
@@ -265,7 +270,7 @@ export function PortfolioShowcase({
                       </div>
                     </div>
                   </div>
-                </article>
+                </motion.article>
               ))}
               </div>
             </motion.div>
@@ -281,9 +286,10 @@ export function PortfolioShowcase({
               className="grid grid-cols-1 md:grid-cols-2 gap-7"
             >
               {(activeTab === 'certificates' ? certificates : honors).map((item) => (
-                <article
+                <motion.article
                   key={item.id}
-                  className="group rounded-3xl bg-white border border-[#13221B]/12 overflow-hidden shadow-[0_14px_38px_rgba(19,34,27,0.06)] hover:border-[#1E4D3B]/45 transition-all flex flex-col"
+                  whileTap={{ scale: 0.985 }}
+                  className="group rounded-3xl bg-white border border-[#13221B]/12 overflow-hidden shadow-[0_14px_38px_rgba(19,34,27,0.06)] hover:border-[#1E4D3B]/45 active:border-[#1E4D3B]/50 transition-all flex flex-col"
                 >
                   <button
                     type="button"
@@ -320,7 +326,7 @@ export function PortfolioShowcase({
                       <span className="text-[#B55D2D] font-medium">{item.date}</span>
                     </div>
                   </div>
-                </article>
+                </motion.article>
               ))}
             </motion.div>
           )}

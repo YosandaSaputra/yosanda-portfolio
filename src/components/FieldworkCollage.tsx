@@ -47,7 +47,7 @@ export function FieldworkCollage({ labels, photos }: FieldworkCollageProps) {
           <span className="font-mono-tech text-xs text-[#5A6E63]">{labels.hint}</span>
         </div>
 
-        <div className="grid grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-7">
+        <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 min-[380px]:gap-4 sm:gap-7">
           {photos.map((photo, idx) => (
             <FieldPlateCard
               key={photo.id}
@@ -127,9 +127,10 @@ function FieldPlateCard({ photo, index, spreadProgress, onSelect }: FieldPlateCa
       type="button"
       style={{ y, rotate, scale }}
       whileHover={{ rotate: 0, scale: 1.03, y: photo.offsetY - 6, zIndex: 20 }}
+      whileTap={{ rotate: 0, scale: 1.04, y: photo.offsetY - 4, zIndex: 20 }}
       transition={{ type: 'spring', stiffness: 300, damping: 24 }}
       onClick={onSelect}
-      className="group relative text-left bg-white p-2.5 sm:p-3 rounded-2xl border border-[#13221B]/12 shadow-[0_14px_34px_rgba(19,34,27,0.1)] hover:shadow-[0_24px_48px_rgba(19,34,27,0.18)] cursor-pointer will-change-transform"
+      className="group relative text-left bg-white p-2 sm:p-3 rounded-2xl border border-[#13221B]/12 shadow-[0_14px_34px_rgba(19,34,27,0.1)] hover:shadow-[0_24px_48px_rgba(19,34,27,0.18)] active:shadow-[0_20px_42px_rgba(19,34,27,0.2)] cursor-pointer will-change-transform"
     >
       <div className="aspect-[4/5] w-full rounded-xl overflow-hidden bg-[#111E18]">
         <img

@@ -82,7 +82,7 @@ export function CaseStudyModal({ project, labels, onClose }: CaseStudyModalProps
               </button>
             </div>
 
-            <div className="p-5 sm:p-8 space-y-8">
+            <div className="p-4 sm:p-8 space-y-6 sm:space-y-8">
               <div className="space-y-3">
                 <div className="relative rounded-2xl overflow-hidden bg-[#111E18] border border-[#13221B]/12 aspect-[16/10] flex items-center justify-center">
                   <img
@@ -143,13 +143,13 @@ export function CaseStudyModal({ project, labels, onClose }: CaseStudyModalProps
                 </div>
               </div>
 
-              <div className="grid grid-cols-3 gap-3 border-y border-[#13221B]/12 py-4">
+              <div className="grid grid-cols-3 gap-2 sm:gap-3 border-y border-[#13221B]/12 py-4">
                 {project.metrics.map((m) => (
-                  <div key={m.label}>
-                    <div className="font-mono-tech text-[11px] uppercase tracking-wider text-[#5A6E63]">
+                  <div key={m.label} className="min-w-0">
+                    <div className="font-mono-tech text-[10px] sm:text-[11px] uppercase tracking-wider text-[#5A6E63] truncate">
                       {m.label}
                     </div>
-                    <div className="font-bold text-sm sm:text-base text-[#13221B] mt-0.5">
+                    <div className="font-bold text-xs sm:text-base text-[#13221B] mt-0.5 leading-snug">
                       {m.value}
                     </div>
                   </div>

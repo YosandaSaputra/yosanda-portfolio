@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { motion } from 'framer-motion';
 import { ArrowUpRight } from 'lucide-react';
 import type { ProjectItem, CredentialItem, UILabels } from '../data/portfolio';
@@ -28,6 +28,22 @@ export function ArchiveCases({
   onSelectTab,
 }: ArchiveCasesProps) {
   const [hovered, setHovered] = useState<PortfolioTab | null>(null);
+  const [touchOpen, setTouchOpen] = useState<PortfolioTab | null>(null);
+  const navTimerRef = useRef<number | null>(null);
+
+  const handleFolderClick = (tab: PortfolioTab) => {
+    const isTouchLike = window.matchMedia('(hover: none)').matches;
+    if (isTouchLike) {
+      if (navTimerRef.current) window.clearTimeout(navTimerRef.current);
+      setTouchOpen(tab);
+      navTimerRef.current = window.setTimeout(() => {
+        onSelectTab(tab);
+        setTouchOpen(null);
+      }, 340);
+      return;
+    }
+    onSelectTab(tab);
+  };
 
   const certificates = credentials.filter((c) => c.type === 'certificate');
   const honors = credentials.filter((c) => c.type === 'honor');
@@ -64,16 +80,17 @@ export function ArchiveCases({
       <div className="max-w-6xl mx-auto">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-10 md:gap-8">
           {folders.map((folder) => {
-            const isOpen = hovered === folder.tab;
+            const isOpen = hovered === folder.tab || touchOpen === folder.tab;
             return (
-              <button
+              <motion.button
                 key={folder.tab}
                 type="button"
+                whileTap={{ scale: 0.98 }}
                 onMouseEnter={() => setHovered(folder.tab)}
                 onMouseLeave={() => setHovered(null)}
                 onFocus={() => setHovered(folder.tab)}
                 onBlur={() => setHovered(null)}
-                onClick={() => onSelectTab(folder.tab)}
+                onClick={() => handleFolderClick(folder.tab)}
                 className="group relative text-left pt-12 focus-visible:outline-none cursor-pointer"
               >
                 <div className="relative h-56 rounded-2xl bg-[#13231C] border border-[#F4F1EA]/12 shadow-[0_20px_50px_rgba(0,0,0,0.45)] transition-colors duration-300 group-hover:border-[#499F78]/50">
@@ -150,7 +167,7 @@ export function ArchiveCases({
                     </p>
                   </div>
                 </div>
-              </button>
+              </motion.button>
             );
           })}
         </div>

@@ -14,11 +14,36 @@ export function AboutSection({ labels, onExplorePortfolio }: AboutSectionProps) 
   const [isScanning, setIsScanning] = useState(false);
   const [pinnedScan, setPinnedScan] = useState(false);
 
+  const updateLensFromClient = (clientX: number, clientY: number) => {
+    const rect = frameRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    const x = Math.max(0, Math.min(100, ((clientX - rect.left) / rect.width) * 100));
+    const y = Math.max(0, Math.min(100, ((clientY - rect.top) / rect.height) * 100));
+    setLensPos({ x, y });
+    if (!isScanning) setIsScanning(true);
+  };
+
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    updateLensFromClient(e.clientX, e.clientY);
+  };
+
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     const rect = frameRef.current?.getBoundingClientRect();
     if (!rect) return;
     const x = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
     const y = Math.max(0, Math.min(100, ((e.clientY - rect.top) / rect.height) * 100));
+    if (e.pointerType !== 'mouse') {
+      const dist = Math.hypot(x - lensPos.x, y - lensPos.y);
+      if (pinnedScan && dist < 12) {
+        setPinnedScan(false);
+        setIsScanning(false);
+        return;
+      }
+      setLensPos({ x, y });
+      setIsScanning(true);
+      setPinnedScan(true);
+      return;
+    }
     setLensPos({ x, y });
     if (!isScanning) setIsScanning(true);
   };
@@ -92,10 +117,16 @@ export function AboutSection({ labels, onExplorePortfolio }: AboutSectionProps) 
           >
             <div
               ref={frameRef}
+              onPointerDown={handlePointerDown}
               onPointerMove={handlePointerMove}
               onPointerEnter={() => setIsScanning(true)}
               onPointerLeave={() => setIsScanning(false)}
-              onClick={() => setPinnedScan((prev) => !prev)}
+              onClick={(e) => {
+                // On mouse click, toggle lock; on touch tap, tapping again near same spot unlocks
+                if (e.detail === 0 || window.matchMedia('(hover: hover)').matches) {
+                  setPinnedScan((prev) => !prev);
+                }
+              }}
               role="button"
               tabIndex={0}
               onKeyDown={(e) => {
@@ -109,7 +140,9 @@ export function AboutSection({ labels, onExplorePortfolio }: AboutSectionProps) 
                 transform: `rotateX(${tiltX}deg) rotateY(${tiltY}deg)`,
                 transition: 'transform 180ms ease-out',
               }}
-              className="relative w-full max-w-[340px] aspect-[4/5] cursor-crosshair select-none group bg-transparent will-change-transform"
+              className={`relative w-full max-w-[300px] sm:max-w-[340px] aspect-[4/5] cursor-crosshair select-none group bg-transparent will-change-transform ${
+                pinnedScan ? 'touch-pan-y' : ''
+              }`}
             >
               {/* Base Transparent Portrait */}
               <img

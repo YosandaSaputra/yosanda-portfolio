@@ -137,8 +137,9 @@ export function TimelineCapabilities({
                   initial={{ opacity: 0, y: 20 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, margin: '-60px' }}
+                  whileTap={{ scale: 0.98 }}
                   transition={{ duration: 0.55, delay: idx * 0.08, ease: [0.16, 1, 0.3, 1] }}
-                  className="rounded-2xl bg-[#111E18]/80 border border-[#F4F1EA]/10 p-6 flex flex-col justify-between gap-5"
+                  className="rounded-2xl bg-[#111E18]/80 border border-[#F4F1EA]/10 active:border-[#499F78]/50 p-5 sm:p-6 flex flex-col justify-between gap-5 transition-colors"
                 >
                   <div className="space-y-3">
                     <div className="w-10 h-10 rounded-xl bg-[#1A2E24] border border-[#499F78]/35 flex items-center justify-center text-[#499F78]">
