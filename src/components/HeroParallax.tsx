@@ -1,4 +1,4 @@
-import { useRef, useState, useEffect } from 'react';
+import { useRef, useEffect } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import { ArrowDown } from 'lucide-react';
 import { type UILabels } from '../data/portfolio';
@@ -12,57 +12,97 @@ interface HeroParallaxProps {
 
 /**
  * Dedicated Mobile Hero (<640px — identical on iOS and Android):
- * - Zero sticky trap & zero per-pixel JS scroll-scrubbing (60/120fps even in iOS Low Power Mode)
- * - Dramatic GPU entrance on load: forest canopy boughs part open smoothly as title rises from
- *   behind the bucket hat and landscape settles cleanly
- * - Snappy GPU exit on scroll (> 14px): canopy parts fully off-screen in 280ms and title sinks
- *   behind the hat so it is unmistakably felt before Hero scrolls up (never hits navbar).
+ * - Zero sticky trap (zero scroll drag, zero Safari address-bar jump)
+ * - Direct GPU DOM rAF scroll driver (zero React re-renders per frame, zero Framer Motion useScroll overhead):
+ *   botanical canopy curtains & display title respond smoothly 1:1 to finger scroll speed (both down and back up)
+ * - Fuller, clearly visible botanical boughs framing left & right edges while keeping title & navbar crisp.
  */
 function MobileHero({ labels, onScrollToAbout }: HeroParallaxProps) {
-  const [entered, setEntered] = useState(false);
-  const [hasScrolled, setHasScrolled] = useState(false);
+  const leftCanopyRef = useRef<HTMLDivElement>(null);
+  const rightCanopyRef = useRef<HTMLDivElement>(null);
+  const titleRef = useRef<HTMLDivElement>(null);
+  const bgRef = useRef<HTMLDivElement>(null);
+  const subjectRef = useRef<HTMLDivElement>(null);
+  const ctaRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    let raf2 = 0;
-    const raf1 = window.requestAnimationFrame(() => {
-      raf2 = window.requestAnimationFrame(() => {
-        setEntered(true);
-      });
-    });
+    let rafId = 0;
 
-    const syncScroll = () => {
-      const y = window.scrollY;
-      setHasScrolled((prev) => {
-        if (!prev && y > 14) return true;
-        if (prev && y < 8) return false;
-        return prev;
-      });
+    const applyScrollFrame = () => {
+      rafId = 0;
+      const y = Math.max(0, window.scrollY);
+      const vh = Math.max(window.innerHeight || 720, 560);
+
+      // Canopy parts wide 1:1 across the first ~38% of screen scroll (~260-320px)
+      const pCanopy = Math.min(1, y / (vh * 0.38));
+      // Smooth ease-out curve so parting feels responsive right from the first pixel
+      const easedCanopy = 1 - Math.pow(1 - pCanopy, 1.65);
+
+      const shiftPct = easedCanopy * 112;
+      const rotDeg = easedCanopy * 10;
+      const canopyScale = 1 + easedCanopy * 0.14;
+      const canopyOpacity = Math.max(0, 1 - Math.max(0, (pCanopy - 0.15) / 0.85));
+
+      if (leftCanopyRef.current) {
+        leftCanopyRef.current.style.transform = `translate3d(${-shiftPct}%, 0, 0) rotate(${-rotDeg}deg) scale(${canopyScale})`;
+        leftCanopyRef.current.style.opacity = String(canopyOpacity);
+      }
+      if (rightCanopyRef.current) {
+        rightCanopyRef.current.style.transform = `translate3d(${shiftPct}%, 0, 0) rotate(${rotDeg}deg) scale(${canopyScale})`;
+        rightCanopyRef.current.style.opacity = String(canopyOpacity);
+      }
+
+      // Title sinks subtly behind the bucket hat & fades before ever reaching navbar
+      const pTitle = Math.min(1, y / (vh * 0.32));
+      if (titleRef.current) {
+        const titleY = pTitle * 34;
+        const titleScale = 1 - pTitle * 0.06;
+        const titleOpacity = Math.max(0, 1 - pTitle * 1.15);
+        titleRef.current.style.transform = `translate3d(0, ${titleY}px, 0) scale(${titleScale})`;
+        titleRef.current.style.opacity = String(titleOpacity);
+      }
+
+      // Subtle 3D depth parallax between landscape & subject cutout
+      const pDepth = Math.min(1, y / vh);
+      if (bgRef.current) {
+        bgRef.current.style.transform = `translate3d(0, ${pDepth * 28}px, 0) scale(${1 + pDepth * 0.06})`;
+      }
+      if (subjectRef.current) {
+        subjectRef.current.style.transform = `translate3d(0, ${pDepth * 12}px, 0) scale(${1 + pDepth * 0.08})`;
+      }
+
+      // Scroll CTA fades out cleanly within the first 70px so it never ghosts over jacket
+      if (ctaRef.current) {
+        const pCta = Math.min(1, y / 70);
+        ctaRef.current.style.transform = `translate3d(0, ${pCta * 12}px, 0)`;
+        ctaRef.current.style.opacity = String(Math.max(0, 1 - pCta));
+        ctaRef.current.style.pointerEvents = pCta > 0.6 ? 'none' : 'auto';
+      }
     };
-    syncScroll();
-    window.addEventListener('scroll', syncScroll, { passive: true });
+
+    const onScroll = () => {
+      if (rafId) return;
+      rafId = window.requestAnimationFrame(applyScrollFrame);
+    };
+
+    applyScrollFrame();
+    window.addEventListener('scroll', onScroll, { passive: true });
     return () => {
-      window.cancelAnimationFrame(raf1);
-      window.cancelAnimationFrame(raf2);
-      window.removeEventListener('scroll', syncScroll);
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', onScroll);
     };
   }, []);
-
-  const canopyPhase: 'closed' | 'framed' | 'parted' = hasScrolled
-    ? 'parted'
-    : entered
-      ? 'framed'
-      : 'closed';
 
   return (
     <section
       id="home"
       className="relative h-[100svh] min-h-[580px] w-full bg-[#0B1410] overflow-hidden"
     >
-      {/* Layer 1: Portrait-Centered Background Landscape (subtle GPU settle on load) */}
+      {/* Layer 1: Portrait-Centered Background Landscape */}
       <div
-        className={`absolute inset-0 transform-gpu transition-transform duration-[1000ms] ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform ${
-          entered ? 'scale-100' : 'scale-[1.06]'
-        }`}
+        ref={bgRef}
+        className="absolute inset-0 transform-gpu will-change-transform"
+        style={{ backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden' }}
       >
         <img
           src="/images/hero-landscape.jpg"
@@ -74,15 +114,11 @@ function MobileHero({ labels, onScrollToAbout }: HeroParallaxProps) {
         <div className="absolute inset-0 bg-gradient-to-b from-[#0B1410]/58 via-transparent to-[#0B1410]/92" />
       </div>
 
-      {/* Layer 2: Portrait Editorial Header (rises cleanly on load, sinks cleanly on scroll) */}
+      {/* Layer 2: Portrait Editorial Header (cleanly framed between navbar & bucket hat) */}
       <div
-        className={`absolute inset-x-0 top-0 z-10 flex flex-col items-center justify-start pt-[14.5svh] px-6 text-center pointer-events-none select-none transform-gpu will-change-transform ${
-          hasScrolled
-            ? 'opacity-0 translate-y-5 scale-95 transition-[transform,opacity] duration-[240ms] ease-out'
-            : entered
-              ? 'opacity-100 translate-y-0 scale-100 transition-[transform,opacity] duration-[850ms] delay-100 ease-[cubic-bezier(0.16,1,0.3,1)]'
-              : 'opacity-0 translate-y-7 scale-95'
-        }`}
+        ref={titleRef}
+        className="absolute inset-x-0 top-0 z-10 flex flex-col items-center justify-start pt-[14.5svh] px-6 text-center pointer-events-none select-none transform-gpu will-change-transform"
+        style={{ backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden' }}
       >
         <div className="absolute top-[11svh] w-[82vw] h-36 rounded-full bg-[radial-gradient(closest-side,rgba(11,20,16,0.48),transparent)] -z-10" />
 
@@ -97,9 +133,9 @@ function MobileHero({ labels, onScrollToAbout }: HeroParallaxProps) {
 
       {/* Layer 3: Pixel-Aligned Foreground Subject Cutout */}
       <div
-        className={`absolute inset-0 z-20 pointer-events-none transform-gpu transition-transform duration-[1000ms] ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform ${
-          entered ? 'scale-100' : 'scale-[1.08]'
-        }`}
+        ref={subjectRef}
+        className="absolute inset-0 z-20 pointer-events-none transform-gpu will-change-transform"
+        style={{ backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden' }}
       >
         <img
           src="/images/hero-subject.png"
@@ -111,29 +147,21 @@ function MobileHero({ labels, onScrollToAbout }: HeroParallaxProps) {
         />
       </div>
 
-      {/* Layer 3.5: Pure GPU CSS Side Botanical Canopy (opens on load, parts fully on scroll) */}
-      <MobileCanopyCurtain phase={canopyPhase} />
+      {/* Layer 3.5: Fuller Portrait Botanical Canopy driven 1:1 by GPU rAF scroll */}
+      <MobileCanopyCurtain leftRef={leftCanopyRef} rightRef={rightCanopyRef} />
 
       {/* Bottom seamless dissolve into Dark Canopy About Section */}
       <div className="absolute inset-x-0 bottom-0 h-40 z-30 bg-gradient-to-t from-[#0B1410] via-[#0B1410]/72 to-transparent pointer-events-none" />
 
-      {/* Scroll CTA pinned cleanly at bottom of 100svh; vanishes immediately on scroll */}
+      {/* Scroll CTA pinned cleanly at bottom of 100svh; fades smoothly within first 70px */}
       <div
-        className={`absolute inset-x-0 bottom-5 z-40 px-5 flex justify-center text-[#F4F1EA] ${
-          hasScrolled
-            ? 'opacity-0 translate-y-2 pointer-events-none transition-[transform,opacity] duration-150 ease-out'
-            : entered
-              ? 'opacity-100 translate-y-0 transition-[transform,opacity] duration-700 delay-300 ease-out'
-              : 'opacity-0 translate-y-3 pointer-events-none'
-        }`}
+        ref={ctaRef}
+        className="absolute inset-x-0 bottom-5 z-40 px-5 flex justify-center text-[#F4F1EA] will-change-transform"
       >
         <button
           type="button"
-          tabIndex={hasScrolled ? -1 : 0}
           onClick={onScrollToAbout}
-          className={`${
-            hasScrolled ? 'pointer-events-none' : 'pointer-events-auto'
-          } flex items-center gap-2 px-4 py-2 rounded-full bg-[#0B1410]/82 border border-[#F4F1EA]/22 text-[10.5px] font-mono-tech font-medium uppercase tracking-[0.12em] text-[#F4F1EA] active:scale-95 transition-transform touch-manipulation cursor-pointer`}
+          className="flex items-center gap-2 px-4 py-2 rounded-full bg-[#0B1410]/82 border border-[#F4F1EA]/22 text-[10.5px] font-mono-tech font-medium uppercase tracking-[0.12em] text-[#F4F1EA] active:scale-95 transition-transform touch-manipulation cursor-pointer"
         >
           <span>{labels.scrollCta}</span>
           <ArrowDown className="w-3.5 h-3.5 text-[#D97736] animate-bounce" />

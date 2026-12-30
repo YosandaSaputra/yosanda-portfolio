@@ -16,6 +16,8 @@ import {
   Lock,
 } from 'lucide-react';
 import { PROFILE, type FieldSite, type UILabels } from '../data/portfolio';
+import { useIsMobile } from '../hooks/useIsMobile';
+import { useInViewOnce } from '../hooks/useInViewOnce';
 
 interface FieldMapContactProps {
   labels: UILabels['contact'];
@@ -24,6 +26,11 @@ interface FieldMapContactProps {
 }
 
 export function FieldMapContact({ labels, sites, onOpenProject }: FieldMapContactProps) {
+  const isMobile = useIsMobile();
+  const { ref: contactGridRef, inView: contactInView } = useInViewOnce<HTMLDivElement>({
+    threshold: 0.06,
+    rootMargin: '0px',
+  });
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<L.Map | null>(null);
   const tileLayerRef = useRef<L.TileLayer | null>(null);
@@ -213,8 +220,24 @@ export function FieldMapContact({ labels, sites, onOpenProject }: FieldMapContac
           </a>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
-          <div className="lg:col-span-7 rounded-3xl bg-white border border-[#13221B]/12 shadow-[0_18px_46px_rgba(19,34,27,0.08)] overflow-hidden flex flex-col">
+        <div
+          ref={isMobile ? contactGridRef : undefined}
+          className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch"
+        >
+          <div
+            style={
+              isMobile
+                ? {
+                    transition: 'transform 580ms cubic-bezier(0.22,1,0.36,1), opacity 500ms ease-out',
+                    opacity: contactInView ? 1 : 0,
+                    transform: contactInView
+                      ? 'translate3d(0, 0, 0)'
+                      : 'translate3d(0, 20px, 0)',
+                  }
+                : undefined
+            }
+            className="lg:col-span-7 rounded-3xl bg-white border border-[#13221B]/12 shadow-[0_18px_46px_rgba(19,34,27,0.08)] overflow-hidden flex flex-col transform-gpu"
+          >
             <div className="p-4 sm:p-5 bg-[#FAF8F3] border-b border-[#13221B]/10 flex flex-wrap items-center justify-between gap-2.5">
               <div className="flex flex-wrap gap-2">
                 {sites.map((site) => {
@@ -346,7 +369,20 @@ export function FieldMapContact({ labels, sites, onOpenProject }: FieldMapContac
             </div>
           </div>
 
-          <div className="lg:col-span-5 flex flex-col gap-5 sm:gap-6">
+          <div
+            style={
+              isMobile
+                ? {
+                    transition: 'transform 600ms cubic-bezier(0.22,1,0.36,1) 100ms, opacity 520ms ease-out 100ms',
+                    opacity: contactInView ? 1 : 0,
+                    transform: contactInView
+                      ? 'translate3d(0, 0, 0)'
+                      : 'translate3d(0, 22px, 0)',
+                  }
+                : undefined
+            }
+            className="lg:col-span-5 flex flex-col gap-5 sm:gap-6 transform-gpu"
+          >
             <div className="rounded-2xl sm:rounded-3xl bg-white border border-[#13221B]/12 p-4 sm:p-6 shadow-[0_14px_38px_rgba(19,34,27,0.06)] space-y-4 sm:space-y-5">
               <div>
                 <h3 className="font-bold text-xl tracking-[-0.02em] text-[#13221B]">

@@ -63,29 +63,48 @@ function buildFolders({ labels, projects, credentials }: Omit<ArchiveCasesProps,
 function MobileArchiveFolderCard({
   folder,
   folioTag,
-  onSelect,
+  isOpen,
+  onTapFolder,
+  onOpenDirect,
 }: {
   folder: ArchiveFolderDef;
   folioTag: string;
-  onSelect: () => void;
+  isOpen: boolean;
+  onTapFolder: () => void;
+  onOpenDirect: () => void;
 }) {
-  const { ref, inView } = useInViewOnce<HTMLButtonElement>({
-    threshold: 0.25,
-    rootMargin: '0px 0px -20px 0px',
+  const { ref, inView } = useInViewOnce<HTMLDivElement>({
+    threshold: 0.2,
+    rootMargin: '0px',
   });
 
   return (
-    <button
+    <div
       ref={ref}
-      type="button"
-      onClick={onSelect}
-      className={`block w-full text-left pt-7 focus-visible:outline-none active:scale-[0.985] touch-manipulation cursor-pointer transform-gpu transition-[transform,opacity] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+      role="button"
+      tabIndex={0}
+      onClick={onTapFolder}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          onOpenDirect();
+        }
+      }}
+      className={`block w-full text-left pt-12 focus-visible:outline-none touch-manipulation cursor-pointer select-none transform-gpu transition-[transform,opacity] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
         inView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-5'
       }`}
     >
-      <div className="relative h-40 rounded-2xl bg-[#13231C] border border-[#F4F1EA]/12 shadow-[0_14px_34px_rgba(0,0,0,0.4)]">
+      <div
+        className={`relative h-44 rounded-2xl bg-[#13231C] border shadow-[0_16px_38px_rgba(0,0,0,0.42)] transition-colors duration-300 ${
+          isOpen ? 'border-[#499F78]/75' : 'border-[#F4F1EA]/12'
+        }`}
+      >
         {/* Folder Tab */}
-        <div className="absolute -top-5 left-0 h-6 w-24 rounded-t-xl bg-[#13231C] border-t border-x border-[#F4F1EA]/12 flex items-center px-2.5">
+        <div
+          className={`absolute -top-5 left-0 h-6 w-24 rounded-t-xl bg-[#13231C] border-t border-x flex items-center px-2.5 transition-colors duration-300 ${
+            isOpen ? 'border-[#499F78]/75' : 'border-[#F4F1EA]/12'
+          }`}
+        >
           <span
             className="w-1.5 h-1.5 rounded-full mr-1.5"
             style={{ backgroundColor: folder.accent }}
@@ -95,27 +114,32 @@ function MobileArchiveFolderCard({
           </span>
         </div>
 
-        {/* GPU fan-out preview cards: rise & fan out cleanly when folder enters viewport */}
-        <div className="pointer-events-none absolute inset-x-4 top-1 h-24">
+        {/* GPU Preview Cards: peek on scroll-in, then LIFT HIGH & FAN WIDE when tapped! */}
+        <div className="pointer-events-none absolute inset-x-4 top-2 h-28">
           {folder.previews.map((src, idx) => {
             const total = folder.previews.length;
-            const offsetX =
-              total === 3 ? (idx - 1) * 20 : idx === 0 ? -16 : 16;
-            const rot =
-              total === 3 ? (idx - 1) * 6 : idx === 0 ? -5 : 5;
-            const liftY =
-              total === 3 ? (idx === 1 ? -24 : -15) : idx === 1 ? -22 : -14;
+            const peekX = total === 3 ? (idx - 1) * 14 : idx === 0 ? -10 : 10;
+            const peekRot = total === 3 ? (idx - 1) * 4 : idx === 0 ? -3 : 3;
+            const peekY = total === 3 ? (idx === 1 ? -18 : -11) : idx === 1 ? -16 : -10;
+
+            const openX = total === 3 ? (idx - 1) * 26 : idx === 0 ? -20 : 20;
+            const openRot = total === 3 ? (idx - 1) * 11 : idx === 0 ? -8 : 8;
+            const openY = total === 3 ? (idx === 1 ? -58 : -44) : idx === 1 ? -54 : -42;
+
+            const transform = isOpen
+              ? `translate3d(${openX}px, ${openY}px, 0) rotate(${openRot}deg) scale(1.06)`
+              : inView
+                ? `translate3d(${peekX}px, ${peekY}px, 0) rotate(${peekRot}deg) scale(0.98)`
+                : 'translate3d(0px, 12px, 0) rotate(0deg) scale(0.9)';
 
             return (
               <div
                 key={src}
-                className="absolute inset-x-5 top-0 h-24 rounded-xl overflow-hidden border border-[#F4F1EA]/24 bg-[#0B1410] shadow-[0_8px_18px_rgba(0,0,0,0.42)] transform-gpu will-change-transform transition-transform duration-[680ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
+                className="absolute inset-x-4 top-0 h-26 rounded-xl overflow-hidden border border-[#F4F1EA]/26 bg-[#0B1410] shadow-[0_12px_26px_rgba(0,0,0,0.46)] transform-gpu will-change-transform transition-transform duration-[520ms] ease-[cubic-bezier(0.34,1.38,0.64,1)]"
                 style={{
                   zIndex: idx + 1,
-                  transitionDelay: `${100 + idx * 65}ms`,
-                  transform: inView
-                    ? `translate3d(${offsetX}px, ${liftY}px, 0) rotate(${rot}deg) scale(1)`
-                    : 'translate3d(0px, 10px, 0) rotate(0deg) scale(0.9)',
+                  transitionDelay: isOpen ? `${idx * 35}ms` : `${90 + idx * 55}ms`,
+                  transform,
                 }}
               >
                 <img
@@ -130,10 +154,14 @@ function MobileArchiveFolderCard({
           })}
         </div>
 
-        {/* Front Pocket */}
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[108px] z-20 rounded-2xl bg-gradient-to-b from-[#172A21]/96 to-[#0E1B15]/99 border-t border-[#F4F1EA]/16 px-4 py-3.5 flex flex-col justify-between">
+        {/* Front Pocket (drops slightly on open for physical folder depth) */}
+        <div
+          className={`absolute inset-x-0 bottom-0 h-[112px] z-20 rounded-2xl bg-gradient-to-b from-[#172A21]/96 to-[#0E1B15]/99 border-t border-[#F4F1EA]/16 px-4 py-3.5 flex flex-col justify-between transform-gpu transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            isOpen ? 'translate-y-1' : 'translate-y-0'
+          }`}
+        >
           <div className="flex items-start justify-between gap-3">
-            <div>
+            <div className="pointer-events-none">
               <span className="font-display font-extrabold text-2xl text-[#F4F1EA] leading-none">
                 {folder.count}
               </span>
@@ -142,30 +170,37 @@ function MobileArchiveFolderCard({
               </h4>
             </div>
 
-            <span
-              className={`shrink-0 w-9 h-9 rounded-full border flex items-center justify-center transition-all duration-500 delay-200 ${
-                inView
-                  ? 'bg-[#D97736]/18 border-[#D97736]/70 text-[#F4F1EA] scale-100'
-                  : 'bg-[#0B1410]/75 border-[#F4F1EA]/16 text-[#9FB0A6] scale-90'
+            <button
+              type="button"
+              aria-label={`Open ${folder.label}`}
+              onClick={(e) => {
+                e.stopPropagation();
+                onOpenDirect();
+              }}
+              className={`shrink-0 w-10 h-10 rounded-full border flex items-center justify-center transition-all duration-300 active:scale-90 touch-manipulation cursor-pointer ${
+                isOpen
+                  ? 'bg-[#D97736] border-[#D97736] text-[#F4F1EA] scale-105 shadow-[0_0_18px_rgba(217,119,54,0.45)]'
+                  : 'bg-[#0B1410]/75 border-[#F4F1EA]/16 text-[#D97736]'
               }`}
             >
-              <ArrowUpRight className="w-4 h-4 text-[#D97736]" />
-            </span>
+              <ArrowUpRight className="w-4 h-4" />
+            </button>
           </div>
 
-          <p className="font-mono-tech text-[10.5px] text-[#9FB0A6] truncate">
+          <p className="pointer-events-none font-mono-tech text-[10.5px] text-[#9FB0A6] truncate">
             {folder.subtitle}
           </p>
         </div>
       </div>
-    </button>
+    </div>
   );
 }
 
 /**
- * Mobile-native compact archive folio stack (<640px — identical on iOS & Android):
- * Proportioned cleanly for vertical phone screens with smooth GPU fan-out on enter
- * and instant 1-tap navigation.
+ * Mobile-native archive folio stack (<640px — identical on iOS & Android):
+ * - Scroll in: preview cards peek cleanly
+ * - Tap 1: cards lift high & fan wide with elastic GPU cubic-bezier spring + orange CTA glow
+ * - Tap 2 (or tap arrow button directly): jumps straight into that Portfolio tab.
  */
 function MobileArchiveCases({
   labels,
@@ -173,17 +208,32 @@ function MobileArchiveCases({
   credentials,
   onSelectTab,
 }: ArchiveCasesProps) {
+  const [openTab, setOpenTab] = useState<PortfolioTab | null>(null);
   const folders = buildFolders({ labels, projects, credentials });
 
+  const handleTapFolder = (tab: PortfolioTab) => {
+    if (openTab !== tab) {
+      setOpenTab(tab);
+      return;
+    }
+    setOpenTab(null);
+    onSelectTab(tab);
+  };
+
   return (
-    <section className="relative bg-topo-dark py-10 px-4">
+    <section className="relative bg-topo-dark py-12 px-4">
       <div className="max-w-md mx-auto space-y-6">
         {folders.map((folder) => (
           <MobileArchiveFolderCard
             key={folder.tab}
             folder={folder}
             folioTag={labels.folioTag}
-            onSelect={() => onSelectTab(folder.tab)}
+            isOpen={openTab === folder.tab}
+            onTapFolder={() => handleTapFolder(folder.tab)}
+            onOpenDirect={() => {
+              setOpenTab(null);
+              onSelectTab(folder.tab);
+            }}
           />
         ))}
       </div>

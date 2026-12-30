@@ -1,3 +1,4 @@
+import type { RefObject } from 'react';
 import { motion, useTransform, type MotionValue } from 'framer-motion';
 
 interface CanopyCurtainProps {
@@ -10,133 +11,137 @@ const GPU_STYLE = {
 };
 
 interface MobileCanopyCurtainProps {
-  phase: 'closed' | 'framed' | 'parted';
+  leftRef: RefObject<HTMLDivElement | null>;
+  rightRef: RefObject<HTMLDivElement | null>;
 }
 
 /**
  * Mobile Portrait Botanical Curtain (<640px — identical on iOS & Android):
- * Pure GPU CSS transition (60/120fps even in iOS Low Power Mode, zero JS scroll-scrubbing).
- * - 'closed' -> 'framed': parts open smoothly on page entry to reveal the landscape & title
- * - 'framed' -> 'parted': snaps wide off-screen in 280ms as soon as scrolling begins.
+ * Fuller, more visible forest-edge foliage (38vw) reaching inward toward the horizon & shoulders
+ * while keeping the navbar & center title crisp. Driven 1:1 via direct DOM GPU translate3d
+ * (no sticky trap, no React re-render per scroll frame).
  */
-export function MobileCanopyCurtain({ phase }: MobileCanopyCurtainProps) {
-  const leftMotion =
-    phase === 'parted'
-      ? '-translate-x-[115%] -rotate-[8deg] scale-110 opacity-0 duration-[280ms] ease-out'
-      : phase === 'framed'
-        ? 'translate-x-0 rotate-0 scale-100 opacity-100 duration-[950ms] ease-[cubic-bezier(0.16,1,0.3,1)]'
-        : 'translate-x-[42%] rotate-[4deg] scale-[1.18] opacity-100 duration-0';
-
-  const rightMotion =
-    phase === 'parted'
-      ? 'translate-x-[115%] rotate-[8deg] scale-110 opacity-0 duration-[280ms] ease-out'
-      : phase === 'framed'
-        ? 'translate-x-0 rotate-0 scale-100 opacity-100 duration-[950ms] ease-[cubic-bezier(0.16,1,0.3,1)]'
-        : '-translate-x-[42%] -rotate-[4deg] scale-[1.18] opacity-100 duration-0';
-
+export function MobileCanopyCurtain({ leftRef, rightRef }: MobileCanopyCurtainProps) {
   return (
     <div
       aria-hidden="true"
       className="absolute inset-0 z-[25] pointer-events-none overflow-hidden select-none"
     >
-      {/* Left Organic Botanical Framing */}
+      {/* Left Fuller Organic Botanical Framing */}
       <div
+        ref={leftRef}
         style={GPU_STYLE}
-        className={`absolute left-0 top-[10svh] bottom-0 w-[28vw] max-w-[124px] origin-left transform-gpu will-change-transform transition-[transform,opacity] ${leftMotion}`}
+        className="absolute left-0 top-[7svh] bottom-0 w-[38vw] max-w-[172px] origin-left transform-gpu will-change-transform"
       >
         <svg
-          viewBox="0 0 180 760"
+          viewBox="0 0 210 760"
           preserveAspectRatio="xMinYMid slice"
           className="w-full h-full block"
           fill="none"
         >
           <defs>
-            <path id="ml-sm" d="M0 0 C11 -5.5 26 -4.5 40 0 C26 4.5 11 5.5 0 0 Z" />
-            <path id="ml-md" d="M0 0 C16 -8.5 38 -7 60 0 C38 7 16 8.5 0 0 Z" />
-            <path id="ml-lg" d="M0 0 C22 -11.5 52 -9.5 82 0 C52 9.5 22 11.5 0 0 Z" />
+            <path id="ml-sm" d="M0 0 C13 -6.5 30 -5.5 46 0 C30 5.5 13 6.5 0 0 Z" />
+            <path id="ml-md" d="M0 0 C19 -10 44 -8 70 0 C44 8 19 10 0 0 Z" />
+            <path id="ml-lg" d="M0 0 C26 -13.5 62 -11 96 0 C62 11 26 13.5 0 0 Z" />
           </defs>
 
-          <g fill="#122C1F" fillOpacity="0.9">
-            {/* Mid-horizon branch beside the reservoir & bucket hat */}
-            <path d="M-12 315 Q52 328 114 374" stroke="#122C1F" strokeWidth="4" strokeLinecap="round" />
-            <use href="#ml-lg" transform="translate(4 320) rotate(-24)" />
-            <use href="#ml-md" transform="translate(46 334) rotate(-6)" />
-            <use href="#ml-sm" transform="translate(84 356) rotate(12)" />
-            <use href="#ml-md" transform="translate(18 330) rotate(30)" />
-            <use href="#ml-sm" transform="translate(58 346) rotate(42)" />
+          {/* Mid-depth dark forest emerald layer (clear contrast against sky & dark jacket) */}
+          <g fill="#153526" fillOpacity="0.93">
+            {/* Upper outer branch curving cleanly below navbar & around tagline */}
+            <path d="M-12 24 Q34 40 76 76" stroke="#153526" strokeWidth="3.8" strokeLinecap="round" />
+            <use href="#ml-md" transform="translate(-2 30) rotate(-14)" />
+            <use href="#ml-sm" transform="translate(36 48) rotate(12)" />
+            <use href="#ml-md" transform="translate(10 44) rotate(42)" />
 
-            {/* Lower fern frond rising from bottom-left */}
-            <path d="M-14 705 Q54 602 138 536" stroke="#183A2A" strokeWidth="4.6" strokeLinecap="round" />
-            <use href="#ml-lg" transform="translate(8 662) rotate(-52)" />
-            <use href="#ml-md" transform="translate(38 622) rotate(-42)" />
-            <use href="#ml-md" transform="translate(72 586) rotate(-32)" />
-            <use href="#ml-sm" transform="translate(104 556) rotate(-22)" />
-            <use href="#ml-md" transform="translate(24 654) rotate(8)" />
-            <use href="#ml-sm" transform="translate(60 618) rotate(16)" />
+            {/* Prominent mid-horizon branch beside reservoir & bucket hat */}
+            <path d="M-12 288 Q68 308 158 368" stroke="#153526" strokeWidth="4.6" strokeLinecap="round" />
+            <use href="#ml-lg" transform="translate(8 296) rotate(-24)" />
+            <use href="#ml-lg" transform="translate(56 312) rotate(-8)" />
+            <use href="#ml-md" transform="translate(108 336) rotate(10)" />
+            <use href="#ml-sm" transform="translate(142 356) rotate(22)" />
+            <use href="#ml-md" transform="translate(26 308) rotate(30)" />
+            <use href="#ml-md" transform="translate(76 328) rotate(42)" />
+
+            {/* Lower lush fern frond rising from bottom-left */}
+            <path d="M-14 708 Q64 592 168 518" stroke="#1C4532" strokeWidth="5.2" strokeLinecap="round" />
+            <use href="#ml-lg" transform="translate(12 662) rotate(-52)" />
+            <use href="#ml-lg" transform="translate(48 616) rotate(-42)" />
+            <use href="#ml-md" transform="translate(88 576) rotate(-32)" />
+            <use href="#ml-sm" transform="translate(128 542) rotate(-22)" />
+            <use href="#ml-md" transform="translate(30 652) rotate(8)" />
+            <use href="#ml-md" transform="translate(74 610) rotate(16)" />
           </g>
 
-          <g fill="#050D09">
-            <path d="M-12 392 Q44 404 98 440" stroke="#050D09" strokeWidth="4.5" strokeLinecap="round" />
-            <use href="#ml-lg" transform="translate(2 398) rotate(-14)" />
-            <use href="#ml-md" transform="translate(44 412) rotate(6)" />
-            <use href="#ml-sm" transform="translate(80 430) rotate(20)" />
-            <use href="#ml-md" transform="translate(14 410) rotate(36)" />
+          {/* Deep foreground silhouette */}
+          <g fill="#050E0A">
+            <path d="M-12 378 Q58 394 134 438" stroke="#050E0A" strokeWidth="5.2" strokeLinecap="round" />
+            <use href="#ml-lg" transform="translate(6 386) rotate(-16)" />
+            <use href="#ml-md" transform="translate(58 402) rotate(4)" />
+            <use href="#ml-sm" transform="translate(104 424) rotate(18)" />
+            <use href="#ml-md" transform="translate(22 398) rotate(34)" />
 
-            <path d="M-12 746 Q52 678 136 654" stroke="#050D09" strokeWidth="5" strokeLinecap="round" />
-            <use href="#ml-lg" transform="translate(12 718) rotate(-34)" />
-            <use href="#ml-md" transform="translate(56 688) rotate(-22)" />
-            <use href="#ml-sm" transform="translate(98 668) rotate(-10)" />
-            <use href="#ml-md" transform="translate(4 686) rotate(-60)" />
+            <path d="M-12 748 Q64 672 166 644" stroke="#050E0A" strokeWidth="5.6" strokeLinecap="round" />
+            <use href="#ml-lg" transform="translate(16 716) rotate(-34)" />
+            <use href="#ml-md" transform="translate(68 684) rotate(-22)" />
+            <use href="#ml-md" transform="translate(116 660) rotate(-10)" />
+            <use href="#ml-md" transform="translate(8 682) rotate(-58)" />
           </g>
         </svg>
       </div>
 
-      {/* Right Organic Botanical Framing */}
+      {/* Right Fuller Organic Botanical Framing */}
       <div
+        ref={rightRef}
         style={GPU_STYLE}
-        className={`absolute right-0 top-[10svh] bottom-0 w-[28vw] max-w-[124px] origin-right transform-gpu will-change-transform transition-[transform,opacity] ${rightMotion}`}
+        className="absolute right-0 top-[7svh] bottom-0 w-[38vw] max-w-[172px] origin-right transform-gpu will-change-transform"
       >
         <svg
-          viewBox="0 0 180 760"
+          viewBox="0 0 210 760"
           preserveAspectRatio="xMaxYMid slice"
           className="w-full h-full block -scale-x-100"
           fill="none"
         >
           <defs>
-            <path id="mr-sm" d="M0 0 C11 -5.5 26 -4.5 40 0 C26 4.5 11 5.5 0 0 Z" />
-            <path id="mr-md" d="M0 0 C16 -8.5 38 -7 60 0 C38 7 16 8.5 0 0 Z" />
-            <path id="mr-lg" d="M0 0 C22 -11.5 52 -9.5 82 0 C52 9.5 22 11.5 0 0 Z" />
+            <path id="mr-sm" d="M0 0 C13 -6.5 30 -5.5 46 0 C30 5.5 13 6.5 0 0 Z" />
+            <path id="mr-md" d="M0 0 C19 -10 44 -8 70 0 C44 8 19 10 0 0 Z" />
+            <path id="mr-lg" d="M0 0 C26 -13.5 62 -11 96 0 C62 11 26 13.5 0 0 Z" />
           </defs>
 
-          <g fill="#122C1F" fillOpacity="0.9">
-            <path d="M-12 338 Q52 350 114 396" stroke="#122C1F" strokeWidth="4" strokeLinecap="round" />
-            <use href="#mr-lg" transform="translate(4 342) rotate(-24)" />
-            <use href="#mr-md" transform="translate(46 356) rotate(-6)" />
-            <use href="#mr-sm" transform="translate(84 378) rotate(12)" />
-            <use href="#mr-md" transform="translate(18 352) rotate(30)" />
-            <use href="#mr-sm" transform="translate(58 368) rotate(42)" />
+          <g fill="#153526" fillOpacity="0.93">
+            <path d="M-12 36 Q34 52 76 88" stroke="#153526" strokeWidth="3.8" strokeLinecap="round" />
+            <use href="#mr-md" transform="translate(-2 42) rotate(-14)" />
+            <use href="#mr-sm" transform="translate(36 60) rotate(12)" />
+            <use href="#mr-md" transform="translate(10 56) rotate(42)" />
 
-            <path d="M-14 698 Q54 596 138 530" stroke="#183A2A" strokeWidth="4.6" strokeLinecap="round" />
-            <use href="#mr-lg" transform="translate(8 656) rotate(-52)" />
-            <use href="#mr-md" transform="translate(38 616) rotate(-42)" />
-            <use href="#mr-md" transform="translate(72 580) rotate(-32)" />
-            <use href="#mr-sm" transform="translate(104 550) rotate(-22)" />
-            <use href="#mr-md" transform="translate(24 648) rotate(8)" />
-            <use href="#mr-sm" transform="translate(60 612) rotate(16)" />
+            <path d="M-12 312 Q68 332 158 392" stroke="#153526" strokeWidth="4.6" strokeLinecap="round" />
+            <use href="#mr-lg" transform="translate(8 320) rotate(-24)" />
+            <use href="#mr-lg" transform="translate(56 336) rotate(-8)" />
+            <use href="#mr-md" transform="translate(108 360) rotate(10)" />
+            <use href="#mr-sm" transform="translate(142 380) rotate(22)" />
+            <use href="#mr-md" transform="translate(26 332) rotate(30)" />
+            <use href="#mr-md" transform="translate(76 352) rotate(42)" />
+
+            <path d="M-14 700 Q64 584 168 510" stroke="#1C4532" strokeWidth="5.2" strokeLinecap="round" />
+            <use href="#mr-lg" transform="translate(12 654) rotate(-52)" />
+            <use href="#mr-lg" transform="translate(48 608) rotate(-42)" />
+            <use href="#mr-md" transform="translate(88 568) rotate(-32)" />
+            <use href="#mr-sm" transform="translate(128 534) rotate(-22)" />
+            <use href="#mr-md" transform="translate(30 644) rotate(8)" />
+            <use href="#mr-md" transform="translate(74 602) rotate(16)" />
           </g>
 
-          <g fill="#050D09">
-            <path d="M-12 414 Q44 426 98 462" stroke="#050D09" strokeWidth="4.5" strokeLinecap="round" />
-            <use href="#mr-lg" transform="translate(2 420) rotate(-14)" />
-            <use href="#mr-md" transform="translate(44 434) rotate(6)" />
-            <use href="#mr-sm" transform="translate(80 452) rotate(20)" />
-            <use href="#mr-md" transform="translate(14 432) rotate(36)" />
+          <g fill="#050E0A">
+            <path d="M-12 398 Q58 414 134 458" stroke="#050E0A" strokeWidth="5.2" strokeLinecap="round" />
+            <use href="#mr-lg" transform="translate(6 406) rotate(-16)" />
+            <use href="#mr-md" transform="translate(58 422) rotate(4)" />
+            <use href="#mr-sm" transform="translate(104 444) rotate(18)" />
+            <use href="#mr-md" transform="translate(22 418) rotate(34)" />
 
-            <path d="M-12 746 Q52 678 136 654" stroke="#050D09" strokeWidth="5" strokeLinecap="round" />
-            <use href="#mr-lg" transform="translate(12 718) rotate(-34)" />
-            <use href="#mr-md" transform="translate(56 688) rotate(-22)" />
-            <use href="#mr-sm" transform="translate(98 668) rotate(-10)" />
-            <use href="#mr-md" transform="translate(4 686) rotate(-60)" />
+            <path d="M-12 748 Q64 672 166 644" stroke="#050E0A" strokeWidth="5.6" strokeLinecap="round" />
+            <use href="#mr-lg" transform="translate(16 716) rotate(-34)" />
+            <use href="#mr-md" transform="translate(68 684) rotate(-22)" />
+            <use href="#mr-md" transform="translate(116 660) rotate(-10)" />
+            <use href="#mr-md" transform="translate(8 682) rotate(-58)" />
           </g>
         </svg>
       </div>

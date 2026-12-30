@@ -30,9 +30,13 @@ export function TimelineCapabilities({
     threshold: 0.1,
     rootMargin: '0px 0px -20px 0px',
   });
+  const { ref: expRef, inView: expInView } = useInViewOnce<HTMLDivElement>({
+    threshold: 0.06,
+    rootMargin: '0px',
+  });
   const { ref: capRef, inView: capInView } = useInViewOnce<HTMLDivElement>({
     threshold: 0.08,
-    rootMargin: '0px 0px -20px 0px',
+    rootMargin: '0px',
   });
   const [showAllMobileExp, setShowAllMobileExp] = useState(false);
   const [activeCapability, setActiveCapability] = useState<number | null>(null);
@@ -110,11 +114,25 @@ export function TimelineCapabilities({
             </div>
 
             <div className="relative">
-              <div className="timeline-scroll lg:max-h-[430px] lg:overflow-y-auto lg:pr-3 space-y-3 sm:space-y-4">
+              <div
+                ref={isMobile ? expRef : undefined}
+                className="timeline-scroll lg:max-h-[430px] lg:overflow-y-auto lg:pr-3 space-y-3 sm:space-y-4"
+              >
                 {experiences.map((exp, idx) => (
                   <article
                     key={exp.id}
-                    className={`group rounded-2xl bg-[#111E18]/85 border border-[#F4F1EA]/10 hover:border-[#499F78]/45 p-3.5 sm:p-5 transition-colors ${
+                    style={
+                      isMobile
+                        ? {
+                            transition: `transform 520ms cubic-bezier(0.22,1,0.36,1) ${Math.min(idx, 4) * 65}ms, opacity 440ms ease-out ${Math.min(idx, 4) * 65}ms`,
+                            opacity: expInView ? 1 : 0,
+                            transform: expInView
+                              ? 'translate3d(0, 0, 0)'
+                              : 'translate3d(0, 16px, 0)',
+                          }
+                        : undefined
+                    }
+                    className={`group rounded-2xl bg-[#111E18]/85 border border-[#F4F1EA]/10 hover:border-[#499F78]/45 p-3.5 sm:p-5 transition-colors transform-gpu ${
                       !showAllMobileExp && idx >= 3 ? 'hidden lg:block' : 'block'
                     }`}
                   >
@@ -232,13 +250,15 @@ export function TimelineCapabilities({
                   style={{
                     transition: `transform 580ms cubic-bezier(0.22,1,0.36,1) ${idx * 70}ms, opacity 480ms ease-out ${idx * 70}ms, border-color 200ms ease`,
                     opacity: capInView ? 1 : 0,
-                    transform: capInView
-                      ? 'translate3d(0, 0, 0) scale(1)'
-                      : 'translate3d(0, 20px, 0) scale(0.97)',
+                    transform: !capInView
+                      ? 'translate3d(0, 20px, 0) scale(0.97)'
+                      : isSelected
+                        ? 'translate3d(0, -4px, 0) scale(1.015)'
+                        : 'translate3d(0, 0, 0) scale(1)',
                   }}
-                  className={`rounded-2xl bg-[#111E18]/88 border p-4 flex flex-col justify-between gap-3 active:scale-[0.99] touch-manipulation cursor-pointer select-none transform-gpu ${
+                  className={`rounded-2xl bg-[#111E18]/88 border p-4 flex flex-col justify-between gap-3 active:scale-[0.985] touch-manipulation cursor-pointer select-none transform-gpu ${
                     isSelected
-                      ? 'border-[#499F78]/70 shadow-[0_10px_24px_rgba(73,159,120,0.16)]'
+                      ? 'border-[#499F78]/75 shadow-[0_14px_30px_rgba(73,159,120,0.2)]'
                       : 'border-[#F4F1EA]/10'
                   }`}
                 >
