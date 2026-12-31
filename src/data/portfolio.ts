@@ -72,12 +72,18 @@ export interface CredentialItem {
   highlight?: string;
 }
 
+export type MomentCategory = 'all' | 'field' | 'production' | 'stage';
+
 export interface FieldPhoto {
   id: string;
   src: string;
   caption: string;
   location: string;
   elevation: string;
+  category: Exclude<MomentCategory, 'all'>;
+  date: string;
+  story: string;
+  relatedProjectId?: string;
   rotate: number;
   offsetY: number;
 }
@@ -196,6 +202,15 @@ export interface UILabels {
     heading: string;
     sub: string;
     hint: string;
+    mobileHint: string;
+    filterAll: string;
+    filterField: string;
+    filterProduction: string;
+    filterStage: string;
+    scatterBtn: string;
+    tidyBtn: string;
+    resetDeskBtn: string;
+    viewRelatedProject: string;
   };
   contact: {
     heading: string;
@@ -335,9 +350,18 @@ const LABELS: Record<Language, UILabels> = {
       videoShorts: '9:16 Shorts',
     },
     collage: {
-      heading: 'Field & Expedition Log',
-      sub: 'Ground-truth moments across UGM Faculty of Forestry, Ranu Kumbolo (2,400 m ASL), and Bimorejo coastal surveys.',
-      hint: 'Click any plate to enlarge',
+      heading: 'Behind the Field & Stage',
+      sub: 'Candid moments across mountain surveys, Sendangtirto video shoots, auditorium MC stages, and campus teamwork.',
+      hint: 'Drag plates to rearrange · Click to read story',
+      mobileHint: 'Tap any plate for story & swipe to browse',
+      filterAll: 'All Moments',
+      filterField: 'Field & Expedition',
+      filterProduction: 'Video & Camera',
+      filterStage: 'Stage & Team',
+      scatterBtn: 'Pinboard',
+      tidyBtn: 'Tidy Grid',
+      resetDeskBtn: 'Reset Desk',
+      viewRelatedProject: 'Open Related Case Study',
     },
     contact: {
       heading: 'Field Footprint & Contact',
@@ -464,9 +488,18 @@ const LABELS: Record<Language, UILabels> = {
       videoShorts: 'Shorts 9:16',
     },
     collage: {
-      heading: 'Catatan Lapangan & Ekspedisi',
-      sub: 'Dokumentasi langsung di Fakultas Kehutanan UGM, Ranu Kumbolo (2.400 mdpl), dan survei pesisir Desa Bimorejo.',
-      hint: 'Klik foto untuk memperbesar',
+      heading: 'Di Balik Lapangan & Panggung',
+      sub: 'Momen langsung dari survei gunung, produksi video Sendangtirto, panggung MC auditorium, hingga kerja tim di lapangan.',
+      hint: 'Geser kartu untuk menata · Klik untuk cerita',
+      mobileHint: 'Ketuk foto untuk cerita & geser kiri/kanan',
+      filterAll: 'Semua Momen',
+      filterField: 'Lapangan & Gunung',
+      filterProduction: 'Produksi & Kamera',
+      filterStage: 'Panggung & Tim',
+      scatterBtn: 'Papan Pin',
+      tidyBtn: 'Rapikan',
+      resetDeskBtn: 'Atur Ulang',
+      viewRelatedProject: 'Buka Studi Kasus Terkait',
     },
     contact: {
       heading: 'Jejak Lapangan & Kontak',
@@ -2117,8 +2150,41 @@ const FIELD_PHOTOS_DATA: Record<Language, FieldPhoto[]> = {
       caption: 'Ranu Kumbolo Conservation Survey',
       location: 'BB TNBTS, East Java',
       elevation: '2,400 m ASL',
-      rotate: -4,
-      offsetY: 16,
+      category: 'field',
+      date: 'Jan 2026',
+      story:
+        'Morning field check at Ranu Kumbolo during my independent internship at Resort Ranupane, logging GPS coordinates of invasive alien species along the trail.',
+      relatedProjectId: 'tnbts-ias',
+      rotate: -3,
+      offsetY: 4,
+    },
+    {
+      id: 'mc-diskusi-singkat',
+      src: '/images/projects/mc-diskusi-stage.webp',
+      caption: 'MC — Diskusi Singkat Forum',
+      location: 'Auditorium FKT UGM',
+      elevation: 'Stage Host',
+      category: 'stage',
+      date: '18 Nov 2025',
+      story:
+        'Co-hosting the forestry & environmental justice forum "Mining, Climate Crisis, and Environmental Justice" organized by Kastrat LEM FKT UGM.',
+      relatedProjectId: 'mc-kajian-kehutanan',
+      rotate: 2,
+      offsetY: -6,
+    },
+    {
+      id: 'sendangtirto-sadranan',
+      src: '/images/projects/sendangtirto-video-cover.webp',
+      caption: 'Sadranan Agung Field Coverage',
+      location: 'Kalurahan Sendangtirto, Sleman',
+      elevation: 'Shoot & Edit',
+      category: 'production',
+      date: '2025 – 2026',
+      story:
+        'Capturing the annual Sadranan Agung Wotgaleh procession and gunungan tradition on location before editing and color grading for Kalurahan Sendangtirto Official.',
+      relatedProjectId: 'sendangtirto-video',
+      rotate: -2.2,
+      offsetY: 5,
     },
     {
       id: 'fkt-team',
@@ -2126,8 +2192,27 @@ const FIELD_PHOTOS_DATA: Record<Language, FieldPhoto[]> = {
       caption: 'Forestry Cohort & Lab Crew',
       location: 'Faculty of Forestry UGM',
       elevation: '142 m ASL',
-      rotate: 2.5,
-      offsetY: -10,
+      category: 'stage',
+      date: '2025',
+      story:
+        'Alongside fellow Forestry UGM colleagues between practicum preparation, student leadership meetings, and lab assignments in Yogyakarta.',
+      relatedProjectId: 'srawung-bumi',
+      rotate: 2.4,
+      offsetY: -4,
+    },
+    {
+      id: 'sendangtirto-talkshow',
+      src: '/images/projects/sendangtirto-talkshow.webp',
+      caption: 'KDMP Village Talkshow Host',
+      location: 'Kalurahan Sendangtirto, Sleman',
+      elevation: 'Host & Edit',
+      category: 'production',
+      date: '2025',
+      story:
+        'Stepping in front of the camera to interview the Chair of KDMP Sendangtirto while also directing the recording and final YouTube cut.',
+      relatedProjectId: 'sendangtirto-video',
+      rotate: -1.8,
+      offsetY: 6,
     },
     {
       id: 'rainbow-canopy',
@@ -2135,8 +2220,13 @@ const FIELD_PHOTOS_DATA: Record<Language, FieldPhoto[]> = {
       caption: 'Montane Canopy Observation',
       location: 'TNBTS Highlands',
       elevation: '2,150 m ASL',
-      rotate: -2,
-      offsetY: 8,
+      category: 'field',
+      date: 'Jan 2026',
+      story:
+        'A brief rainbow breaking over the montane forest canopy right after afternoon rain while returning from biodiversity checks in the Semeru highlands.',
+      relatedProjectId: 'tnbts-ias',
+      rotate: 2.6,
+      offsetY: -5,
     },
     {
       id: 'kkn-ridge',
@@ -2144,8 +2234,13 @@ const FIELD_PHOTOS_DATA: Record<Language, FieldPhoto[]> = {
       caption: 'KKN-PPM Terrain Reconnaissance',
       location: 'Banyuwangi Ridge',
       elevation: '890 m ASL',
-      rotate: 3.5,
-      offsetY: -6,
+      category: 'field',
+      date: 'Jul 2026',
+      story:
+        'Field reconnaissance around Wongsorejo and Banyuwangi uplands during the 50-day KKN-PPM UGM empowerment program.',
+      relatedProjectId: 'bimorejo-ndvi',
+      rotate: -2.5,
+      offsetY: 4,
     },
     {
       id: 'kkn-school',
@@ -2153,8 +2248,13 @@ const FIELD_PHOTOS_DATA: Record<Language, FieldPhoto[]> = {
       caption: 'Community & Youth Outreach',
       location: 'Desa Bimorejo, Wongsorejo',
       elevation: '18 m ASL',
-      rotate: -3,
-      offsetY: 12,
+      category: 'stage',
+      date: 'Jul 2026',
+      story:
+        'Facilitating interactive school sessions and environmental education with students in coastal Desa Bimorejo alongside our KKN-PPM unit.',
+      relatedProjectId: 'bimorejo-ndvi',
+      rotate: 1.8,
+      offsetY: -4,
     },
     {
       id: 'tnbts-vest',
@@ -2162,8 +2262,13 @@ const FIELD_PHOTOS_DATA: Record<Language, FieldPhoto[]> = {
       caption: 'Field Station Botanical Check',
       location: 'TNBTS Field Post',
       elevation: '2,080 m ASL',
-      rotate: 2,
-      offsetY: -14,
+      category: 'field',
+      date: 'Feb 2026',
+      story:
+        'Documenting highland flora and verifying transect observations near Resort Ranupane field post before compiling visitor conservation infographics.',
+      relatedProjectId: 'tnbts-ias',
+      rotate: -1.6,
+      offsetY: 3,
     },
   ],
   id: [
@@ -2173,8 +2278,41 @@ const FIELD_PHOTOS_DATA: Record<Language, FieldPhoto[]> = {
       caption: 'Survei Konservasi Ranu Kumbolo',
       location: 'BB TNBTS, Jawa Timur',
       elevation: '2.400 mdpl',
-      rotate: -4,
-      offsetY: 16,
+      category: 'field',
+      date: 'Jan 2026',
+      story:
+        'Pengecekan lapangan pagi di tepi Ranu Kumbolo saat magang mandiri di Resort Ranupane untuk merekam koordinat GPS spesies asing invasif sepanjang jalur.',
+      relatedProjectId: 'tnbts-ias',
+      rotate: -3,
+      offsetY: 4,
+    },
+    {
+      id: 'mc-diskusi-singkat',
+      src: '/images/projects/mc-diskusi-stage.webp',
+      caption: 'MC — Forum Diskusi Singkat',
+      location: 'Auditorium FKT UGM',
+      elevation: 'MC Panggung',
+      category: 'stage',
+      date: '18 Nov 2025',
+      story:
+        'Memandu forum kajian "Mining, Climate Crisis, and Environmental Justice" bersama rekan MC di Auditorium Fakultas Kehutanan UGM (Kastrat LEM FKT UGM).',
+      relatedProjectId: 'mc-kajian-kehutanan',
+      rotate: 2,
+      offsetY: -6,
+    },
+    {
+      id: 'sendangtirto-sadranan',
+      src: '/images/projects/sendangtirto-video-cover.webp',
+      caption: 'Liputan Sadranan Agung Wotgaleh',
+      location: 'Kalurahan Sendangtirto, Sleman',
+      elevation: 'Take & Edit',
+      category: 'production',
+      date: '2025 – 2026',
+      story:
+        'Mengambil gambar kirab budaya dan gunungan Sadranan Agung Wotgaleh langsung di lokasi, lalu menyunting dan melakukan color grading untuk kanal YouTube resmi kalurahan.',
+      relatedProjectId: 'sendangtirto-video',
+      rotate: -2.2,
+      offsetY: 5,
     },
     {
       id: 'fkt-team',
@@ -2182,8 +2320,27 @@ const FIELD_PHOTOS_DATA: Record<Language, FieldPhoto[]> = {
       caption: 'Tim Fakultas Kehutanan UGM',
       location: 'Fakultas Kehutanan UGM',
       elevation: '142 mdpl',
-      rotate: 2.5,
-      offsetY: -10,
+      category: 'stage',
+      date: '2025',
+      story:
+        'Kebersamaan bersama rekan-rekan Fakultas Kehutanan UGM di sela persiapan praktikum, kegiatan organisasi mahasiswa, dan proyek kolaborasi.',
+      relatedProjectId: 'srawung-bumi',
+      rotate: 2.4,
+      offsetY: -4,
+    },
+    {
+      id: 'sendangtirto-talkshow',
+      src: '/images/projects/sendangtirto-talkshow.webp',
+      caption: 'Host Talkshow KDMP Sendangtirto',
+      location: 'Kalurahan Sendangtirto, Sleman',
+      elevation: 'Host & Edit',
+      category: 'production',
+      date: '2025',
+      story:
+        'Tampil di depan kamera mewawancarai Ketua KDMP Sendangtirto sekaligus menangani perekaman hingga hasil akhir video YouTube.',
+      relatedProjectId: 'sendangtirto-video',
+      rotate: -1.8,
+      offsetY: 6,
     },
     {
       id: 'rainbow-canopy',
@@ -2191,8 +2348,13 @@ const FIELD_PHOTOS_DATA: Record<Language, FieldPhoto[]> = {
       caption: 'Pengamatan Tajuk Pegunungan',
       location: 'Dataran Tinggi TNBTS',
       elevation: '2.150 mdpl',
-      rotate: -2,
-      offsetY: 8,
+      category: 'field',
+      date: 'Jan 2026',
+      story:
+        'Momen pelangi muncul di atas tajuk hutan pegunungan seusai hujan sore saat kembali dari pengamatan biodiversitas di kawasan dataran tinggi Semeru.',
+      relatedProjectId: 'tnbts-ias',
+      rotate: 2.6,
+      offsetY: -5,
     },
     {
       id: 'kkn-ridge',
@@ -2200,8 +2362,13 @@ const FIELD_PHOTOS_DATA: Record<Language, FieldPhoto[]> = {
       caption: 'Pengamatan Medan KKN-PPM',
       location: 'Punggungan Banyuwangi',
       elevation: '890 mdpl',
-      rotate: 3.5,
-      offsetY: -6,
+      category: 'field',
+      date: 'Jul 2026',
+      story:
+        'Eksplorasi kondisi medan dan lanskap di sekitar Wongsorejo, Banyuwangi, dalam rangkaian 50 hari pengabdian KKN-PPM UGM.',
+      relatedProjectId: 'bimorejo-ndvi',
+      rotate: -2.5,
+      offsetY: 4,
     },
     {
       id: 'kkn-school',
@@ -2209,8 +2376,13 @@ const FIELD_PHOTOS_DATA: Record<Language, FieldPhoto[]> = {
       caption: 'Edukasi & Pengabdian Masyarakat',
       location: 'Desa Bimorejo, Wongsorejo',
       elevation: '18 mdpl',
-      rotate: -3,
-      offsetY: 12,
+      category: 'stage',
+      date: 'Jul 2026',
+      story:
+        'Memfasilitasi sesi belajar interaktif dan edukasi lingkungan bersama siswa sekolah di wilayah pesisir Desa Bimorejo bersama unit KKN-PPM.',
+      relatedProjectId: 'bimorejo-ndvi',
+      rotate: 1.8,
+      offsetY: -4,
     },
     {
       id: 'tnbts-vest',
@@ -2218,8 +2390,13 @@ const FIELD_PHOTOS_DATA: Record<Language, FieldPhoto[]> = {
       caption: 'Dokumentasi Botani Pos Lapangan',
       location: 'Pos Lapangan TNBTS',
       elevation: '2.080 mdpl',
-      rotate: 2,
-      offsetY: -14,
+      category: 'field',
+      date: 'Feb 2026',
+      story:
+        'Mendokumentasikan flora dataran tinggi dan mencocokkan catatan transek di sekitar Pos Resort Ranupane sebelum merancang infografis edukasi pengunjung.',
+      relatedProjectId: 'tnbts-ias',
+      rotate: -1.6,
+      offsetY: 3,
     },
   ],
 };

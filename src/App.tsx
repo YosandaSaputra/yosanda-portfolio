@@ -269,6 +269,7 @@ export function App() {
           <FieldworkCollage
             labels={content.ui.collage}
             photos={content.fieldPhotos}
+            onOpenProject={handleOpenProject}
           />
 
           <FieldMapContact
