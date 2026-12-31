@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { MotionConfig } from 'framer-motion';
 import { CompassNavbar, type NavSectionId } from './components/CompassNavbar';
 import { HeroParallax } from './components/HeroParallax';
+import { DisciplineWayfinder } from './components/DisciplineWayfinder';
 import { AboutSection } from './components/AboutSection';
 import { TimelineCapabilities } from './components/TimelineCapabilities';
 import { ArchiveCases, type PortfolioTab } from './components/ArchiveCases';
@@ -10,9 +11,21 @@ import { PortfolioShowcase } from './components/PortfolioShowcase';
 import { FieldworkCollage } from './components/FieldworkCollage';
 import { FieldMapContact } from './components/FieldMapContact';
 import { CaseStudyModal } from './components/CaseStudyModal';
-import { getPortfolioContent, type Language } from './data/portfolio';
+import {
+  getPortfolioContent,
+  type Language,
+  type ProjectDiscipline,
+} from './data/portfolio';
 
 const LANG_STORAGE_KEY = 'yosanda-portfolio-lang';
+const VALID_DISCIPLINES: ProjectDiscipline[] = [
+  'all',
+  'geospatial',
+  'visual',
+  'product',
+  'video',
+  'speaking',
+];
 
 export function App() {
   const [lang, setLang] = useState<Language>(() => {
@@ -28,6 +41,7 @@ export function App() {
   const [activeSection, setActiveSection] = useState<NavSectionId>('home');
   const [isLightSurface, setIsLightSurface] = useState(false);
   const [activeTab, setActiveTab] = useState<PortfolioTab>('projects');
+  const [disciplineFilter, setDisciplineFilter] = useState<ProjectDiscipline>('all');
   const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null);
 
   const content = getPortfolioContent(lang);
@@ -43,6 +57,61 @@ export function App() {
       // ignore storage errors
     }
   }, [lang]);
+
+  // Sync URL hash deep links (#work/<project-id> and #portfolio/<discipline>)
+  useEffect(() => {
+    const applyHash = () => {
+      const hash = window.location.hash.replace(/^#/, '');
+      if (hash.startsWith('work/')) {
+        const id = hash.slice(5);
+        if (content.projects.some((p) => p.id === id)) {
+          setSelectedProjectId(id);
+        }
+        return;
+      }
+      if (hash.startsWith('portfolio/')) {
+        const filter = hash.slice(10) as ProjectDiscipline;
+        if (VALID_DISCIPLINES.includes(filter)) {
+          setActiveTab('projects');
+          setDisciplineFilter(filter);
+          window.setTimeout(() => {
+            document.getElementById('portfolio')?.scrollIntoView({
+              behavior: 'smooth',
+              block: 'start',
+            });
+          }, 120);
+        }
+      }
+    };
+
+    applyHash();
+    window.addEventListener('hashchange', applyHash);
+    return () => window.removeEventListener('hashchange', applyHash);
+  }, [content.projects]);
+
+  const handleOpenProject = useCallback((projectId: string) => {
+    setSelectedProjectId(projectId);
+    try {
+      window.history.replaceState(null, '', `#work/${projectId}`);
+    } catch {
+      // ignore history errors
+    }
+  }, []);
+
+  const handleCloseProject = useCallback(() => {
+    setSelectedProjectId(null);
+    if (window.location.hash.startsWith('#work/')) {
+      try {
+        window.history.replaceState(
+          null,
+          '',
+          `${window.location.pathname}${window.location.search}`
+        );
+      } catch {
+        // ignore history errors
+      }
+    }
+  }, []);
 
   useEffect(() => {
     let rafId = 0;
@@ -135,14 +204,20 @@ export function App() {
     scrollToSection('portfolio');
   };
 
+  const handleJumpToDiscipline = (discipline: ProjectDiscipline) => {
+    setActiveTab('projects');
+    setDisciplineFilter(discipline);
+    scrollToSection('portfolio');
+  };
+
   return (
     <MotionConfig reducedMotion="user">
       <div className="min-h-screen bg-[#0B1410] text-[#F4F1EA]">
         <CompassNavbar
+          labels={content.ui.nav}
+          lang={lang}
           activeSection={activeSection}
           isLightSurface={isLightSurface}
-          lang={lang}
-          labels={content.ui.nav}
           onNavigate={scrollToSection}
           onChangeLang={setLang}
         />
@@ -151,6 +226,12 @@ export function App() {
           <HeroParallax
             labels={content.ui.hero}
             onScrollToAbout={() => scrollToSection('about')}
+          />
+
+          <DisciplineWayfinder
+            labels={content.ui.wayfinder}
+            projects={content.projects}
+            onSelectDiscipline={handleJumpToDiscipline}
           />
 
           <AboutSection
@@ -179,8 +260,10 @@ export function App() {
             projects={content.projects}
             credentials={content.credentials}
             activeTab={activeTab}
+            disciplineFilter={disciplineFilter}
             onTabChange={setActiveTab}
-            onOpenProject={setSelectedProjectId}
+            onDisciplineChange={setDisciplineFilter}
+            onOpenProject={handleOpenProject}
           />
 
           <FieldworkCollage
@@ -191,14 +274,14 @@ export function App() {
           <FieldMapContact
             labels={content.ui.contact}
             sites={content.fieldSites}
-            onOpenProject={setSelectedProjectId}
+            onOpenProject={handleOpenProject}
           />
         </main>
 
         <CaseStudyModal
           project={selectedProject}
           labels={content.ui.modal}
-          onClose={() => setSelectedProjectId(null)}
+          onClose={handleCloseProject}
         />
       </div>
     </MotionConfig>

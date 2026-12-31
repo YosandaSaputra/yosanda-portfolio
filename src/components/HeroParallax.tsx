@@ -105,7 +105,7 @@ function MobileHero({ labels, onScrollToAbout }: HeroParallaxProps) {
         style={{ backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden' }}
       >
         <img
-          src="/images/hero-landscape.jpg"
+          src="/images/hero-landscape.webp"
           alt="Yosanda wearing a Forestry jacket overlooking an Indonesian reservoir and mountain ridge"
           decoding="async"
           fetchPriority="high"
@@ -138,7 +138,7 @@ function MobileHero({ labels, onScrollToAbout }: HeroParallaxProps) {
         style={{ backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden' }}
       >
         <img
-          src="/images/hero-subject.png"
+          src="/images/hero-subject.webp"
           alt=""
           aria-hidden="true"
           decoding="async"
@@ -209,7 +209,7 @@ function DesktopHero({ labels, onScrollToAbout }: HeroParallaxProps) {
           className="absolute inset-0 will-change-transform"
         >
           <img
-            src="/images/hero-landscape.jpg"
+            src="/images/hero-landscape.webp"
             alt="Yosanda wearing a Forestry jacket overlooking an Indonesian reservoir and mountain ridge"
             className="w-full h-full object-cover object-center brightness-[0.82] contrast-[1.06] saturate-[0.92]"
           />
@@ -238,7 +238,7 @@ function DesktopHero({ labels, onScrollToAbout }: HeroParallaxProps) {
           className="absolute inset-0 z-20 pointer-events-none will-change-transform"
         >
           <img
-            src="/images/hero-subject.png"
+            src="/images/hero-subject.webp"
             alt=""
             aria-hidden="true"
             className="w-full h-full object-cover object-center brightness-[0.84] contrast-[1.06]"

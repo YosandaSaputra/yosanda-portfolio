@@ -10,6 +10,7 @@ import {
   ZoomIn,
   MapPin,
   Layers,
+  Play,
 } from 'lucide-react';
 import type {
   ProjectItem,
@@ -25,7 +26,9 @@ interface PortfolioShowcaseProps {
   projects: ProjectItem[];
   credentials: CredentialItem[];
   activeTab: PortfolioTab;
+  disciplineFilter: ProjectDiscipline;
   onTabChange: (tab: PortfolioTab) => void;
+  onDisciplineChange: (discipline: ProjectDiscipline) => void;
   onOpenProject: (projectId: string) => void;
 }
 
@@ -34,12 +37,13 @@ export function PortfolioShowcase({
   projects,
   credentials,
   activeTab,
+  disciplineFilter,
   onTabChange,
+  onDisciplineChange,
   onOpenProject,
 }: PortfolioShowcaseProps) {
   const isMobile = useIsMobile();
   const [activeDocId, setActiveDocId] = useState<string | null>(null);
-  const [disciplineFilter, setDisciplineFilter] = useState<ProjectDiscipline>('all');
   const activeDoc = activeDocId
     ? credentials.find((c) => c.id === activeDocId) ?? null
     : null;
@@ -54,6 +58,8 @@ export function PortfolioShowcase({
     { id: 'geospatial', label: labels.filterGeospatial },
     { id: 'visual', label: labels.filterVisual },
     { id: 'product', label: labels.filterProduct },
+    { id: 'video', label: labels.filterVideo },
+    { id: 'speaking', label: labels.filterSpeaking },
   ];
 
   useEffect(() => {
@@ -155,16 +161,23 @@ export function PortfolioShowcase({
                     <button
                       key={chip.id}
                       type="button"
-                      onClick={() => setDisciplineFilter(chip.id)}
-                      className={`inline-flex items-center gap-1.5 px-3 sm:px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium border transition-colors active:scale-95 touch-manipulation cursor-pointer ${
+                      onClick={() => onDisciplineChange(chip.id)}
+                      className={`relative inline-flex items-center gap-1.5 px-3 sm:px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium border transition-colors active:scale-95 touch-manipulation cursor-pointer ${
                         isActive
-                          ? 'bg-[#13221B] text-[#F4F1EA] border-[#13221B]'
+                          ? 'text-[#F4F1EA] border-transparent'
                           : 'bg-white/85 text-[#394D43] border-[#13221B]/12 hover:border-[#1E4D3B]/45 hover:text-[#13221B]'
                       }`}
                     >
-                      <span>{chip.label}</span>
+                      {isActive && (
+                        <motion.span
+                          layoutId="discipline-filter-pill"
+                          transition={{ type: 'spring', stiffness: 400, damping: 32 }}
+                          className="absolute inset-0 rounded-full bg-[#13221B] shadow-[0_6px_16px_rgba(19,34,27,0.2)]"
+                        />
+                      )}
+                      <span className="relative z-10">{chip.label}</span>
                       <span
-                        className={`text-[11px] font-mono-tech ${
+                        className={`relative z-10 text-[11px] font-mono-tech ${
                           isActive ? 'text-[#D97736]' : 'text-[#6A7D73]'
                         }`}
                       >
@@ -194,10 +207,18 @@ export function PortfolioShowcase({
                         className="w-full h-full object-cover object-center pointer-events-none transition-transform duration-500 ease-out group-hover:scale-[1.04]"
                       />
                       <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#0B1410]/70 to-transparent" />
-                      <div className="pointer-events-none absolute top-3.5 left-3.5 flex flex-wrap gap-2">
-                        {project.badge && (
-                          <span className="font-mono-tech text-[11px] font-medium px-2.5 py-1 rounded-full bg-[#0B1410]/88 text-[#F4F1EA] border border-[#F4F1EA]/15">
-                            {project.badge}
+                      <div className="pointer-events-none absolute top-3.5 left-3.5 right-3.5 flex items-start justify-between gap-2">
+                        <div className="flex flex-wrap gap-2">
+                          {project.badge && (
+                            <span className="font-mono-tech text-[11px] font-medium px-2.5 py-1 rounded-full bg-[#0B1410]/88 text-[#F4F1EA] border border-[#F4F1EA]/15">
+                              {project.badge}
+                            </span>
+                          )}
+                        </div>
+                        {project.videos && project.videos.length > 0 && (
+                          <span className="shrink-0 inline-flex items-center gap-1.5 font-mono-tech text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#D97736] text-[#F4F1EA] shadow-[0_6px_16px_rgba(0,0,0,0.35)]">
+                            <Play className="w-3 h-3 fill-current" />
+                            <span>{project.videos.length}</span>
                           </span>
                         )}
                       </div>

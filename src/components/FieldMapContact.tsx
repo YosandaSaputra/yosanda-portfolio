@@ -357,14 +357,26 @@ export function FieldMapContact({ labels, sites, onOpenProject }: FieldMapContac
                 <span className="font-mono-tech text-xs text-[#499F78]">
                   {selectedSite.projectTitle}
                 </span>
-                <button
-                  type="button"
-                  onClick={() => onOpenProject(selectedSite.relatedProjectId)}
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#F4F1EA] hover:text-[#D97736] transition-colors cursor-pointer"
-                >
-                  <span>{labels.openCaseStudy}</span>
-                  <ArrowUpRight className="w-3.5 h-3.5" />
-                </button>
+                <div className="flex flex-wrap items-center gap-3">
+                  {selectedSite.secondaryProjectId && selectedSite.secondaryProjectLabel && (
+                    <button
+                      type="button"
+                      onClick={() => onOpenProject(selectedSite.secondaryProjectId!)}
+                      className="inline-flex items-center gap-1 text-xs font-semibold text-[#9FB0A6] hover:text-[#F4F1EA] transition-colors cursor-pointer"
+                    >
+                      <span>{selectedSite.secondaryProjectLabel}</span>
+                      <ArrowUpRight className="w-3.5 h-3.5" />
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => onOpenProject(selectedSite.relatedProjectId)}
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#F4F1EA] hover:text-[#D97736] transition-colors cursor-pointer"
+                  >
+                    <span>{labels.openCaseStudy}</span>
+                    <ArrowUpRight className="w-3.5 h-3.5" />
+                  </button>
+                </div>
               </div>
             </div>
           </div>

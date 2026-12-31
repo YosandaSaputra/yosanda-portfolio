@@ -1,5 +1,14 @@
 export type Language = 'en' | 'id';
-export type ProjectDiscipline = 'all' | 'geospatial' | 'visual' | 'product';
+export type ProjectDiscipline = 'all' | 'geospatial' | 'visual' | 'product' | 'video' | 'speaking';
+
+export interface ProjectVideoItem {
+  id: string;
+  title: string;
+  category: string;
+  year: string;
+  format: 'landscape' | 'short';
+  role: string;
+}
 
 export interface EducationItem {
   id: number;
@@ -48,6 +57,7 @@ export interface ProjectItem {
   figmaUrl?: string;
   repoUrl?: string;
   badge?: string;
+  videos?: ProjectVideoItem[];
 }
 
 export interface CredentialItem {
@@ -84,6 +94,8 @@ export interface FieldSite {
   role: string;
   summary: string;
   relatedProjectId: string;
+  secondaryProjectId?: string;
+  secondaryProjectLabel?: string;
 }
 
 export interface UILabels {
@@ -100,6 +112,19 @@ export interface UILabels {
     rightTop: string;
     rightSub: string;
     scrollCta: string;
+  };
+  wayfinder: {
+    eyebrow: string;
+    hint: string;
+    geospatialTitle: string;
+    geospatialSub: string;
+    visualTitle: string;
+    visualSub: string;
+    videoTitle: string;
+    videoSub: string;
+    speakingTitle: string;
+    speakingSub: string;
+    worksCount: (n: number) => string;
   };
   about: {
     heading: string;
@@ -143,6 +168,8 @@ export interface UILabels {
     filterGeospatial: string;
     filterVisual: string;
     filterProduct: string;
+    filterVideo: string;
+    filterSpeaking: string;
     caseStudyBtn: string;
     liveDemoBtn: string;
     figmaBtn: string;
@@ -156,6 +183,14 @@ export interface UILabels {
     openLive: string;
     openFigma: string;
     viewRepo: string;
+    copyLink: string;
+    linkCopied: string;
+    playVideo: string;
+    watchOnYoutube: string;
+    videoCatalogHeading: string;
+    videoAll: string;
+    videoLandscape: string;
+    videoShorts: string;
   };
   collage: {
     heading: string;
@@ -211,20 +246,33 @@ const LABELS: Record<Language, UILabels> = {
       contact: 'Contact',
     },
     hero: {
-      tagline: 'SPATIAL / VISUAL / DIGITAL CRAFT',
+      tagline: 'SPATIAL · VISUAL · VIDEO · STAGE',
       leftTop: 'PERSONAL PORTFOLIO',
       leftSub: 'YOGYAKARTA, INDONESIA',
       rightTop: 'OPEN FOR COLLABORATION',
       rightSub: '2026 EDITION',
       scrollCta: 'Scroll to explore',
     },
+    wayfinder: {
+      eyebrow: 'Explore by Discipline',
+      hint: 'Jump straight to works',
+      geospatialTitle: 'Geospatial & Forestry',
+      geospatialSub: 'QGIS, GEE, 3D Relief & Field Surveys',
+      visualTitle: 'Visual & UI Design',
+      visualSub: 'Figma Systems, Watch UI & Web Products',
+      videoTitle: 'Video & Production',
+      videoSub: 'Shoot & Edit — Kalurahan Sendangtirto',
+      speakingTitle: 'Public Speaking',
+      speakingSub: 'MC, Forum Host & Stage Communication',
+      worksCount: (n) => `${n} ${n === 1 ? 'work' : 'works'}`,
+    },
     about: {
       heading: 'About Me',
       greeting: "Hi, I'm",
       headline:
-        'Turning field data, maps, and visual ideas into clear stories and practical tools.',
-      bio1: "I'm a Forestry undergraduate at Universitas Gadjah Mada (2023–2027) with hands-on experience in spatial analysis (QGIS, Google Earth Engine), visual & UI design (Figma), and video editing.",
-      bio2: "Whether it's mapping vegetation in the field, designing clean infographics and wearable UI, or building interactive web apps, I enjoy bridging analytical work with clear visual craft.",
+        'Turning field data, maps, visual craft, and live stories into clear work that connects.',
+      bio1: "I'm a Forestry undergraduate at Universitas Gadjah Mada (2023–2027) bridging spatial analysis (QGIS, Google Earth Engine), visual & UI design (Figma), end-to-end video production, and public speaking.",
+      bio2: "From mapping vegetation in the field and designing crisp interfaces to filming & editing village documentaries for Kalurahan Sendangtirto or hosting campus forums as MC, I bring analytical rigor and clear communication together.",
       downloadCv: 'Download CV',
       viewProjects: 'View Projects',
       lensHintIdle: 'Hover or tap portrait for monochrome studio lens',
@@ -238,23 +286,23 @@ const LABELS: Record<Language, UILabels> = {
       showLessRoles: 'Show less',
       capabilities: 'Core Capabilities & Toolstack',
       capabilitiesSub:
-        'Multidisciplinary toolkit spanning GIS, Figma visual design, video editing, and field science.',
+        'Multidisciplinary toolkit spanning GIS, Figma visual design, video production, public speaking, and field science.',
     },
     archive: {
       folioTag: 'FOLIO',
       projectsLabel: 'Projects',
-      projectsSub: 'GIS, Visual Design, UI & 3D Maps',
+      projectsSub: 'GIS, Design, Video & Public Speaking',
       certsLabel: 'Certificates',
       certsSub: 'Forestry OHS & National AI Training',
       honorsLabel: 'Honors',
       honorsSub: 'MAGMA Top 50 & ANTAM 7th Place',
     },
     transition: {
-      marquee: 'SELECTED WORKS — FIELD & DESIGN ARCHIVE',
+      marquee: 'SELECTED WORKS — FIELD, DESIGN & VIDEO ARCHIVE',
     },
     portfolio: {
       heading: 'Selected Works & Credentials',
-      sub: 'Filter across geospatial fieldwork, UI & graphic design, 3D cartography, and verified honors.',
+      sub: 'Filter across geospatial fieldwork, UI & graphic design, video production, public speaking, and verified honors.',
       tabProjects: 'Projects',
       tabCertificates: 'Certificates',
       tabHonors: 'Honors',
@@ -262,6 +310,8 @@ const LABELS: Record<Language, UILabels> = {
       filterGeospatial: 'Geospatial & Forestry',
       filterVisual: 'Visual & Graphic Design',
       filterProduct: 'Web & UI Product',
+      filterVideo: 'Video & Motion',
+      filterSpeaking: 'Speaking & Stage',
       caseStudyBtn: 'Case Study',
       liveDemoBtn: 'Live Demo',
       figmaBtn: 'Figma',
@@ -275,6 +325,14 @@ const LABELS: Record<Language, UILabels> = {
       openLive: 'Open Live Application',
       openFigma: 'Inspect in Figma',
       viewRepo: 'View GitHub Repo',
+      copyLink: 'Copy Link',
+      linkCopied: 'Link Copied',
+      playVideo: 'Click to Play',
+      watchOnYoutube: 'YouTube',
+      videoCatalogHeading: 'Published Productions',
+      videoAll: 'All',
+      videoLandscape: '16:9 Films',
+      videoShorts: '9:16 Shorts',
     },
     collage: {
       heading: 'Field & Expedition Log',
@@ -283,7 +341,7 @@ const LABELS: Record<Language, UILabels> = {
     },
     contact: {
       heading: 'Field Footprint & Contact',
-      sub: 'Explore field sites across Java, or reach out for GIS, forestry, UI/graphic design, video editing, and digital product collaborations.',
+      sub: 'Explore field sites across Java, or reach out for GIS, forestry, UI/graphic design, video production, MC/hosting, and digital product collaborations.',
       downloadCv: 'Download English CV',
       allJava: 'All Java',
       topo: 'Topo',
@@ -293,7 +351,7 @@ const LABELS: Record<Language, UILabels> = {
       openCaseStudy: 'Open Case Study',
       formTitle: 'Send a Message',
       formSub:
-        'Open to GIS, forestry/ESG, Figma visual design, video editing, and freelance or internship roles.',
+        'Open to GIS, forestry/ESG, Figma visual design, video production & editing, event MC, and freelance or internship roles.',
       nameLabel: 'Name',
       namePlaceholder: 'Your name or organization',
       emailLabel: 'Email',
@@ -317,20 +375,33 @@ const LABELS: Record<Language, UILabels> = {
       contact: 'Kontak',
     },
     hero: {
-      tagline: 'SPASIAL / VISUAL / KARYA DIGITAL',
+      tagline: 'SPASIAL · VISUAL · VIDEO · PANGGUNG',
       leftTop: 'PORTOFOLIO PRIBADI',
       leftSub: 'YOGYAKARTA, INDONESIA',
       rightTop: 'TERBUKA UNTUK KOLABORASI',
       rightSub: 'EDISI 2026',
       scrollCta: 'Gulir ke bawah',
     },
+    wayfinder: {
+      eyebrow: 'Jelajahi per Bidang',
+      hint: 'Langsung ke karya pilihan',
+      geospatialTitle: 'Geospasial & Kehutanan',
+      geospatialSub: 'QGIS, GEE, Peta 3D & Survei Lapangan',
+      visualTitle: 'Desain Visual & UI',
+      visualSub: 'Sistem Figma, Watch Face & Produk Web',
+      videoTitle: 'Video & Produksi',
+      videoSub: 'Take & Edit — Kalurahan Sendangtirto',
+      speakingTitle: 'Public Speaking',
+      speakingSub: 'MC, Host Forum & Komunikasi Panggung',
+      worksCount: (n) => `${n} karya`,
+    },
     about: {
       heading: 'Tentang Saya',
       greeting: 'Halo, saya',
       headline:
-        'Mengubah data lapangan, peta, dan ide visual menjadi karya yang jelas dan berguna.',
-      bio1: 'Saya mahasiswa S1 Kehutanan Universitas Gadjah Mada (2023–2027) yang aktif menggabungkan analisis spasial (QGIS, Google Earth Engine), desain visual & UI (Figma), serta editing video.',
-      bio2: 'Mulai dari pemetaan lapangan, perancangan infografis dan antarmuka jam pintar, hingga pembuatan aplikasi web interaktif, saya terbiasa menjembatani kerja analitis dengan penyajian visual yang rapi.',
+        'Mengubah data lapangan, peta, visual, dan cerita langsung menjadi karya yang jelas dan bermakna.',
+      bio1: 'Saya mahasiswa S1 Kehutanan Universitas Gadjah Mada (2023–2027) yang aktif menggabungkan analisis spasial (QGIS, Google Earth Engine), desain visual & UI (Figma), produksi & editing video, serta public speaking.',
+      bio2: 'Mulai dari pemetaan lapangan dan perancangan antarmuka, hingga mengambil gambar & menyunting video resmi Kalurahan Sendangtirto maupun memandu forum diskusi sebagai MC, saya menyatukan kerja analitis dengan komunikasi yang rapi.',
       downloadCv: 'Unduh CV',
       viewProjects: 'Lihat Proyek',
       lensHintIdle: 'Arahkan kursor atau ketuk foto untuk lensa monokrom studio',
@@ -344,23 +415,23 @@ const LABELS: Record<Language, UILabels> = {
       showLessRoles: 'Tampilkan ringkas',
       capabilities: 'Keahlian Utama & Perangkat',
       capabilitiesSub:
-        'Keahlian multidisiplin mencakup GIS, desain visual Figma, editing video, dan ilmu kehutanan lapangan.',
+        'Keahlian multidisiplin mencakup GIS, desain visual Figma, produksi video, public speaking, dan ilmu kehutanan lapangan.',
     },
     archive: {
       folioTag: 'ARSIP',
       projectsLabel: 'Proyek',
-      projectsSub: 'GIS, Desain Visual, UI & Peta 3D',
+      projectsSub: 'GIS, Desain, Video & Public Speaking',
       certsLabel: 'Sertifikat',
       certsSub: 'K3 Kehutanan & Pelatihan Nasional AI',
       honorsLabel: 'Penghargaan',
       honorsSub: 'Top 50 MAGMA & Juara 7 ANTAM',
     },
     transition: {
-      marquee: 'KARYA PILIHAN — ARSIP LAPANGAN & DESAIN',
+      marquee: 'KARYA PILIHAN — ARSIP LAPANGAN, DESAIN & VIDEO',
     },
     portfolio: {
       heading: 'Karya Pilihan & Kredensial',
-      sub: 'Saring berdasarkan pemetaan geospasial, desain visual & UI, kartografi 3D, serta penghargaan terverifikasi.',
+      sub: 'Saring berdasarkan pemetaan geospasial, desain visual & UI, produksi video, public speaking, serta penghargaan terverifikasi.',
       tabProjects: 'Proyek',
       tabCertificates: 'Sertifikat',
       tabHonors: 'Penghargaan',
@@ -368,6 +439,8 @@ const LABELS: Record<Language, UILabels> = {
       filterGeospatial: 'Geospasial & Kehutanan',
       filterVisual: 'Desain Visual & Grafis',
       filterProduct: 'Web & Produk UI',
+      filterVideo: 'Video & Motion',
+      filterSpeaking: 'Speaking & Panggung',
       caseStudyBtn: 'Studi Kasus',
       liveDemoBtn: 'Demo Langsung',
       figmaBtn: 'Figma',
@@ -381,6 +454,14 @@ const LABELS: Record<Language, UILabels> = {
       openLive: 'Buka Aplikasi Langsung',
       openFigma: 'Buka di Figma',
       viewRepo: 'Lihat Repo GitHub',
+      copyLink: 'Salin Tautan',
+      linkCopied: 'Tautan Disalin',
+      playVideo: 'Klik untuk Putar',
+      watchOnYoutube: 'YouTube',
+      videoCatalogHeading: 'Daftar Video Tayang',
+      videoAll: 'Semua',
+      videoLandscape: 'Video 16:9',
+      videoShorts: 'Shorts 9:16',
     },
     collage: {
       heading: 'Catatan Lapangan & Ekspedisi',
@@ -389,7 +470,7 @@ const LABELS: Record<Language, UILabels> = {
     },
     contact: {
       heading: 'Jejak Lapangan & Kontak',
-      sub: 'Jelajahi lokasi lapangan di Pulau Jawa, atau hubungi langsung untuk kolaborasi GIS, kehutanan, desain visual/UI, editing video, dan produk digital.',
+      sub: 'Jelajahi lokasi lapangan di Pulau Jawa, atau hubungi langsung untuk kolaborasi GIS, kehutanan, desain visual/UI, produksi video, MC acara, dan produk digital.',
       downloadCv: 'Unduh CV (PDF)',
       allJava: 'Seluruh Jawa',
       topo: 'Topografi',
@@ -399,7 +480,7 @@ const LABELS: Record<Language, UILabels> = {
       openCaseStudy: 'Buka Studi Kasus',
       formTitle: 'Kirim Pesan',
       formSub:
-        'Terbuka untuk magang, freelance, maupun kolaborasi di bidang GIS, kehutanan/ESG, desain Figma, dan editing video.',
+        'Terbuka untuk magang, freelance, maupun kolaborasi di bidang GIS, kehutanan/ESG, desain Figma, produksi & editing video, serta MC acara.',
       nameLabel: 'Nama',
       namePlaceholder: 'Nama atau instansi Anda',
       emailLabel: 'Email',
@@ -498,6 +579,16 @@ const EXPERIENCE_DATA: Record<Language, ExperienceItem[]> = {
     },
     {
       id: 4,
+      organization: 'Kalurahan Sendangtirto Official',
+      role: 'Videographer & Video Editor (Recurring Production Partner)',
+      unit: 'Kapanewon Berbah, Sleman, DIY',
+      category: 'Video Production',
+      period: '2025 – 2026',
+      summary:
+        'Handled end-to-end camera capture, event coverage, talkshow hosting/filming, editing, color grading, and 9:16 teaser production across 8 published YouTube videos including Sadranan Agung 2025–2026, TMMD, and Monev PAAREDI.',
+    },
+    {
+      id: 5,
       organization: 'Balai Besar TN Bromo Tengger Semeru (TNBTS)',
       role: 'Independent Forestry Intern',
       unit: 'Resort Ranupane, East Java',
@@ -507,7 +598,17 @@ const EXPERIENCE_DATA: Record<Language, ExperienceItem[]> = {
         'Completed an independent internship based at Resort Ranupane, including a work program mapping invasive alien species along the Ranu Kumbolo trail, biodiversity checks, and visitor infographics.',
     },
     {
-      id: 5,
+      id: 6,
+      organization: 'Kastrat LEM Fakultas Kehutanan UGM',
+      role: 'Master of Ceremony (MC) — Diskusi Singkat',
+      unit: 'Auditorium Fakultas Kehutanan UGM',
+      category: 'Public Speaking',
+      period: 'Nov 2025',
+      summary:
+        'Co-hosted the forestry & climate forum "Mining, Climate Crisis, and Environmental Justice: Protecting Indonesia’s Biodiversity Sustainable Future" in front of academics, speakers, and students.',
+    },
+    {
+      id: 7,
       organization: 'LEM Fakultas Kehutanan UGM',
       role: 'Head of Mental Health Department',
       unit: 'Student Executive Board, FKT UGM',
@@ -517,7 +618,7 @@ const EXPERIENCE_DATA: Record<Language, ExperienceItem[]> = {
         'Led departmental operations, awareness campaigns, and student wellbeing programs after serving as department staff (Apr–Sep 2024).',
     },
     {
-      id: 6,
+      id: 8,
       organization: 'ENFORNATION — LEM Fakultas Kehutanan UGM',
       role: 'Liaison Officer (LO)',
       unit: 'Environment & Forestry National Competition',
@@ -527,7 +628,7 @@ const EXPERIENCE_DATA: Record<Language, ExperienceItem[]> = {
         'Served as Liaison Officer coordinating delegate mobility, communication, safety, and venue readiness for national high school participants.',
     },
     {
-      id: 7,
+      id: 9,
       organization: 'Dinamika Rimba Raya (Forestry Orientation)',
       role: 'Coordinator of Mentors',
       unit: 'Faculty of Forestry UGM',
@@ -537,7 +638,7 @@ const EXPERIENCE_DATA: Record<Language, ExperienceItem[]> = {
         'Coordinated mentor staff, prepared mentoring materials and roleplay sessions, and guided incoming Faculty of Forestry freshmen throughout orientation.',
     },
     {
-      id: 8,
+      id: 10,
       organization: 'BEM KM Universitas Gadjah Mada',
       role: 'Personnel Staff — Data Analysis & Digital Dept. (ANDAL)',
       unit: 'BEM KM UGM, Personalia ANDAL',
@@ -580,6 +681,16 @@ const EXPERIENCE_DATA: Record<Language, ExperienceItem[]> = {
     },
     {
       id: 4,
+      organization: 'Kalurahan Sendangtirto Official',
+      role: 'Videografer & Editor Video (Mitra Produksi Berkelanjutan)',
+      unit: 'Kapanewon Berbah, Sleman, DIY',
+      category: 'Produksi Video',
+      period: '2025 – 2026',
+      summary:
+        'Menangani produksi video dari awal hingga akhir — pengambilan gambar lapangan, wawancara talkshow, editing, color grading, dan teaser 9:16 untuk 8 video tayang di YouTube resmi Kalurahan Sendangtirto (Sadranan Agung 2025–2026, TMMD, Monev PAAREDI).',
+    },
+    {
+      id: 5,
       organization: 'Balai Besar TN Bromo Tengger Semeru (TNBTS)',
       role: 'Magang Mandiri Kehutanan',
       unit: 'Resort Ranupane, Jawa Timur',
@@ -589,7 +700,17 @@ const EXPERIENCE_DATA: Record<Language, ExperienceItem[]> = {
         'Melaksanakan magang mandiri yang berbasis di Resort Ranupane, termasuk menjalankan program kerja pemetaan sebaran spesies invasif di jalur Ranu Kumbolo, pengamatan biodiversitas, serta pembuatan infografis edukasi pengunjung.',
     },
     {
-      id: 5,
+      id: 6,
+      organization: 'Kastrat LEM Fakultas Kehutanan UGM',
+      role: 'Master of Ceremony (MC) — Diskusi Singkat',
+      unit: 'Auditorium Fakultas Kehutanan UGM',
+      category: 'Public Speaking',
+      period: 'Nov 2025',
+      summary:
+        'Memandu forum kajian "Mining, Climate Crisis, and Environmental Justice: Protecting Indonesia’s Biodiversity Sustainable Future" di Auditorium FKT UGM bersama pembicara, akademisi, dan mahasiswa.',
+    },
+    {
+      id: 7,
       organization: 'LEM Fakultas Kehutanan UGM',
       role: 'Ketua Bidang Kesehatan Mental',
       unit: 'Lembaga Eksekutif Mahasiswa, FKT UGM',
@@ -599,7 +720,7 @@ const EXPERIENCE_DATA: Record<Language, ExperienceItem[]> = {
         'Memimpin operasional bidang, kampanye kesadaran, dan program kesejahteraan psikologis mahasiswa setelah sebelumnya menjabat sebagai staf (Apr–Sep 2024).',
     },
     {
-      id: 6,
+      id: 8,
       organization: 'ENFORNATION — LEM Fakultas Kehutanan UGM',
       role: 'Liaison Officer (LO)',
       unit: 'Environment & Forestry National Competition',
@@ -609,7 +730,7 @@ const EXPERIENCE_DATA: Record<Language, ExperienceItem[]> = {
         'Bertugas sebagai LO dalam mendampingi mobilitas, komunikasi, keamanan, serta kesiapan teknis delegasi peserta kompetisi nasional tingkat SMA/SMK/MA.',
     },
     {
-      id: 7,
+      id: 9,
       organization: 'Dinamika Rimba Raya (Kaderisasi Kehutanan)',
       role: 'Koordinator Pemandu',
       unit: 'Fakultas Kehutanan UGM',
@@ -619,7 +740,7 @@ const EXPERIENCE_DATA: Record<Language, ExperienceItem[]> = {
         'Mengoordinasikan staf pemandu, menyiapkan skenario dan pelaksanaan sesi roleplay, serta mengawal pendampingan mahasiswa baru Fakultas Kehutanan UGM.',
     },
     {
-      id: 8,
+      id: 10,
       organization: 'BEM KM Universitas Gadjah Mada',
       role: 'Staf Personalia — Departemen Analisis Data & Digital (ANDAL)',
       unit: 'BEM KM UGM, Personalia ANDAL',
@@ -646,10 +767,16 @@ const CAPABILITIES_DATA: Record<Language, CapabilityGroup[]> = {
       tools: ['Figma', 'Graphic & Poster Design', 'Infographics', 'Wearable / Web UI', 'Blender 3D Relief', 'Canva'],
     },
     {
-      title: 'Video Editing & Motion',
+      title: 'Video Production, Editing & Motion',
       summary:
-        'Paced short-form storytelling, clean motion graphics, color grading, and dynamic social media edits.',
-      tools: ['CapCut', 'After Effects', 'Reels & Short-Form', 'Motion Graphics', 'Color Grading', 'Storyboarding'],
+        'End-to-end field videography, cultural & government event documentation, talkshow cuts, color grading, and 9:16 teasers.',
+      tools: ['Videography & Camera', 'CapCut', 'After Effects', 'Event & Talkshow Edit', 'YouTube & 9:16 Shorts', 'Color Grading'],
+    },
+    {
+      title: 'Public Speaking & Facilitation',
+      summary:
+        'Confident live stage hosting, campus forum MC, on-camera interviewing, competition pitching, and large-group freshmen mentoring.',
+      tools: ['Event MC & Hosting', 'Talkshow Interviewing', 'Forum Facilitation', 'Pitch & Presentation', 'Freshmen Mentoring'],
     },
     {
       title: 'Forestry & Field Science',
@@ -672,10 +799,16 @@ const CAPABILITIES_DATA: Record<Language, CapabilityGroup[]> = {
       tools: ['Figma', 'Desain Poster & Grafis', 'Infografis', 'UI Web & Wearable', 'Blender 3D Relief', 'Canva'],
     },
     {
-      title: 'Editing Video & Motion',
+      title: 'Produksi Video, Editing & Motion',
       summary:
-        'Storytelling video vertikal, motion graphics bersih, color grading, serta penyuntingan konten media sosial.',
-      tools: ['CapCut', 'After Effects', 'Reels & Konten Pendek', 'Motion Graphics', 'Color Grading', 'Storyboarding'],
+        'Pengambilan gambar lapangan, liputan acara budaya & pemerintahan, penyuntingan talkshow, color grading, hingga teaser 9:16.',
+      tools: ['Videografi & Kamera', 'CapCut', 'After Effects', 'Edit Acara & Talkshow', 'YouTube & Shorts 9:16', 'Color Grading'],
+    },
+    {
+      title: 'Public Speaking & Fasilitasi',
+      summary:
+        'Pemanduan acara (MC) forum akademik, wawancara talkshow di depan kamera, presentasi kompetisi, hingga pendampingan mahasiswa baru.',
+      tools: ['MC & Pemandu Acara', 'Wawancara Talkshow', 'Fasilitasi Forum', 'Presentasi & Pitching', 'Pendampingan Kaderisasi'],
     },
     {
       title: 'Kehutanan & Survei Lapangan',
@@ -743,6 +876,118 @@ const PROJECTS_DATA: Record<Language, ProjectItem[]> = {
       ],
       liveUrl: 'https://srawung-bumi-sigma.vercel.app/',
       repoUrl: 'https://github.com/YosandaSaputra/srawung-bumi',
+    },
+    {
+      id: 'sendangtirto-video',
+      title: 'Kalurahan Sendangtirto — Video Productions',
+      subtitle: 'End-to-End Videography, Cultural Docs, Talkshows & 9:16 Shorts',
+      year: '2025 – 2026',
+      location: 'Sendangtirto, Berbah, Sleman',
+      coords: "7°49'04\"S, 110°25'54\"E",
+      category: 'Video Production & Editing',
+      disciplines: ['video'],
+      badge: '8 Published YouTube Films',
+      cover: '/images/projects/sendangtirto-video-cover.webp',
+      gallery: [
+        {
+          src: '/images/projects/sendangtirto-video-cover.webp',
+          caption: 'Sadranan Agung Wotgaleh — cultural heritage coverage captured and graded for Kalurahan Sendangtirto Official.',
+        },
+        {
+          src: '/images/projects/sendangtirto-talkshow.webp',
+          caption: 'On-camera interview & talkshow production with the Chair of KDMP Sendangtirto.',
+        },
+        {
+          src: '/images/projects/sendangtirto-paaredi.webp',
+          caption: 'Provincial-level Monev PAAREDI Pokja 1 TP PKK event coverage and editing.',
+        },
+      ],
+      videos: [
+        {
+          id: 'OS-UCBNnKSw',
+          title: 'Sadranan Agung Wotgaleh Sendangtirto 2026',
+          category: 'Cultural Doc',
+          year: '2026',
+          format: 'landscape',
+          role: 'Shoot & Edit',
+        },
+        {
+          id: 'RihIj01hFXU',
+          title: 'Sadranan Agung Wotgaleh Kalurahan Sendangtirto 2025',
+          category: 'Cultural Doc',
+          year: '2025',
+          format: 'landscape',
+          role: 'Shoot & Edit',
+        },
+        {
+          id: 'aRZQrXeQeug',
+          title: 'Upacara Penutupan Kegiatan TMMD Kalurahan Sendangtirto 2026',
+          category: 'Government Event',
+          year: '2026',
+          format: 'landscape',
+          role: 'Shoot & Edit',
+        },
+        {
+          id: 'xids-aNtFM0',
+          title: 'Monev PAAREDI Pokja 1 TP PKK Tingkat Provinsi',
+          category: 'Government Event',
+          year: '2025',
+          format: 'landscape',
+          role: 'Shoot & Edit',
+        },
+        {
+          id: 'v1sG2fpD2gs',
+          title: 'Bincang bersama Ketua KDMP Sendangtirto (Bapak H. Ardi, S.Ag, M.Mpar, MM)',
+          category: 'Talkshow',
+          year: '2025',
+          format: 'landscape',
+          role: 'Host, Shoot & Edit',
+        },
+        {
+          id: 'fRGtAk0Uxo0',
+          title: 'Obrolan bersama Ketua BUMKal Sendangtirto',
+          category: 'Talkshow',
+          year: '2025',
+          format: 'landscape',
+          role: 'Shoot & Edit',
+        },
+        {
+          id: 'z3hxV9KbyoM',
+          title: 'Teaser Sadranan Kalurahan Sendangtirto 2025',
+          category: 'Short / Teaser',
+          year: '2025',
+          format: 'short',
+          role: 'Shoot & Edit',
+        },
+        {
+          id: '1huVad96vi0',
+          title: 'Trailer Monev PAAREDI Kalurahan Sendangtirto 2025',
+          category: 'Short / Trailer',
+          year: '2025',
+          format: 'short',
+          role: 'Shoot & Edit',
+        },
+      ],
+      shortDesc:
+        'Recurring videography and video editing partner for Kalurahan Sendangtirto Official — spanning 8 published YouTube films across cultural traditions, village talkshows, TMMD ceremonies, and 9:16 teasers.',
+      context:
+        'Kalurahan Sendangtirto needed consistent, clear visual storytelling across annual cultural heritage events (Sadranan Agung Wotgaleh 2025 & 2026), provincial evaluations (Monev PAAREDI), civic milestones (TMMD), and leader interviews on their official YouTube channel.',
+      dataAndTools: [
+        'Field Videography & Camera',
+        'CapCut & After Effects',
+        'Color Grading & Audio Cleanup',
+        '16:9 YouTube & 9:16 Shorts',
+        'Talkshow Interviewing',
+      ],
+      myRole:
+        'Handled end-to-end production across all 8 published releases: on-site camera operation, b-roll direction, on-camera interviewing (KDMP talkshow), pacing, color grading, lower-thirds/titles, and vertical teaser cuts.',
+      outputAndImpact:
+        'Delivered 8 official public releases across two consecutive years (2025–2026), earning recurring trust from the village government alongside my Sendangtirto editorial topographic map.',
+      metrics: [
+        { label: 'Published', value: '8 YT Videos' },
+        { label: 'Formats', value: '6 Films · 2 Shorts' },
+        { label: 'Scope', value: 'Shoot & Edit' },
+      ],
     },
     {
       id: 'runcoach-app',
@@ -900,6 +1145,60 @@ const PROJECTS_DATA: Record<Language, ProjectItem[]> = {
         { label: 'Infographics', value: '4 Field Posters' },
         { label: 'Deliverables', value: 'Logo, Feed & Print' },
         { label: 'Tool', value: 'Built in Figma' },
+      ],
+    },
+    {
+      id: 'mc-kajian-kehutanan',
+      title: 'Master of Ceremony — Diskusi Singkat',
+      subtitle: 'Stage Hosting & Forum Communication at Faculty of Forestry UGM',
+      year: '2025',
+      location: 'Auditorium FKT UGM, Yogyakarta',
+      coords: "7°46'02\"S, 110°22'43\"E",
+      category: 'Public Speaking & MC',
+      disciplines: ['speaking'],
+      badge: 'Stage Host · 18 Nov 2025',
+      cover: '/images/projects/mc-diskusi-stage.webp',
+      gallery: [
+        {
+          src: '/images/projects/mc-diskusi-stage.webp',
+          caption: 'Opening and guiding "Diskusi Singkat: Mining, Climate Crisis, and Environmental Justice" at Auditorium Fakultas Kehutanan UGM (18 Nov 2025).',
+        },
+        {
+          src: '/images/projects/mc-diskusi-hosting.webp',
+          caption: 'Co-hosting live stage transitions, speaker introductions, and audience cues with cue cards.',
+        },
+        {
+          src: '/images/projects/mc-diskusi-auditorium.webp',
+          caption: 'Auditorium hall and keynote backdrop organized by Kastrat LEM Fakultas Kehutanan UGM & CDC Forestry.',
+        },
+        {
+          src: '/images/projects/mc-diskusi-venue.webp',
+          caption: 'Pre-event registration and participant arrival at Auditorium Fakultas Kehutanan UGM.',
+        },
+        {
+          src: '/images/projects/sendangtirto-talkshow.webp',
+          caption: 'On-camera talkshow hosting & interviewing the Chair of KDMP Sendangtirto for Kalurahan Sendangtirto Official.',
+        },
+      ],
+      shortDesc:
+        'Co-hosted the forestry & environmental policy forum "Mining, Climate Crisis, and Environmental Justice" at Auditorium FKT UGM alongside on-camera talkshow hosting for Kalurahan Sendangtirto.',
+      context:
+        'Organized by Kastrat LEM Fakultas Kehutanan UGM, Diskusi Singkat brought together academics, invited speakers, and forestry students to unpack mining impacts, climate crisis, and biodiversity protection — requiring structured pacing and engaging stage presence.',
+      dataAndTools: [
+        'Event MC & Stage Flow',
+        'Co-Host Coordination',
+        'Audience Engagement',
+        'On-Camera Interviewing',
+        'Script & Cue Management',
+      ],
+      myRole:
+        'Served as Master of Ceremony (MC) — opening the plenary, maintaining formal-yet-approachable energy, introducing speakers and moderation blocks, handling timekeeping, and closing sessions smoothly.',
+      outputAndImpact:
+        'Kept the entire auditorium program running on schedule while building cross-format speaking versatility spanning live academic stages, freshmen mentoring, and recorded village talkshows.',
+      metrics: [
+        { label: 'Event', value: 'Diskusi Singkat' },
+        { label: 'Venue', value: 'Auditorium FKT UGM' },
+        { label: 'Role', value: 'MC & Talkshow Host' },
       ],
     },
     {
@@ -1171,6 +1470,118 @@ const PROJECTS_DATA: Record<Language, ProjectItem[]> = {
       repoUrl: 'https://github.com/YosandaSaputra/srawung-bumi',
     },
     {
+      id: 'sendangtirto-video',
+      title: 'Kalurahan Sendangtirto — Produksi Video',
+      subtitle: 'Videografi Lapangan, Dokumenter Budaya, Talkshow & Shorts 9:16',
+      year: '2025 – 2026',
+      location: 'Sendangtirto, Berbah, Sleman',
+      coords: "7°49'04\"S, 110°25'54\"E",
+      category: 'Produksi & Editing Video',
+      disciplines: ['video'],
+      badge: '8 Video Tayang YouTube',
+      cover: '/images/projects/sendangtirto-video-cover.webp',
+      gallery: [
+        {
+          src: '/images/projects/sendangtirto-video-cover.webp',
+          caption: 'Sadranan Agung Wotgaleh — dokumentasi tradisi budaya yang diambil dan disunting untuk kanal Kalurahan Sendangtirto Official.',
+        },
+        {
+          src: '/images/projects/sendangtirto-talkshow.webp',
+          caption: 'Produksi dan wawancara langsung bersama Ketua KDMP Sendangtirto.',
+        },
+        {
+          src: '/images/projects/sendangtirto-paaredi.webp',
+          caption: 'Liputan dan editing kegiatan Monev PAAREDI Pokja 1 TP PKK tingkat provinsi.',
+        },
+      ],
+      videos: [
+        {
+          id: 'OS-UCBNnKSw',
+          title: 'Sadranan Agung Wotgaleh Sendangtirto 2026',
+          category: 'Dokumenter Budaya',
+          year: '2026',
+          format: 'landscape',
+          role: 'Take & Edit',
+        },
+        {
+          id: 'RihIj01hFXU',
+          title: 'Sadranan Agung Wotgaleh Kalurahan Sendangtirto 2025',
+          category: 'Dokumenter Budaya',
+          year: '2025',
+          format: 'landscape',
+          role: 'Take & Edit',
+        },
+        {
+          id: 'aRZQrXeQeug',
+          title: 'Upacara Penutupan Kegiatan TMMD Kalurahan Sendangtirto 2026',
+          category: 'Acara Pemerintahan',
+          year: '2026',
+          format: 'landscape',
+          role: 'Take & Edit',
+        },
+        {
+          id: 'xids-aNtFM0',
+          title: 'Monev PAAREDI Pokja 1 TP PKK Tingkat Provinsi',
+          category: 'Acara Pemerintahan',
+          year: '2025',
+          format: 'landscape',
+          role: 'Take & Edit',
+        },
+        {
+          id: 'v1sG2fpD2gs',
+          title: 'Bincang bersama Ketua KDMP Sendangtirto (Bapak H. Ardi, S.Ag, M.Mpar, MM)',
+          category: 'Talkshow',
+          year: '2025',
+          format: 'landscape',
+          role: 'Host, Take & Edit',
+        },
+        {
+          id: 'fRGtAk0Uxo0',
+          title: 'Obrolan bersama Ketua BUMKal Sendangtirto',
+          category: 'Talkshow',
+          year: '2025',
+          format: 'landscape',
+          role: 'Take & Edit',
+        },
+        {
+          id: 'z3hxV9KbyoM',
+          title: 'Teaser Sadranan Kalurahan Sendangtirto 2025',
+          category: 'Shorts / Teaser',
+          year: '2025',
+          format: 'short',
+          role: 'Take & Edit',
+        },
+        {
+          id: '1huVad96vi0',
+          title: 'Trailer Monev PAAREDI Kalurahan Sendangtirto 2025',
+          category: 'Shorts / Trailer',
+          year: '2025',
+          format: 'short',
+          role: 'Take & Edit',
+        },
+      ],
+      shortDesc:
+        'Dipercaya berulang kali sebagai videografer dan editor Kalurahan Sendangtirto Official — menghasilkan 8 video YouTube tayang mulai dari tradisi Sadranan, talkshow tokoh desa, upacara TMMD, hingga teaser Shorts 9:16.',
+      context:
+        'Pemerintah Kalurahan Sendangtirto membutuhkan dokumentasi visual yang rapi dan komunikatif untuk publikasi kanal YouTube resmi, mencakup acara budaya tahunan (Sadranan Agung Wotgaleh 2025 & 2026), evaluasi tingkat provinsi (Monev PAAREDI), penutupan TMMD, dan bincang pengurus lembaga desa.',
+      dataAndTools: [
+        'Pengambilan Gambar Lapangan',
+        'CapCut & After Effects',
+        'Color Grading & Audio',
+        'YouTube 16:9 & Shorts 9:16',
+        'Wawancara Talkshow',
+      ],
+      myRole:
+        'Menangani seluruh alur produksi di 8 video tayang: pengambilan video di lokasi, arahan b-roll, memandu wawancara talkshow KDMP, penyuntingan ritme cerita, color grading, grafis judul, serta pemotongan teaser vertikal.',
+      outputAndImpact:
+        '8 video resmi terbit selama 2 tahun berturut-turut (2025–2026) di kanal Kalurahan Sendangtirto Official, melengkapi karya poster peta topografi Sendangtirto untuk wilayah yang sama.',
+      metrics: [
+        { label: 'Tayang', value: '8 Video YT' },
+        { label: 'Format', value: '6 Film · 2 Shorts' },
+        { label: 'Cakupan', value: 'Take & Edit' },
+      ],
+    },
+    {
       id: 'runcoach-app',
       title: 'UI Aplikasi RunCoach',
       subtitle: 'Antarmuka Pelatih Lari & Telemetri Latihan di Figma',
@@ -1326,6 +1737,60 @@ const PROJECTS_DATA: Record<Language, ProjectItem[]> = {
         { label: 'Infografis', value: '4 Poster Kajian' },
         { label: 'Keluaran', value: 'Logo, Feed & Cetak' },
         { label: 'Perangkat', value: 'Dirancang di Figma' },
+      ],
+    },
+    {
+      id: 'mc-kajian-kehutanan',
+      title: 'Master of Ceremony — Diskusi Singkat',
+      subtitle: 'Pemanduan Acara & Komunikasi Panggung di Fakultas Kehutanan UGM',
+      year: '2025',
+      location: 'Auditorium FKT UGM, Yogyakarta',
+      coords: "7°46'02\"S, 110°22'43\"E",
+      category: 'Public Speaking & MC',
+      disciplines: ['speaking'],
+      badge: 'MC Acara · 18 Nov 2025',
+      cover: '/images/projects/mc-diskusi-stage.webp',
+      gallery: [
+        {
+          src: '/images/projects/mc-diskusi-stage.webp',
+          caption: 'Membuka dan memandu forum "Diskusi Singkat: Mining, Climate Crisis, and Environmental Justice" di Auditorium Fakultas Kehutanan UGM (18 Nov 2025).',
+        },
+        {
+          src: '/images/projects/mc-diskusi-hosting.webp',
+          caption: 'Kolaborasi bersama rekan MC menjaga alur transisi acara, pengenalan pembicara, dan interaksi peserta.',
+        },
+        {
+          src: '/images/projects/mc-diskusi-auditorium.webp',
+          caption: 'Suasana ruang auditorium dan panggung kajian yang diselenggarakan Kastrat LEM Fakultas Kehutanan UGM bersama CDC Forestry.',
+        },
+        {
+          src: '/images/projects/mc-diskusi-venue.webp',
+          caption: 'Meja registrasi peserta dan area pintu masuk Auditorium Fakultas Kehutanan UGM.',
+        },
+        {
+          src: '/images/projects/sendangtirto-talkshow.webp',
+          caption: 'Pengalaman memandu wawancara di depan kamera bersama Ketua KDMP Sendangtirto untuk kanal Kalurahan Sendangtirto Official.',
+        },
+      ],
+      shortDesc:
+        'Memandu forum kajian kehutanan "Mining, Climate Crisis, and Environmental Justice" di Auditorium FKT UGM, melengkapi pengalaman memandu talkshow wawancara di depan kamera.',
+      context:
+        'Diselenggarakan oleh Kastrat LEM Fakultas Kehutanan UGM, Diskusi Singkat menghadirkan akademisi, narasumber, dan mahasiswa untuk membahas isu pertambangan, krisis iklim, dan keadilan lingkungan sehingga membutuhkan alur panggung yang tertib dan komunikatif.',
+      dataAndTools: [
+        'MC & Alur Panggung',
+        'Koordinasi Co-Host',
+        'Interaksi Audiens',
+        'Wawancara Depan Kamera',
+        'Manajemen Cue & Waktu',
+      ],
+      myRole:
+        'Bertugas sebagai Master of Ceremony (MC) — membuka rangkaian acara, menjaga suasana formal yang tetap hangat, mengantar sesi pembicara dan diskusi, mengatur ketepatan waktu, hingga menutup forum dengan rapi.',
+      outputAndImpact:
+        'Menjaga keseluruhan agenda auditorium berjalan tepat waktu sekaligus memperkuat jam terbang komunikasi publik di panggung forum akademik, kaderisasi mahasiswa baru, hingga wawancara talkshow video.',
+      metrics: [
+        { label: 'Acara', value: 'Diskusi Singkat' },
+        { label: 'Lokasi', value: 'Auditorium FKT UGM' },
+        { label: 'Peran', value: 'MC & Host Talkshow' },
       ],
     },
     {
@@ -1769,11 +2234,29 @@ const FIELD_SITES_DATA: Record<Language, FieldSite[]> = {
       coords: [-7.7673, 110.3785],
       coordLabel: "7°46'02\"S, 110°22'43\"E",
       elevation: '142 m ASL',
-      projectTitle: 'Lab Pengelolaan DAS, PUSDH, SRAWUNG BUMI, DIY 3D Topo',
-      role: 'Practicum Assistant & Spatial Builder',
+      projectTitle: 'Lab Pengelolaan DAS, PUSDH, SRAWUNG BUMI, Diskusi Singkat MC',
+      role: 'Practicum Assistant, Spatial Builder & Event MC',
       summary:
-        'Academic home base for forest stand inventory instruction, watershed practicums, Merapi/Sleman 3D DEM cartography, and the SRAWUNG BUMI geohazard platform.',
+        'Academic home base for forest stand inventory instruction, watershed practicums, Merapi/Sleman 3D DEM cartography, SRAWUNG BUMI geohazard platform, and hosting campus forestry forums as MC.',
       relatedProjectId: 'srawung-bumi',
+      secondaryProjectId: 'mc-kajian-kehutanan',
+      secondaryProjectLabel: 'MC Case Study',
+    },
+    {
+      id: 'sendangtirto',
+      shortLabel: 'Sendangtirto',
+      name: 'Kalurahan Sendangtirto, Berbah',
+      region: 'Sleman, DI Yogyakarta',
+      coords: [-7.8178, 110.4316],
+      coordLabel: "7°49'04\"S, 110°25'54\"E",
+      elevation: '108 m ASL',
+      projectTitle: '8 Official YouTube Video Productions & Editorial Topographic Poster',
+      role: 'Videographer, Editor & Cartographic Designer',
+      summary:
+        'Recurring video production partner for Kalurahan Sendangtirto Official (Sadranan Agung 2025–2026, TMMD, Monev PAAREDI, village talkshows) plus a custom dark-gold vector street poster of the same village.',
+      relatedProjectId: 'sendangtirto-video',
+      secondaryProjectId: 'sendangtirto-poster',
+      secondaryProjectLabel: 'Map Poster',
     },
     {
       id: 'tnbts',
@@ -1813,11 +2296,29 @@ const FIELD_SITES_DATA: Record<Language, FieldSite[]> = {
       coords: [-7.7673, 110.3785],
       coordLabel: "7°46'02\"S, 110°22'43\"E",
       elevation: '142 mdpl',
-      projectTitle: 'Lab Pengelolaan DAS, PUSDH, SRAWUNG BUMI, Peta 3D DIY',
-      role: 'Asisten Praktikum & Pengembang Spasial',
+      projectTitle: 'Lab Pengelolaan DAS, PUSDH, SRAWUNG BUMI, MC Diskusi Singkat',
+      role: 'Asisten Praktikum, Pengembang Spasial & MC Acara',
       summary:
-        'Basis akademik untuk praktikum pengukuran tegakan hutan, pengelolaan DAS, kartografi DEM 3D Merapi/Sleman, serta platform kebencanaan SRAWUNG BUMI.',
+        'Basis akademik untuk praktikum pengukuran tegakan hutan, pengelolaan DAS, kartografi DEM 3D Merapi/Sleman, platform kebencanaan SRAWUNG BUMI, serta pemanduan forum kajian kehutanan sebagai MC.',
       relatedProjectId: 'srawung-bumi',
+      secondaryProjectId: 'mc-kajian-kehutanan',
+      secondaryProjectLabel: 'Studi Kasus MC',
+    },
+    {
+      id: 'sendangtirto',
+      shortLabel: 'Sendangtirto',
+      name: 'Kalurahan Sendangtirto, Berbah',
+      region: 'Sleman, DI Yogyakarta',
+      coords: [-7.8178, 110.4316],
+      coordLabel: "7°49'04\"S, 110°25'54\"E",
+      elevation: '108 mdpl',
+      projectTitle: '8 Video YouTube Resmi & Poster Peta Topografi Editorial',
+      role: 'Videografer, Editor & Desainer Peta',
+      summary:
+        'Mitra produksi video berkelanjutan Kalurahan Sendangtirto Official (Sadranan Agung 2025–2026, TMMD, Monev PAAREDI, talkshow pengurus desa) sekaligus perancang poster peta vektor dark-gold untuk wilayah yang sama.',
+      relatedProjectId: 'sendangtirto-video',
+      secondaryProjectId: 'sendangtirto-poster',
+      secondaryProjectLabel: 'Poster Peta',
     },
     {
       id: 'tnbts',

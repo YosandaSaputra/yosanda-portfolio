@@ -302,7 +302,7 @@ export function AboutSection({ labels, onExplorePortfolio }: AboutSectionProps) 
               {/* Base Transparent Portrait */}
               <img
                 ref={imgRef}
-                src="/images/profile-cutout.png"
+                src="/images/profile-cutout.webp"
                 alt="Yosanda Rifky Saputra portrait"
                 decoding="async"
                 onLoad={(e) => buildAlphaMask(e.currentTarget)}
@@ -316,8 +316,8 @@ export function AboutSection({ labels, onExplorePortfolio }: AboutSectionProps) 
                 style={{
                   opacity: activeLens ? 1 : 0,
                   clipPath: `circle(88px at ${lensPos.x}% ${lensPos.y}%)`,
-                  WebkitMaskImage: "url('/images/profile-cutout.png')",
-                  maskImage: "url('/images/profile-cutout.png')",
+                  WebkitMaskImage: "url('/images/profile-cutout.webp')",
+                  maskImage: "url('/images/profile-cutout.webp')",
                   WebkitMaskSize: 'contain',
                   maskSize: 'contain',
                   WebkitMaskPosition: 'bottom center',
@@ -327,7 +327,7 @@ export function AboutSection({ labels, onExplorePortfolio }: AboutSectionProps) 
                 }}
               >
                 <img
-                  src="/images/profile-cutout.png"
+                  src="/images/profile-cutout.webp"
                   alt=""
                   className="w-full h-full object-contain object-bottom grayscale contrast-[1.38] brightness-[1.06]"
                 />
@@ -351,8 +351,8 @@ export function AboutSection({ labels, onExplorePortfolio }: AboutSectionProps) 
                 className="absolute inset-0 pointer-events-none transition-opacity duration-150"
                 style={{
                   opacity: activeLens ? 1 : 0,
-                  WebkitMaskImage: "url('/images/profile-cutout.png')",
-                  maskImage: "url('/images/profile-cutout.png')",
+                  WebkitMaskImage: "url('/images/profile-cutout.webp')",
+                  maskImage: "url('/images/profile-cutout.webp')",
                   WebkitMaskSize: 'contain',
                   maskSize: 'contain',
                   WebkitMaskPosition: 'bottom center',
