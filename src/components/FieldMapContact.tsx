@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import L from 'leaflet';
 import {
   MapPin,
@@ -14,6 +15,10 @@ import {
   Maximize2,
   Hand,
   Lock,
+  ZoomIn,
+  X,
+  ChevronLeft,
+  ChevronRight,
 } from 'lucide-react';
 import { PROFILE, type FieldSite, type UILabels } from '../data/portfolio';
 import { useIsMobile } from '../hooks/useIsMobile';
@@ -38,6 +43,28 @@ export function FieldMapContact({ labels, sites, onOpenProject }: FieldMapContac
 
   const [selectedSiteId, setSelectedSiteId] = useState<string>('tnbts');
   const selectedSite = sites.find((s) => s.id === selectedSiteId) ?? sites[0];
+  const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
+  const touchStartX = useRef<number | null>(null);
+
+  useEffect(() => {
+    setLightboxIdx(null);
+  }, [selectedSiteId]);
+
+  useEffect(() => {
+    if (lightboxIdx === null) return;
+    const total = selectedSite.photos.length;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setLightboxIdx(null);
+      if (e.key === 'ArrowRight' && total > 1) setLightboxIdx((i) => ((i ?? 0) + 1) % total);
+      if (e.key === 'ArrowLeft' && total > 1) setLightboxIdx((i) => ((i ?? 0) - 1 + total) % total);
+    };
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = '';
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [lightboxIdx, selectedSite.photos.length]);
 
   const [basemapMode, setBasemapMode] = useState<'topo' | 'satellite'>('topo');
   const [mapDragEnabled, setMapDragEnabled] = useState(() =>
@@ -184,17 +211,32 @@ export function FieldMapContact({ labels, sites, onOpenProject }: FieldMapContac
     }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
+  const buildEmailDraft = () => {
     const subject = encodeURIComponent(
       `Portfolio Inquiry from ${senderName.trim() || 'Visitor'}`
     );
     const body = encodeURIComponent(
-      `Hi Yosanda,\n\n${messageText.trim()}\n\n— ${senderName.trim()} (${senderEmail.trim()})`
+      `Hi Yosanda,\n\n${messageText.trim()}\n\n— ${senderName.trim() || 'Visitor'}${
+        senderEmail.trim() ? ` (${senderEmail.trim()})` : ''
+      }`
     );
+    return { subject, body };
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const { subject, body } = buildEmailDraft();
     window.location.href = `mailto:${PROFILE.email}?subject=${subject}&body=${body}`;
     setSubmittedNotice(true);
     setTimeout(() => setSubmittedNotice(false), 4500);
+  };
+
+  const handleOpenGmailWeb = () => {
+    const { subject, body } = buildEmailDraft();
+    const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(
+      PROFILE.email
+    )}&su=${subject}&body=${body}`;
+    window.open(gmailUrl, '_blank', 'noopener,noreferrer');
   };
 
   return (
@@ -335,22 +377,64 @@ export function FieldMapContact({ labels, sites, onOpenProject }: FieldMapContac
             </div>
 
             <div className="p-5 sm:p-6 bg-[#111E18] text-[#F4F1EA] flex-1 flex flex-col justify-between gap-4">
-              <div className="space-y-1.5">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h3 className="font-bold text-lg sm:text-xl tracking-[-0.02em] text-[#F4F1EA]">
-                    {selectedSite.name}
-                  </h3>
-                  <span className="inline-flex items-center gap-1 font-mono-tech text-xs text-[#D97736]">
-                    <Mountain className="w-3.5 h-3.5" />
-                    {selectedSite.elevation}
-                  </span>
+              <div className="space-y-3">
+                <div className="space-y-1.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h3 className="font-bold text-lg sm:text-xl tracking-[-0.02em] text-[#F4F1EA]">
+                      {selectedSite.name}
+                    </h3>
+                    <span className="inline-flex items-center gap-1 font-mono-tech text-xs text-[#D97736]">
+                      <Mountain className="w-3.5 h-3.5" />
+                      {selectedSite.elevation}
+                    </span>
+                  </div>
+                  <p className="font-mono-tech text-xs text-[#9FB0A6]">
+                    {selectedSite.region} ({selectedSite.coordLabel})
+                  </p>
+                  <p className="text-sm leading-relaxed text-[#D0DAD3] pt-1">
+                    {selectedSite.summary}
+                  </p>
                 </div>
-                <p className="font-mono-tech text-xs text-[#9FB0A6]">
-                  {selectedSite.region} ({selectedSite.coordLabel})
-                </p>
-                <p className="text-sm leading-relaxed text-[#D0DAD3] pt-1">
-                  {selectedSite.summary}
-                </p>
+
+                {/* Integrated Location Photo Strip (replaces separate redundant collage section) */}
+                {selectedSite.photos.length > 0 && (
+                  <AnimatePresence mode="wait">
+                    <motion.div
+                      key={selectedSite.id}
+                      initial={{ opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -4 }}
+                      transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+                      className={`grid gap-2.5 pt-1 ${
+                        selectedSite.photos.length === 3 ? 'grid-cols-3' : 'grid-cols-2'
+                      }`}
+                    >
+                      {selectedSite.photos.map((photo, idx) => (
+                        <button
+                          key={photo.src}
+                          type="button"
+                          onClick={() => setLightboxIdx(idx)}
+                          className="group relative aspect-[16/10] rounded-xl overflow-hidden bg-[#0B1410] border border-[#F4F1EA]/14 hover:border-[#499F78]/70 transition-colors text-left touch-manipulation cursor-zoom-in"
+                        >
+                          <img
+                            src={photo.src}
+                            alt={photo.caption}
+                            loading="lazy"
+                            decoding="async"
+                            className="w-full h-full object-cover object-center transition-transform duration-400 group-hover:scale-105"
+                          />
+                          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0B1410]/80 via-transparent to-transparent" />
+                          <span className="pointer-events-none absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-[#0B1410]/75 text-[#F4F1EA] flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                            <ZoomIn className="w-3 h-3" />
+                          </span>
+                          <span className="pointer-events-none absolute inset-x-2 bottom-1.5 text-[10px] font-medium text-[#F4F1EA]/95 truncate">
+                            {photo.caption}
+                          </span>
+                        </button>
+                      ))}
+                    </motion.div>
+                  </AnimatePresence>
+                )}
               </div>
 
               <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[#F4F1EA]/12">
@@ -447,13 +531,23 @@ export function FieldMapContact({ labels, sites, onOpenProject }: FieldMapContac
                   />
                 </div>
 
-                <button
-                  type="submit"
-                  className="w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-[#1E4D3B] hover:bg-[#2D6A4F] active:scale-[0.98] text-[#F4F1EA] text-sm font-semibold transition-all cursor-pointer"
-                >
-                  <Send className="w-4 h-4" />
-                  <span>{labels.sendBtn}</span>
-                </button>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <button
+                    type="submit"
+                    className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#1E4D3B] hover:bg-[#2D6A4F] active:scale-[0.98] text-[#F4F1EA] text-sm font-semibold transition-all cursor-pointer"
+                  >
+                    <Send className="w-4 h-4" />
+                    <span>{labels.sendBtn}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleOpenGmailWeb}
+                    className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#FAF8F3] hover:bg-[#EAE6DA] active:scale-[0.98] text-[#13221B] border border-[#13221B]/16 text-sm font-semibold transition-all cursor-pointer"
+                  >
+                    <span>{labels.gmailWebBtn}</span>
+                    <ArrowUpRight className="w-4 h-4 text-[#B55D2D]" />
+                  </button>
+                </div>
 
                 {submittedNotice && (
                   <p className="text-xs text-[#1E4D3B] font-medium">
@@ -529,12 +623,112 @@ export function FieldMapContact({ labels, sites, onOpenProject }: FieldMapContac
 
         <footer className="pt-8 border-t border-[#13221B]/12 flex flex-col sm:flex-row items-center justify-between gap-2.5 text-center sm:text-left text-xs text-[#485B51]">
           <div>
-            &copy; 2026 <strong className="text-[#13221B]">{PROFILE.name}</strong> —{' '}
+            &copy; 2027 <strong className="text-[#13221B]">{PROFILE.name}</strong> —{' '}
             {labels.footerDegree}
           </div>
           <div className="font-mono-tech text-[11px] text-[#5A6E63]">{labels.footerRight}</div>
         </footer>
       </div>
+
+      {/* Location Photo Lightbox */}
+      <AnimatePresence>
+        {lightboxIdx !== null && selectedSite.photos[lightboxIdx] && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            onClick={() => setLightboxIdx(null)}
+            className="fixed inset-0 z-[90] bg-[#0B1410]/88 backdrop-blur-md flex items-center justify-center p-4 overscroll-contain"
+            role="dialog"
+            aria-modal="true"
+          >
+            <motion.div
+              initial={{ scale: 0.94, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.96, opacity: 0 }}
+              transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+              onClick={(e) => e.stopPropagation()}
+              className="relative max-w-2xl w-full bg-[#F5F3EC] rounded-3xl overflow-hidden shadow-2xl border border-[#F4F1EA]/20"
+            >
+              <div
+                onTouchStart={(e) => {
+                  touchStartX.current = e.touches[0]?.clientX ?? null;
+                }}
+                onTouchEnd={(e) => {
+                  if (touchStartX.current === null || selectedSite.photos.length <= 1) return;
+                  const endX = e.changedTouches[0]?.clientX ?? touchStartX.current;
+                  const delta = endX - touchStartX.current;
+                  touchStartX.current = null;
+                  if (Math.abs(delta) < 40) return;
+                  const total = selectedSite.photos.length;
+                  setLightboxIdx((i) =>
+                    delta < 0 ? ((i ?? 0) + 1) % total : ((i ?? 0) - 1 + total) % total
+                  );
+                }}
+                className="relative bg-[#0B1410] flex items-center justify-center select-none touch-pan-y"
+              >
+                <img
+                  src={selectedSite.photos[lightboxIdx].src}
+                  alt={selectedSite.photos[lightboxIdx].caption}
+                  className="w-full max-h-[70vh] object-contain"
+                />
+                <span className="absolute top-3 left-3 font-mono-tech text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#0B1410]/80 text-[#F4F1EA] border border-[#F4F1EA]/15">
+                  {lightboxIdx + 1} / {selectedSite.photos.length}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setLightboxIdx(null)}
+                  aria-label="Close photo"
+                  className="absolute top-3 right-3 z-10 w-10 h-10 rounded-full bg-[#0B1410]/82 text-[#F4F1EA] flex items-center justify-center hover:bg-[#2D6A4F] active:scale-95 transition-all cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+                {selectedSite.photos.length > 1 && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setLightboxIdx(
+                          (i) =>
+                            ((i ?? 0) - 1 + selectedSite.photos.length) %
+                            selectedSite.photos.length
+                        )
+                      }
+                      aria-label="Previous photo"
+                      className="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-[#0B1410]/80 hover:bg-[#2D6A4F] text-[#F4F1EA] flex items-center justify-center transition-colors cursor-pointer"
+                    >
+                      <ChevronLeft className="w-4 h-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setLightboxIdx((i) => ((i ?? 0) + 1) % selectedSite.photos.length)
+                      }
+                      aria-label="Next photo"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-[#0B1410]/80 hover:bg-[#2D6A4F] text-[#F4F1EA] flex items-center justify-center transition-colors cursor-pointer"
+                    >
+                      <ChevronRight className="w-4 h-4" />
+                    </button>
+                  </>
+                )}
+              </div>
+              <div className="p-4 sm:p-5 flex items-center justify-between gap-4">
+                <div>
+                  <div className="font-bold text-sm sm:text-base text-[#13221B]">
+                    {selectedSite.photos[lightboxIdx].caption}
+                  </div>
+                  <div className="text-xs text-[#485B51]">{selectedSite.name}</div>
+                </div>
+                <span className="shrink-0 inline-flex items-center gap-1.5 font-mono-tech text-xs px-2.5 py-1 rounded-full bg-[#1E4D3B]/10 text-[#1E4D3B]">
+                  <Mountain className="w-3.5 h-3.5" />
+                  {selectedSite.elevation}
+                </span>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </section>
   );
 }

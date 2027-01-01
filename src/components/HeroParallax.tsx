@@ -211,6 +211,8 @@ function DesktopHero({ labels, onScrollToAbout }: HeroParallaxProps) {
           <img
             src="/images/hero-landscape.webp"
             alt="Yosanda wearing a Forestry jacket overlooking an Indonesian reservoir and mountain ridge"
+            fetchPriority="high"
+            decoding="async"
             className="w-full h-full object-cover object-center brightness-[0.82] contrast-[1.06] saturate-[0.92]"
           />
           <div className="absolute inset-0 bg-gradient-to-b from-[#0B1410]/45 via-transparent to-[#0B1410]/80" />
@@ -241,6 +243,8 @@ function DesktopHero({ labels, onScrollToAbout }: HeroParallaxProps) {
             src="/images/hero-subject.webp"
             alt=""
             aria-hidden="true"
+            fetchPriority="high"
+            decoding="async"
             className="w-full h-full object-cover object-center brightness-[0.84] contrast-[1.06]"
           />
         </motion.div>

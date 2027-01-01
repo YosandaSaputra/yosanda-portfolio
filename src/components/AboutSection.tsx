@@ -195,8 +195,8 @@ export function AboutSection({ labels, onExplorePortfolio }: AboutSectionProps) 
   const tiltY = activeLens ? (lensPos.x - 50) * 0.12 : 0;
   const isIndonesian = labels.lensHintIdle.toLowerCase().includes('kursor');
   const mobileLensHint = isIndonesian
-    ? 'Sentuh & geser pada foto untuk lensa monokrom'
-    : 'Touch & drag portrait for monochrome lens';
+    ? 'Sentuh & geser pada foto untuk melihat X-ray tools'
+    : 'Touch & drag portrait to scan toolstack X-ray';
 
   const mobileReveal = (delayMs: number) =>
     isMobile
@@ -309,13 +309,13 @@ export function AboutSection({ labels, onExplorePortfolio }: AboutSectionProps) 
                 className="w-full h-full object-contain object-bottom drop-shadow-[0_18px_36px_rgba(0,0,0,0.45)] pointer-events-none"
               />
 
-              {/* Revealed High-Contrast Editorial Monochrome Lens — masked strictly to the portrait silhouette */}
+              {/* Revealed Toolstack X-Ray Lens — masked strictly to the portrait silhouette */}
               <div
                 aria-hidden="true"
-                className="absolute inset-0 pointer-events-none transition-opacity duration-150 overflow-hidden"
+                className="absolute inset-0 pointer-events-none transition-opacity duration-150 overflow-hidden bg-[#0B1712]"
                 style={{
                   opacity: activeLens ? 1 : 0,
-                  clipPath: `circle(88px at ${lensPos.x}% ${lensPos.y}%)`,
+                  clipPath: `circle(96px at ${lensPos.x}% ${lensPos.y}%)`,
                   WebkitMaskImage: "url('/images/profile-cutout.webp')",
                   maskImage: "url('/images/profile-cutout.webp')",
                   WebkitMaskSize: 'contain',
@@ -326,23 +326,15 @@ export function AboutSection({ labels, onExplorePortfolio }: AboutSectionProps) 
                   maskRepeat: 'no-repeat',
                 }}
               >
+                {/* Faint monochrome silhouette echo so facial & suit contours remain recognizable */}
                 <img
                   src="/images/profile-cutout.webp"
                   alt=""
-                  className="w-full h-full object-contain object-bottom grayscale contrast-[1.38] brightness-[1.06]"
+                  className="w-full h-full object-contain object-bottom grayscale contrast-[1.45] brightness-[0.72] opacity-30 mix-blend-luminosity"
                 />
-                {/* Fine editorial crosshair grid confined strictly inside portrait silhouette */}
-                <svg
-                  viewBox="0 0 320 400"
-                  className="absolute inset-0 w-full h-full opacity-45"
-                  fill="none"
-                >
-                  <g stroke="#F4F1EA" strokeOpacity="0.4" strokeWidth="0.75">
-                    <line x1="160" y1="0" x2="160" y2="400" strokeDasharray="3 6" />
-                    <line x1="0" y1="160" x2="320" y2="160" strokeDasharray="3 6" />
-                    <circle cx="160" cy="160" r="88" stroke="#D97736" strokeOpacity="0.55" />
-                  </g>
-                </svg>
+
+                {/* Authentic Vector Toolstack Logos mapped to Yosanda's portrait anatomy */}
+                <ToolstackSilhouetteOverlay />
               </div>
 
               {/* Clean Optical Lens Ring — masked to portrait area so ring never floats over removed background */}
@@ -369,7 +361,7 @@ export function AboutSection({ labels, onExplorePortfolio }: AboutSectionProps) 
                     transform: 'translate(-50%, -50%)',
                   }}
                 >
-                  <div className="w-[176px] h-[176px] rounded-full border border-[#F4F1EA]/60 shadow-[0_0_24px_rgba(217,119,54,0.25)] relative">
+                  <div className="w-[192px] h-[192px] rounded-full border border-[#499F78]/80 shadow-[0_0_28px_rgba(73,159,120,0.35)] relative">
                     <span className="absolute top-1/2 -left-2 w-2.5 h-px bg-[#D97736]" />
                     <span className="absolute top-1/2 -right-2 w-2.5 h-px bg-[#D97736]" />
                     <span className="absolute left-1/2 -top-2 h-2.5 w-px bg-[#D97736]" />
@@ -419,5 +411,107 @@ export function AboutSection({ labels, onExplorePortfolio }: AboutSectionProps) 
         </div>
       </div>
     </section>
+  );
+}
+
+interface XRayToolNode {
+  name: string;
+  src: string;
+  left: string;
+  top: string;
+  size: string;
+  ring: string;
+  padded?: boolean;
+}
+
+const XRAY_TOOLS: XRayToolNode[] = [
+  { name: 'GEE', src: '/images/tools/gee.svg', left: '50%', top: '17%', size: 'w-7 h-7 sm:w-8 sm:h-8', ring: 'border-[#499F78]/70' },
+  { name: 'QGIS', src: '/images/tools/qgis.svg', left: '36.5%', top: '29.5%', size: 'w-8 h-8 sm:w-9 sm:h-9', ring: 'border-[#8AC926]/75' },
+  { name: 'Figma', src: '/images/tools/figma.svg', left: '63.5%', top: '29.5%', size: 'w-8 h-8 sm:w-9 sm:h-9', ring: 'border-[#A259FF]/75', padded: true },
+  { name: 'CapCut', src: '/images/tools/capcut.svg', left: '36%', top: '44%', size: 'w-7 h-7 sm:w-8 sm:h-8', ring: 'border-[#F4F1EA]/65' },
+  { name: 'After Effects', src: '/images/tools/aftereffects.svg', left: '64%', top: '44%', size: 'w-7 h-7 sm:w-8 sm:h-8', ring: 'border-[#9999FF]/75' },
+  { name: 'Blender', src: '/images/tools/blender.svg', left: '21%', top: '71%', size: 'w-8 h-8 sm:w-9 sm:h-9', ring: 'border-[#EA7600]/75', padded: true },
+  { name: 'React', src: '/images/tools/react.svg', left: '50%', top: '68%', size: 'w-8 h-8 sm:w-9 sm:h-9', ring: 'border-[#61DAFB]/75', padded: true },
+  { name: 'ArcGIS', src: '/images/tools/arcgis.webp', left: '79%', top: '71%', size: 'w-8 h-8 sm:w-9 sm:h-9', ring: 'border-[#38BDF8]/75' },
+  { name: 'Canva', src: '/images/tools/canva.svg', left: '35%', top: '86%', size: 'w-7 h-7 sm:w-8 sm:h-8', ring: 'border-[#00C4CC]/75' },
+  { name: 'YouTube', src: '/images/tools/youtube.svg', left: '65%', top: '86%', size: 'w-7 h-7 sm:w-8 sm:h-8', ring: 'border-[#FF4E45]/75', padded: true },
+];
+
+/**
+ * Official App Logos X-Ray Blueprint mapped precisely onto Yosanda's portrait cutout
+ * (Head: x 28..72% y 8..54% | Suit Shoulders & Torso: x 10..90% y 62..95%).
+ * Masked strictly inside the alpha silhouette so every real logo appears "built into" the portrait.
+ */
+function ToolstackSilhouetteOverlay() {
+  return (
+    <div className="absolute inset-0 w-full h-full">
+      {/* Deep Blueprint Backdrop + Grid + Constellation Lines */}
+      <svg
+        viewBox="0 0 320 400"
+        className="absolute inset-0 w-full h-full"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <defs>
+          <radialGradient id="xray-core-glow" cx="50%" cy="46%" r="54%">
+            <stop offset="0%" stopColor="#1E4D3B" stopOpacity="0.6" />
+            <stop offset="65%" stopColor="#0E2018" stopOpacity="0.82" />
+            <stop offset="100%" stopColor="#08120E" stopOpacity="0.95" />
+          </radialGradient>
+          <pattern id="xray-grid" width="24" height="24" patternUnits="userSpaceOnUse">
+            <path
+              d="M 24 0 L 0 0 0 24"
+              fill="none"
+              stroke="#499F78"
+              strokeOpacity="0.18"
+              strokeWidth="0.6"
+            />
+          </pattern>
+        </defs>
+
+        <rect width="320" height="400" fill="url(#xray-core-glow)" />
+        <rect width="320" height="400" fill="url(#xray-grid)" />
+
+        <g stroke="#499F78" strokeOpacity="0.34" strokeWidth="0.9" strokeDasharray="2.5 4">
+          <line x1="160" y1="68" x2="117" y2="118" />
+          <line x1="160" y1="68" x2="203" y2="118" />
+          <line x1="117" y1="118" x2="203" y2="118" />
+          <line x1="117" y1="118" x2="115" y2="176" />
+          <line x1="203" y1="118" x2="205" y2="176" />
+          <line x1="115" y1="176" x2="160" y2="272" />
+          <line x1="205" y1="176" x2="160" y2="272" />
+          <line x1="160" y1="272" x2="67" y2="284" />
+          <line x1="160" y1="272" x2="253" y2="284" />
+          <line x1="67" y1="284" x2="112" y2="344" />
+          <line x1="253" y1="284" x2="208" y2="344" />
+          <line x1="112" y1="344" x2="208" y2="344" />
+        </g>
+      </svg>
+
+      {/* Authentic Official Brand Logos */}
+      {XRAY_TOOLS.map((tool) => (
+        <div
+          key={tool.name}
+          style={{ left: tool.left, top: tool.top }}
+          className="absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center gap-0.5"
+        >
+          <div
+            className={`${tool.size} rounded-full bg-[#0B1813]/92 border ${tool.ring} shadow-[0_6px_16px_rgba(0,0,0,0.45)] flex items-center justify-center overflow-hidden ${
+              tool.padded ? 'p-1.5' : 'p-1'
+            }`}
+          >
+            <img
+              src={tool.src}
+              alt={tool.name}
+              decoding="async"
+              className="w-full h-full object-contain"
+            />
+          </div>
+          <span className="font-mono-tech text-[7px] sm:text-[8px] font-bold uppercase tracking-[0.08em] text-[#F4F1EA]/95 drop-shadow-[0_1px_3px_rgba(0,0,0,0.9)] whitespace-nowrap">
+            {tool.name}
+          </span>
+        </div>
+      ))}
+    </div>
   );
 }

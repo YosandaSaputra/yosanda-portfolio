@@ -215,22 +215,52 @@ export function TimelineCapabilities({
                     initial={{ opacity: 0, y: 20 }}
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true, margin: '-60px' }}
+                    whileHover={{
+                      y: -8,
+                      scale: 1.02,
+                      transition: { type: 'spring', stiffness: 360, damping: 22 },
+                    }}
                     transition={{ duration: 0.55, delay: idx * 0.08, ease: [0.16, 1, 0.3, 1] }}
-                    className={`${desktopSpan} rounded-2xl bg-[#111E18]/80 border border-[#F4F1EA]/10 hover:border-[#499F78]/35 transition-colors p-6 flex flex-col justify-between gap-5`}
+                    onMouseMove={(e) => {
+                      const rect = e.currentTarget.getBoundingClientRect();
+                      e.currentTarget.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+                      e.currentTarget.style.setProperty('--my', `${e.clientY - rect.top}px`);
+                    }}
+                    className={`group relative overflow-hidden ${desktopSpan} rounded-2xl bg-[#111E18]/85 hover:bg-[#14261E] border border-[#F4F1EA]/10 hover:border-[#499F78]/65 shadow-[0_10px_28px_rgba(0,0,0,0.22)] hover:shadow-[0_24px_50px_rgba(73,159,120,0.2)] transition-[background-color,border-color,box-shadow] duration-250 p-6 flex flex-col justify-between gap-5 will-change-transform`}
                   >
-                    <div className="space-y-3">
-                      <div className="w-10 h-10 rounded-xl bg-[#1A2E24] border border-[#499F78]/35 flex items-center justify-center text-[#499F78]">
+                    {/* Cursor-tracking emerald spotlight glow */}
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+                      style={{
+                        background:
+                          'radial-gradient(280px circle at var(--mx, 50%) var(--my, 35%), rgba(73,159,120,0.18), transparent 70%)',
+                      }}
+                    />
+
+                    {/* Top pop-up highlight line */}
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-x-0 top-0 h-[2px] origin-left scale-x-0 group-hover:scale-x-100 bg-gradient-to-r from-[#499F78] via-[#D97736] to-[#499F78] transition-transform duration-300 ease-out"
+                    />
+
+                    <div className="relative z-10 space-y-3">
+                      <div className="w-10 h-10 rounded-xl bg-[#1A2E24] group-hover:bg-[#2D6A4F] border border-[#499F78]/35 group-hover:border-[#499F78] flex items-center justify-center text-[#499F78] group-hover:text-[#F4F1EA] group-hover:scale-110 transition-all duration-250">
                         <Icon className="w-5 h-5" />
                       </div>
-                      <h4 className="font-bold text-lg text-[#F4F1EA]">{group.title}</h4>
-                      <p className="text-sm leading-relaxed text-[#A8B8AF]">{group.summary}</p>
+                      <h4 className="font-bold text-lg text-[#F4F1EA] group-hover:text-white transition-colors">
+                        {group.title}
+                      </h4>
+                      <p className="text-sm leading-relaxed text-[#A8B8AF] group-hover:text-[#C8D6CE] transition-colors">
+                        {group.summary}
+                      </p>
                     </div>
 
-                    <div className="flex flex-wrap gap-2 pt-2 border-t border-[#F4F1EA]/8">
+                    <div className="relative z-10 flex flex-wrap gap-2 pt-2 border-t border-[#F4F1EA]/8 group-hover:border-[#499F78]/25 transition-colors">
                       {group.tools.map((tool) => (
                         <span
                           key={tool}
-                          className="font-mono-tech text-[11px] px-2.5 py-1 rounded-md bg-[#0B1410] border border-[#F4F1EA]/12 text-[#D5DFD8]"
+                          className="font-mono-tech text-[11px] px-2.5 py-1 rounded-md bg-[#0B1410] border border-[#F4F1EA]/12 group-hover:border-[#499F78]/40 text-[#D5DFD8] group-hover:text-[#F4F1EA] transition-colors"
                         >
                           {tool}
                         </span>

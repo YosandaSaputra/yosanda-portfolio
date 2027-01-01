@@ -8,7 +8,6 @@ import { TimelineCapabilities } from './components/TimelineCapabilities';
 import { ArchiveCases, type PortfolioTab } from './components/ArchiveCases';
 import { TopographicTransition } from './components/TopographicTransition';
 import { PortfolioShowcase } from './components/PortfolioShowcase';
-import { FieldworkCollage } from './components/FieldworkCollage';
 import { FieldMapContact } from './components/FieldMapContact';
 import { CaseStudyModal } from './components/CaseStudyModal';
 import {
@@ -263,12 +262,6 @@ export function App() {
             disciplineFilter={disciplineFilter}
             onTabChange={setActiveTab}
             onDisciplineChange={setDisciplineFilter}
-            onOpenProject={handleOpenProject}
-          />
-
-          <FieldworkCollage
-            labels={content.ui.collage}
-            photos={content.fieldPhotos}
             onOpenProject={handleOpenProject}
           />
 

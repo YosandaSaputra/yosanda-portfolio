@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   FolderKanban,
@@ -8,6 +8,8 @@ import {
   ExternalLink,
   X,
   ZoomIn,
+  ZoomOut,
+  RotateCcw,
   MapPin,
   Layers,
   Play,
@@ -44,9 +46,34 @@ export function PortfolioShowcase({
 }: PortfolioShowcaseProps) {
   const isMobile = useIsMobile();
   const [activeDocId, setActiveDocId] = useState<string | null>(null);
+  const [docZoom, setDocZoom] = useState(1);
+  const [docPan, setDocPan] = useState({ x: 0, y: 0 });
+  const [isDraggingDoc, setIsDraggingDoc] = useState(false);
+  const docDragRef = useRef<{
+    startX: number;
+    startY: number;
+    originX: number;
+    originY: number;
+    moved: boolean;
+  } | null>(null);
   const activeDoc = activeDocId
     ? credentials.find((c) => c.id === activeDocId) ?? null
     : null;
+
+  const updateZoom = (next: number) => {
+    const clamped = Math.max(1, Math.min(3, Math.round(next * 100) / 100));
+    setDocZoom(clamped);
+    if (clamped <= 1) {
+      setDocPan({ x: 0, y: 0 });
+    }
+  };
+
+  useEffect(() => {
+    setDocZoom(1);
+    setDocPan({ x: 0, y: 0 });
+    setIsDraggingDoc(false);
+    docDragRef.current = null;
+  }, [activeDocId]);
 
   const filteredProjects =
     disciplineFilter === 'all'
@@ -66,6 +93,22 @@ export function PortfolioShowcase({
     if (!activeDocId) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setActiveDocId(null);
+      if (e.key === '+' || e.key === '=') {
+        e.preventDefault();
+        setDocZoom((z) => Math.min(3, Math.round((z + 0.5) * 100) / 100));
+      }
+      if (e.key === '-' || e.key === '_') {
+        e.preventDefault();
+        setDocZoom((z) => {
+          const next = Math.max(1, Math.round((z - 0.5) * 100) / 100);
+          if (next <= 1) setDocPan({ x: 0, y: 0 });
+          return next;
+        });
+      }
+      if (e.key === '0') {
+        setDocZoom(1);
+        setDocPan({ x: 0, y: 0 });
+      }
     };
     document.body.style.overflow = 'hidden';
     window.addEventListener('keydown', onKey);
@@ -202,7 +245,7 @@ export function PortfolioShowcase({
                       <img
                         src={project.cover}
                         alt={project.title}
-                        loading="eager"
+                        loading="lazy"
                         decoding="async"
                         className="w-full h-full object-cover object-center pointer-events-none transition-transform duration-500 ease-out group-hover:scale-[1.04]"
                       />
@@ -322,7 +365,7 @@ export function PortfolioShowcase({
                     <img
                       src={item.image}
                       alt={item.title}
-                      loading="eager"
+                      loading="lazy"
                       decoding="async"
                       className="w-full h-full object-contain p-3 pointer-events-none transition-transform duration-400 group-hover:scale-[1.03]"
                     />
@@ -378,30 +421,135 @@ export function PortfolioShowcase({
               onClick={(e) => e.stopPropagation()}
               className="relative max-w-4xl w-full bg-white rounded-3xl overflow-hidden shadow-2xl border border-[#13221B]/15"
             >
-              <div className="flex items-center justify-between gap-4 px-5 py-3.5 bg-[#F5F3EC] border-b border-[#13221B]/10">
-                <div className="min-w-0">
+              <div className="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-5 py-3.5 bg-[#F5F3EC] border-b border-[#13221B]/10">
+                <div className="min-w-0 flex-1">
                   <div className="font-bold text-sm sm:text-base text-[#13221B] truncate">
                     {activeDoc.title}
                   </div>
-                  <div className="font-mono-tech text-[11px] text-[#485B51]">
+                  <div className="font-mono-tech text-[11px] text-[#485B51] truncate">
                     {activeDoc.credentialNo} ({activeDoc.date})
                   </div>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setActiveDocId(null)}
-                  aria-label="Close preview"
-                  className="shrink-0 w-10 h-10 rounded-full bg-[#13221B]/10 hover:bg-[#13221B]/20 active:scale-95 flex items-center justify-center text-[#13221B] transition-all cursor-pointer"
-                >
-                  <X className="w-4 h-4" />
-                </button>
+
+                {/* Zoom & Reset Controls */}
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <div className="inline-flex items-center gap-0.5 p-1 rounded-full bg-white border border-[#13221B]/14 shadow-xs">
+                    <button
+                      type="button"
+                      onClick={() => updateZoom(docZoom - 0.5)}
+                      disabled={docZoom <= 1}
+                      aria-label="Zoom out"
+                      className="w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-[#13221B] hover:bg-[#F5F3EC] disabled:opacity-35 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                    >
+                      <ZoomOut className="w-3.5 h-3.5" />
+                    </button>
+                    <span className="font-mono-tech text-[11px] font-semibold text-[#13221B] min-w-[42px] text-center select-none">
+                      {Math.round(docZoom * 100)}%
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => updateZoom(docZoom + 0.5)}
+                      disabled={docZoom >= 3}
+                      aria-label="Zoom in"
+                      className="w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-[#13221B] hover:bg-[#F5F3EC] disabled:opacity-35 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                    >
+                      <ZoomIn className="w-3.5 h-3.5" />
+                    </button>
+                    {docZoom > 1 && (
+                      <button
+                        type="button"
+                        onClick={() => updateZoom(1)}
+                        aria-label="Reset zoom"
+                        title="Reset (100%)"
+                        className="w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-[#B55D2D] hover:bg-[#F5F3EC] transition-colors cursor-pointer"
+                      >
+                        <RotateCcw className="w-3.5 h-3.5" />
+                      </button>
+                    )}
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => setActiveDocId(null)}
+                    aria-label="Close preview"
+                    className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#13221B]/10 hover:bg-[#13221B]/20 active:scale-95 flex items-center justify-center text-[#13221B] transition-all cursor-pointer"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
               </div>
-              <div className="p-2.5 sm:p-6 bg-[#EAE6DA] flex items-center justify-center max-h-[80vh]">
+
+              {/* Interactive Zoom & Pan Viewport */}
+              <div
+                onWheel={(e) => {
+                  e.preventDefault();
+                  const delta = e.deltaY < 0 ? 0.25 : -0.25;
+                  updateZoom(docZoom + delta);
+                }}
+                onPointerDown={(e) => {
+                  if (docZoom <= 1) return;
+                  e.currentTarget.setPointerCapture(e.pointerId);
+                  setIsDraggingDoc(true);
+                  docDragRef.current = {
+                    startX: e.clientX,
+                    startY: e.clientY,
+                    originX: docPan.x,
+                    originY: docPan.y,
+                    moved: false,
+                  };
+                }}
+                onPointerMove={(e) => {
+                  if (!docDragRef.current || docZoom <= 1) return;
+                  const dx = e.clientX - docDragRef.current.startX;
+                  const dy = e.clientY - docDragRef.current.startY;
+                  if (Math.hypot(dx, dy) > 4) docDragRef.current.moved = true;
+                  const maxOffset = (docZoom - 1) * 320;
+                  setDocPan({
+                    x: Math.max(-maxOffset, Math.min(maxOffset, docDragRef.current.originX + dx)),
+                    y: Math.max(-maxOffset, Math.min(maxOffset, docDragRef.current.originY + dy)),
+                  });
+                }}
+                onPointerUp={() => {
+                  setIsDraggingDoc(false);
+                }}
+                onPointerCancel={() => {
+                  setIsDraggingDoc(false);
+                  docDragRef.current = null;
+                }}
+                onClick={() => {
+                  if (docDragRef.current?.moved) {
+                    docDragRef.current = null;
+                    return;
+                  }
+                  docDragRef.current = null;
+                  updateZoom(docZoom > 1 ? 1 : 2);
+                }}
+                className={`relative p-2.5 sm:p-6 bg-[#EAE6DA] flex items-center justify-center h-[68vh] sm:h-[74vh] overflow-hidden select-none ${
+                  docZoom > 1
+                    ? isDraggingDoc
+                      ? 'cursor-grabbing touch-none'
+                      : 'cursor-grab touch-none'
+                    : 'cursor-zoom-in'
+                }`}
+              >
                 <img
                   src={activeDoc.image}
                   alt={activeDoc.title}
-                  className="max-h-[74vh] w-auto object-contain rounded-lg shadow-md"
+                  draggable={false}
+                  style={{
+                    transform: `translate3d(${docPan.x}px, ${docPan.y}px, 0) scale(${docZoom})`,
+                    transition: isDraggingDoc
+                      ? 'none'
+                      : 'transform 220ms cubic-bezier(0.16, 1, 0.3, 1)',
+                  }}
+                  className="max-h-full max-w-full w-auto object-contain rounded-lg shadow-md will-change-transform pointer-events-none"
                 />
+
+                <span className="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 font-mono-tech text-[10.5px] px-3 py-1 rounded-full bg-[#13221B]/78 text-[#F4F1EA] backdrop-blur-xs whitespace-nowrap">
+                  {docZoom > 1
+                    ? `${Math.round(docZoom * 100)}% · ${labels.zoomActiveHint}`
+                    : labels.zoomIdleHint}
+                </span>
               </div>
             </motion.div>
           </motion.div>

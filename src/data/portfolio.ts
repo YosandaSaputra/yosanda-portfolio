@@ -72,22 +72,6 @@ export interface CredentialItem {
   highlight?: string;
 }
 
-export type MomentCategory = 'all' | 'field' | 'production' | 'stage';
-
-export interface FieldPhoto {
-  id: string;
-  src: string;
-  caption: string;
-  location: string;
-  elevation: string;
-  category: Exclude<MomentCategory, 'all'>;
-  date: string;
-  story: string;
-  relatedProjectId?: string;
-  rotate: number;
-  offsetY: number;
-}
-
 export interface FieldSite {
   id: string;
   shortLabel: string;
@@ -102,6 +86,7 @@ export interface FieldSite {
   relatedProjectId: string;
   secondaryProjectId?: string;
   secondaryProjectLabel?: string;
+  photos: { src: string; caption: string }[];
 }
 
 export interface UILabels {
@@ -180,6 +165,8 @@ export interface UILabels {
     liveDemoBtn: string;
     figmaBtn: string;
     inspectBtn: string;
+    zoomIdleHint: string;
+    zoomActiveHint: string;
   };
   modal: {
     contextHeading: string;
@@ -197,20 +184,6 @@ export interface UILabels {
     videoAll: string;
     videoLandscape: string;
     videoShorts: string;
-  };
-  collage: {
-    heading: string;
-    sub: string;
-    hint: string;
-    mobileHint: string;
-    filterAll: string;
-    filterField: string;
-    filterProduction: string;
-    filterStage: string;
-    scatterBtn: string;
-    tidyBtn: string;
-    resetDeskBtn: string;
-    viewRelatedProject: string;
   };
   contact: {
     heading: string;
@@ -231,6 +204,7 @@ export interface UILabels {
     messageLabel: string;
     messagePlaceholder: string;
     sendBtn: string;
+    gmailWebBtn: string;
     sentNotice: (email: string) => string;
     directEmailLabel: string;
     copy: string;
@@ -261,11 +235,11 @@ const LABELS: Record<Language, UILabels> = {
       contact: 'Contact',
     },
     hero: {
-      tagline: 'SPATIAL · VISUAL · VIDEO · STAGE',
+      tagline: 'SPATIAL · VISUAL · VIDEO · SPEAKING',
       leftTop: 'PERSONAL PORTFOLIO',
       leftSub: 'YOGYAKARTA, INDONESIA',
       rightTop: 'OPEN FOR COLLABORATION',
-      rightSub: '2026 EDITION',
+      rightSub: '2027 EDITION',
       scrollCta: 'Scroll to explore',
     },
     wayfinder: {
@@ -278,7 +252,7 @@ const LABELS: Record<Language, UILabels> = {
       videoTitle: 'Video & Production',
       videoSub: 'Shoot & Edit — Kalurahan Sendangtirto',
       speakingTitle: 'Public Speaking',
-      speakingSub: 'MC, Forum Host & Stage Communication',
+      speakingSub: 'MC, Forum Host & Public Speaking',
       worksCount: (n) => `${n} ${n === 1 ? 'work' : 'works'}`,
     },
     about: {
@@ -290,8 +264,8 @@ const LABELS: Record<Language, UILabels> = {
       bio2: "From mapping vegetation in the field and designing crisp interfaces to filming & editing village documentaries for Kalurahan Sendangtirto or hosting campus forums as MC, I bring analytical rigor and clear communication together.",
       downloadCv: 'Download CV',
       viewProjects: 'View Projects',
-      lensHintIdle: 'Hover or tap portrait for monochrome studio lens',
-      lensHintLocked: 'Studio lens locked — click portrait to release',
+      lensHintIdle: 'Hover or tap portrait for toolstack X-ray lens',
+      lensHintLocked: 'Toolstack X-ray locked — click portrait to release',
     },
     timeline: {
       education: 'Education',
@@ -326,11 +300,13 @@ const LABELS: Record<Language, UILabels> = {
       filterVisual: 'Visual & Graphic Design',
       filterProduct: 'Web & UI Product',
       filterVideo: 'Video & Motion',
-      filterSpeaking: 'Speaking & Stage',
+      filterSpeaking: 'Public Speaking & MC',
       caseStudyBtn: 'Case Study',
       liveDemoBtn: 'Live Demo',
       figmaBtn: 'Figma',
       inspectBtn: 'Inspect',
+      zoomIdleHint: 'Click or scroll to zoom (up to 300%)',
+      zoomActiveHint: 'Drag to pan · Click to reset',
     },
     modal: {
       contextHeading: 'Context & Problem',
@@ -348,20 +324,6 @@ const LABELS: Record<Language, UILabels> = {
       videoAll: 'All',
       videoLandscape: '16:9 Films',
       videoShorts: '9:16 Shorts',
-    },
-    collage: {
-      heading: 'Behind the Field & Stage',
-      sub: 'Candid moments across mountain surveys, Sendangtirto video shoots, auditorium MC stages, and campus teamwork.',
-      hint: 'Drag plates to rearrange · Click to read story',
-      mobileHint: 'Tap any plate for story & swipe to browse',
-      filterAll: 'All Moments',
-      filterField: 'Field & Expedition',
-      filterProduction: 'Video & Camera',
-      filterStage: 'Stage & Team',
-      scatterBtn: 'Pinboard',
-      tidyBtn: 'Tidy Grid',
-      resetDeskBtn: 'Reset Desk',
-      viewRelatedProject: 'Open Related Case Study',
     },
     contact: {
       heading: 'Field Footprint & Contact',
@@ -383,6 +345,7 @@ const LABELS: Record<Language, UILabels> = {
       messageLabel: 'Message',
       messagePlaceholder: 'Tell me about the role, project, or spatial problem...',
       sendBtn: 'Compose Email',
+      gmailWebBtn: 'Open Gmail Web',
       sentNotice: (email) => `Opening your email client addressed to ${email}.`,
       directEmailLabel: 'Direct Email',
       copy: 'Copy',
@@ -399,11 +362,11 @@ const LABELS: Record<Language, UILabels> = {
       contact: 'Kontak',
     },
     hero: {
-      tagline: 'SPASIAL · VISUAL · VIDEO · PANGGUNG',
+      tagline: 'SPASIAL · VISUAL · VIDEO · PUBLIC SPEAKING',
       leftTop: 'PORTOFOLIO PRIBADI',
       leftSub: 'YOGYAKARTA, INDONESIA',
       rightTop: 'TERBUKA UNTUK KOLABORASI',
-      rightSub: 'EDISI 2026',
+      rightSub: 'EDISI 2027',
       scrollCta: 'Gulir ke bawah',
     },
     wayfinder: {
@@ -416,7 +379,7 @@ const LABELS: Record<Language, UILabels> = {
       videoTitle: 'Video & Produksi',
       videoSub: 'Take & Edit — Kalurahan Sendangtirto',
       speakingTitle: 'Public Speaking',
-      speakingSub: 'MC, Host Forum & Komunikasi Panggung',
+      speakingSub: 'MC, Host Forum & Public Speaking',
       worksCount: (n) => `${n} karya`,
     },
     about: {
@@ -428,8 +391,8 @@ const LABELS: Record<Language, UILabels> = {
       bio2: 'Mulai dari pemetaan lapangan dan perancangan antarmuka, hingga mengambil gambar & menyunting video resmi Kalurahan Sendangtirto maupun memandu forum diskusi sebagai MC, saya menyatukan kerja analitis dengan komunikasi yang rapi.',
       downloadCv: 'Unduh CV',
       viewProjects: 'Lihat Proyek',
-      lensHintIdle: 'Arahkan kursor atau ketuk foto untuk lensa monokrom studio',
-      lensHintLocked: 'Lensa studio terkunci — klik foto untuk melepas',
+      lensHintIdle: 'Arahkan kursor atau ketuk foto untuk X-ray tools yang dikuasai',
+      lensHintLocked: 'X-ray tools terkunci — klik foto untuk melepas',
     },
     timeline: {
       education: 'Pendidikan',
@@ -464,11 +427,13 @@ const LABELS: Record<Language, UILabels> = {
       filterVisual: 'Desain Visual & Grafis',
       filterProduct: 'Web & Produk UI',
       filterVideo: 'Video & Motion',
-      filterSpeaking: 'Speaking & Panggung',
+      filterSpeaking: 'Public Speaking & MC',
       caseStudyBtn: 'Studi Kasus',
       liveDemoBtn: 'Demo Langsung',
       figmaBtn: 'Figma',
       inspectBtn: 'Perbesar',
+      zoomIdleHint: 'Klik atau scroll untuk zoom (hingga 300%)',
+      zoomActiveHint: 'Geser untuk melihat detail · Klik untuk reset',
     },
     modal: {
       contextHeading: 'Konteks & Permasalahan',
@@ -486,20 +451,6 @@ const LABELS: Record<Language, UILabels> = {
       videoAll: 'Semua',
       videoLandscape: 'Video 16:9',
       videoShorts: 'Shorts 9:16',
-    },
-    collage: {
-      heading: 'Di Balik Lapangan & Panggung',
-      sub: 'Momen langsung dari survei gunung, produksi video Sendangtirto, panggung MC auditorium, hingga kerja tim di lapangan.',
-      hint: 'Geser kartu untuk menata · Klik untuk cerita',
-      mobileHint: 'Ketuk foto untuk cerita & geser kiri/kanan',
-      filterAll: 'Semua Momen',
-      filterField: 'Lapangan & Gunung',
-      filterProduction: 'Produksi & Kamera',
-      filterStage: 'Panggung & Tim',
-      scatterBtn: 'Papan Pin',
-      tidyBtn: 'Rapikan',
-      resetDeskBtn: 'Atur Ulang',
-      viewRelatedProject: 'Buka Studi Kasus Terkait',
     },
     contact: {
       heading: 'Jejak Lapangan & Kontak',
@@ -521,6 +472,7 @@ const LABELS: Record<Language, UILabels> = {
       messageLabel: 'Pesan',
       messagePlaceholder: 'Ceritakan kebutuhan peran, proyek, atau riset spasial...',
       sendBtn: 'Tulis Email',
+      gmailWebBtn: 'Buka Gmail Web',
       sentNotice: (email) => `Membuka aplikasi email Anda menuju ${email}.`,
       directEmailLabel: 'Email Langsung',
       copy: 'Salin',
@@ -864,26 +816,26 @@ const PROJECTS_DATA: Record<Language, ProjectItem[]> = {
       category: 'Geospatial Web App',
       disciplines: ['geospatial', 'product'],
       badge: 'Top 50 — MAGMA API Hack 2026',
-      cover: '/images/projects/srawung-viewer.jpg',
+      cover: '/images/projects/srawung-viewer.webp',
       gallery: [
         {
-          src: '/images/projects/srawung-viewer.jpg',
+          src: '/images/projects/srawung-viewer.webp',
           caption: 'Public Geohazard Map Viewer with live PVMBG hazard layers and risk classification.',
         },
         {
-          src: '/images/projects/srawung-eo.jpg',
+          src: '/images/projects/srawung-eo.webp',
           caption: 'Event Organizer spatial planner — buffer points, routes, GeoJSON import, and 6 WMS PVMBG overlays.',
         },
         {
-          src: '/images/projects/srawung-briefing.jpg',
+          src: '/images/projects/srawung-briefing.webp',
           caption: 'QR-accessible Public Safety Briefing filtering OSM hospitals & open shelters away from hazard vectors.',
         },
         {
-          src: '/images/projects/srawung-admin.jpg',
+          src: '/images/projects/srawung-admin.webp',
           caption: 'Admin monitoring dashboard tracking active geological alerts and stakeholder sessions.',
         },
         {
-          src: '/images/projects/srawung-poster.jpg',
+          src: '/images/projects/srawung-poster.webp',
           caption: 'Team SRAWUNG BUMI (UGM) official competition architecture & impact poster.',
         },
       ],
@@ -1032,14 +984,14 @@ const PROJECTS_DATA: Record<Language, ProjectItem[]> = {
       category: 'Product & UI Design',
       disciplines: ['product', 'visual'],
       badge: 'Live Demo + Figma',
-      cover: '/images/projects/runcoach-v4.jpg',
+      cover: '/images/projects/runcoach-v4.webp',
       gallery: [
         {
-          src: '/images/projects/runcoach-v4.jpg',
+          src: '/images/projects/runcoach-v4.webp',
           caption: 'Final 5-screen system (Home, Trends & Analytics, Garmin Schedule, Activity Detail, and Athlete Profile).',
         },
         {
-          src: '/images/projects/runcoach-iterasi.jpg',
+          src: '/images/projects/runcoach-iterasi.webp',
           caption: 'Design evolution from 3 early visual concepts (v1) through outdoor-contrast refinement (v2–v3).',
         },
       ],
@@ -1075,38 +1027,38 @@ const PROJECTS_DATA: Record<Language, ProjectItem[]> = {
       category: 'Wearable UI & Vector',
       disciplines: ['visual', 'product'],
       badge: '6 Wearable UI Series',
-      cover: '/images/projects/watchface-promo.jpg',
+      cover: '/images/projects/watchface-promo.webp',
       gallery: [
         {
-          src: '/images/projects/watchface-promo.jpg',
+          src: '/images/projects/watchface-promo.webp',
           caption: 'Portfolio overview of custom circular AMOLED watch faces engineered for glanceability and AOD efficiency.',
         },
         {
-          src: '/images/projects/wf-raiden.jpg',
+          src: '/images/projects/wf-raiden.webp',
           caption: 'Raiden Shogun (Garmin FR 165, 390x390 AMOLED) with 16 switchable fitness metrics and burn-in safe AOD.',
         },
         {
-          src: '/images/projects/wf-arlecchino.jpg',
+          src: '/images/projects/wf-arlecchino.webp',
           caption: 'Arlecchino Chronograph (Garmin FR 165) analog-hybrid dial with 3 sub-dials and 4 visual states.',
         },
         {
-          src: '/images/projects/wf-arlecchino-comp.jpg',
+          src: '/images/projects/wf-arlecchino-comp.webp',
           caption: 'Editable Figma vector component library for Arlecchino watch hands, icons, and sub-dials.',
         },
         {
-          src: '/images/projects/wf-nailoong.jpg',
+          src: '/images/projects/wf-nailoong.webp',
           caption: 'Nailoong 6 Modes (Garmin FR 165) custom client commission with switchable poses and color bubbles.',
         },
         {
-          src: '/images/projects/wf-chopper.jpg',
+          src: '/images/projects/wf-chopper.webp',
           caption: 'Chopper One Piece (Garmin Instinct 2S, 163x156 1-bit MIP) in dark and light monochrome themes.',
         },
         {
-          src: '/images/projects/wf-cartoon.jpg',
+          src: '/images/projects/wf-cartoon.webp',
           caption: 'Cartoon Trio (Amazfit Active 2 Round, 466x466 Zepp OS) covering Peek Yellow, Halloween Night, and Comic Strip.',
         },
         {
-          src: '/images/projects/wf-pikachu.jpg',
+          src: '/images/projects/wf-pikachu.webp',
           caption: 'Pocket Pikachu (Xiaomi Smart Band 11, 212x520) pixel-art wearable UI with AOD dark mode.',
         },
       ],
@@ -1141,22 +1093,22 @@ const PROJECTS_DATA: Record<Language, ProjectItem[]> = {
       category: 'Brand & Campaign Design',
       disciplines: ['visual', 'geospatial'],
       badge: 'TNBTS Visual System',
-      cover: '/images/projects/tnbts-feed-comingsoon.jpg',
+      cover: '/images/projects/tnbts-feed-comingsoon.webp',
       gallery: [
         {
-          src: '/images/projects/tnbts-feed-comingsoon.jpg',
+          src: '/images/projects/tnbts-feed-comingsoon.webp',
           caption: '3-slide launch feed banner blending Semeru-Bromo landscape photography with custom vector ethnic motifs.',
         },
         {
-          src: '/images/projects/tnbts-cover-a4.jpg',
+          src: '/images/projects/tnbts-cover-a4.webp',
           caption: 'A4 final internship report cover combining topographic line texture, field map callouts, and institutional typography.',
         },
         {
-          src: '/images/projects/tnbts-infografis-set.jpg',
+          src: '/images/projects/tnbts-infografis-set.webp',
           caption: 'Four conservation education posters: invasive species, landslide hazards, non-timber forest products, and trail evaluation.',
         },
         {
-          src: '/images/projects/tnbts-filosofi-logo.jpg',
+          src: '/images/projects/tnbts-filosofi-logo.webp',
           caption: 'Logo philosophy and visual identity guidelines for the Telusur Semeru UGM Forestry internship team.',
         },
       ],
@@ -1183,13 +1135,13 @@ const PROJECTS_DATA: Record<Language, ProjectItem[]> = {
     {
       id: 'mc-kajian-kehutanan',
       title: 'Master of Ceremony — Diskusi Singkat',
-      subtitle: 'Stage Hosting & Forum Communication at Faculty of Forestry UGM',
+      subtitle: 'Event Hosting & Forum MC at Faculty of Forestry UGM',
       year: '2025',
       location: 'Auditorium FKT UGM, Yogyakarta',
       coords: "7°46'02\"S, 110°22'43\"E",
       category: 'Public Speaking & MC',
       disciplines: ['speaking'],
-      badge: 'Stage Host · 18 Nov 2025',
+      badge: 'Event MC · 18 Nov 2025',
       cover: '/images/projects/mc-diskusi-stage.webp',
       gallery: [
         {
@@ -1244,22 +1196,22 @@ const PROJECTS_DATA: Record<Language, ProjectItem[]> = {
       category: 'Social Media & Graphic',
       disciplines: ['visual'],
       badge: 'Carousel & Story Systems',
-      cover: '/images/projects/social-prau.jpg',
+      cover: '/images/projects/social-prau.webp',
       gallery: [
         {
-          src: '/images/projects/social-prau.jpg',
+          src: '/images/projects/social-prau.webp',
           caption: 'Mount Prau (2,565 m ASL) seamless multi-slide Instagram carousel with chapter timestamps and photo collage framing.',
         },
         {
-          src: '/images/projects/social-kebumen.jpg',
+          src: '/images/projects/social-kebumen.webp',
           caption: 'Roots for Tomorrow (Kebumen) tree-planting documentation spread combining documentary photos with clean editorial type.',
         },
         {
-          src: '/images/projects/social-story-outdoor.jpg',
+          src: '/images/projects/social-story-outdoor.webp',
           caption: 'Vertical 9:16 hiking story templates for Mount Prau, Mount Ungaran, and Mount Andong with elevation and route notes.',
         },
         {
-          src: '/images/projects/social-runwithyos.jpg',
+          src: '/images/projects/social-runwithyos.webp',
           caption: 'RunWithYos weekly running recap carousel combining personal training logs, pace tables, and kinetic typography.',
         },
       ],
@@ -1293,14 +1245,14 @@ const PROJECTS_DATA: Record<Language, ProjectItem[]> = {
       category: 'Conservation GIS',
       disciplines: ['geospatial', 'visual'],
       badge: 'Field Survey (2,400 m ASL)',
-      cover: '/images/projects/tnbts-ias-map.jpg',
+      cover: '/images/projects/tnbts-ias-map.webp',
       gallery: [
         {
-          src: '/images/projects/tnbts-ias-map.jpg',
+          src: '/images/projects/tnbts-ias-map.webp',
           caption: '1:20,000 WGS 84 UTM Zone 49S invasive species distribution map from Trailhead to Ranu Kumbolo Shelter.',
         },
         {
-          src: '/images/projects/tnbts-ias-infographic.jpg',
+          src: '/images/projects/tnbts-ias-infographic.webp',
           caption: 'Public conservation infographic documenting Verbena brasiliensis, Chromolaena odorata, and Acacia decurrens.',
         },
       ],
@@ -1334,10 +1286,10 @@ const PROJECTS_DATA: Record<Language, ProjectItem[]> = {
       category: 'Remote Sensing',
       disciplines: ['geospatial'],
       badge: 'KKN-PPM UGM Village Handover',
-      cover: '/images/projects/bimorejo-ndvi-map.jpg',
+      cover: '/images/projects/bimorejo-ndvi-map.webp',
       gallery: [
         {
-          src: '/images/projects/bimorejo-ndvi-map.jpg',
+          src: '/images/projects/bimorejo-ndvi-map.webp',
           caption: 'Official 1:11,000 Sentinel-2 Level-2A NDVI vegetation density and land-use map handed over to Desa Bimorejo.',
         },
       ],
@@ -1372,18 +1324,18 @@ const PROJECTS_DATA: Record<Language, ProjectItem[]> = {
       category: '3D Cartography',
       disciplines: ['geospatial', 'visual'],
       badge: 'QGIS × Blender Cycles',
-      cover: '/images/projects/diy-3d-topdown.jpg',
+      cover: '/images/projects/diy-3d-topdown.webp',
       gallery: [
         {
-          src: '/images/projects/diy-3d-topdown.jpg',
+          src: '/images/projects/diy-3d-topdown.webp',
           caption: 'Top-down Blender Cycles studio relief render of Special Region of Yogyakarta (DIY) elevation & slope.',
         },
         {
-          src: '/images/projects/diy-3d-full.jpg',
+          src: '/images/projects/diy-3d-full.webp',
           caption: 'Full 3D vertical topographic editorial infographic communicating Yogyakarta’s Merapi-to-coast elevation gradient.',
         },
         {
-          src: '/images/projects/sleman-3d-slope.jpg',
+          src: '/images/projects/sleman-3d-slope.webp',
           caption: 'Sleman Regency 3D slope classification poster highlighting volcanic flank steepness and urban foothill transitions.',
         },
       ],
@@ -1417,10 +1369,10 @@ const PROJECTS_DATA: Record<Language, ProjectItem[]> = {
       category: 'Graphic & Map Art',
       disciplines: ['visual', 'geospatial'],
       badge: 'Editorial Print Poster',
-      cover: '/images/projects/poster-sendangtirto.jpg',
+      cover: '/images/projects/poster-sendangtirto.webp',
       gallery: [
         {
-          src: '/images/projects/poster-sendangtirto.jpg',
+          src: '/images/projects/poster-sendangtirto.webp',
           caption: '9:16 dark-gold vector street poster of Sendangtirto (5.28 km², 1:20,000) blending OpenStreetMap geometry with luxury editorial typography.',
         },
       ],
@@ -1456,26 +1408,26 @@ const PROJECTS_DATA: Record<Language, ProjectItem[]> = {
       category: 'Aplikasi Web Geospasial',
       disciplines: ['geospatial', 'product'],
       badge: 'Top 50 — MAGMA API Hack 2026',
-      cover: '/images/projects/srawung-viewer.jpg',
+      cover: '/images/projects/srawung-viewer.webp',
       gallery: [
         {
-          src: '/images/projects/srawung-viewer.jpg',
+          src: '/images/projects/srawung-viewer.webp',
           caption: 'Tampilan Peta Publik dengan layer bahaya PVMBG langsung dan klasifikasi risiko lokasi.',
         },
         {
-          src: '/images/projects/srawung-eo.jpg',
+          src: '/images/projects/srawung-eo.webp',
           caption: 'Perencana spasial penyelenggara acara — titik buffer, rute, impor GeoJSON, dan 6 layer WMS PVMBG.',
         },
         {
-          src: '/images/projects/srawung-briefing.jpg',
+          src: '/images/projects/srawung-briefing.webp',
           caption: 'Briefing keselamatan publik berbasis QR yang menyaring rumah sakit dan ruang terbuka OSM menjauh dari arah bahaya.',
         },
         {
-          src: '/images/projects/srawung-admin.jpg',
+          src: '/images/projects/srawung-admin.webp',
           caption: 'Dashboard pemantauan admin untuk aktivitas peringatan geologi dan sesi pengguna.',
         },
         {
-          src: '/images/projects/srawung-poster.jpg',
+          src: '/images/projects/srawung-poster.webp',
           caption: 'Poster resmi arsitektur dan dampak Tim SRAWUNG BUMI (UGM).',
         },
       ],
@@ -1624,14 +1576,14 @@ const PROJECTS_DATA: Record<Language, ProjectItem[]> = {
       category: 'Desain Produk & UI',
       disciplines: ['product', 'visual'],
       badge: 'Live Demo + Figma',
-      cover: '/images/projects/runcoach-v4.jpg',
+      cover: '/images/projects/runcoach-v4.webp',
       gallery: [
         {
-          src: '/images/projects/runcoach-v4.jpg',
+          src: '/images/projects/runcoach-v4.webp',
           caption: 'Desain final 5 layar utama (Beranda, Tren & Analitik, Jadwal Garmin, Detail Aktivitas, dan Profil Atlet).',
         },
         {
-          src: '/images/projects/runcoach-iterasi.jpg',
+          src: '/images/projects/runcoach-iterasi.webp',
           caption: 'Proses iterasi dari 3 konsep awal (v1) hingga penyempurnaan kontras outdoor dan grafik telemetri (v2–v3).',
         },
       ],
@@ -1667,38 +1619,38 @@ const PROJECTS_DATA: Record<Language, ProjectItem[]> = {
       category: 'UI Wearable & Vektor',
       disciplines: ['visual', 'product'],
       badge: '6 Seri UI Wearable',
-      cover: '/images/projects/watchface-promo.jpg',
+      cover: '/images/projects/watchface-promo.webp',
       gallery: [
         {
-          src: '/images/projects/watchface-promo.jpg',
+          src: '/images/projects/watchface-promo.webp',
           caption: 'Ringkasan koleksi tampilan jam pintar AMOLED yang dirancang tajam, informatif, dan hemat daya AOD.',
         },
         {
-          src: '/images/projects/wf-raiden.jpg',
+          src: '/images/projects/wf-raiden.webp',
           caption: 'Raiden Shogun (Garmin FR 165, 390x390 AMOLED) dengan 16 metrik kebugaran dan mode AOD aman burn-in.',
         },
         {
-          src: '/images/projects/wf-arlecchino.jpg',
+          src: '/images/projects/wf-arlecchino.webp',
           caption: 'Arlecchino Chronograph (Garmin FR 165) bergaya analog-hybrid dengan 3 sub-dial dan 4 tampilan tema.',
         },
         {
-          src: '/images/projects/wf-arlecchino-comp.jpg',
+          src: '/images/projects/wf-arlecchino-comp.webp',
           caption: 'Kumpulan komponen vektor di Figma untuk jarum jam, simbol, dan sub-dial Arlecchino.',
         },
         {
-          src: '/images/projects/wf-nailoong.jpg',
+          src: '/images/projects/wf-nailoong.webp',
           caption: 'Nailoong 6 Mode (Garmin FR 165) pesanan kustom dengan 6 pilihan pose karakter dan indikator warna.',
         },
         {
-          src: '/images/projects/wf-chopper.jpg',
+          src: '/images/projects/wf-chopper.webp',
           caption: 'Chopper One Piece (Garmin Instinct 2S, 163x156 1-bit MIP) dalam tema gelap dan terang.',
         },
         {
-          src: '/images/projects/wf-cartoon.jpg',
+          src: '/images/projects/wf-cartoon.webp',
           caption: 'Cartoon Trio (Amazfit Active 2 Round, 466x466 Zepp OS) mencakup Peek Yellow, Halloween Night, dan Comic Strip.',
         },
         {
-          src: '/images/projects/wf-pikachu.jpg',
+          src: '/images/projects/wf-pikachu.webp',
           caption: 'Pocket Pikachu (Xiaomi Smart Band 11, 212x520) bergaya pixel art lengkap dengan tampilan AOD gelap.',
         },
       ],
@@ -1733,22 +1685,22 @@ const PROJECTS_DATA: Record<Language, ProjectItem[]> = {
       category: 'Identitas & Kampanye',
       disciplines: ['visual', 'geospatial'],
       badge: 'Sistem Visual TNBTS',
-      cover: '/images/projects/tnbts-feed-comingsoon.jpg',
+      cover: '/images/projects/tnbts-feed-comingsoon.webp',
       gallery: [
         {
-          src: '/images/projects/tnbts-feed-comingsoon.jpg',
+          src: '/images/projects/tnbts-feed-comingsoon.webp',
           caption: 'Banner feed 3 slide peluncuran Telusur Semeru yang memadukan foto lanskap Semeru-Bromo dengan motif vektor kustom.',
         },
         {
-          src: '/images/projects/tnbts-cover-a4.jpg',
+          src: '/images/projects/tnbts-cover-a4.webp',
           caption: 'Desain cover Laporan Akhir Magang A4 dengan tekstur garis kontur topografi, cuplikan peta lapangan, dan tata letak resmi.',
         },
         {
-          src: '/images/projects/tnbts-infografis-set.jpg',
+          src: '/images/projects/tnbts-infografis-set.webp',
           caption: 'Empat poster infografis konservasi: spesies invasif, titik rawan longsor, hasil hutan bukan kayu, dan evaluasi jalur pendakian.',
         },
         {
-          src: '/images/projects/tnbts-filosofi-logo.jpg',
+          src: '/images/projects/tnbts-filosofi-logo.webp',
           caption: 'Penjabaran logo dan identitas visual tim magang Fakultas Kehutanan UGM di Taman Nasional Bromo Tengger Semeru.',
         },
       ],
@@ -1775,7 +1727,7 @@ const PROJECTS_DATA: Record<Language, ProjectItem[]> = {
     {
       id: 'mc-kajian-kehutanan',
       title: 'Master of Ceremony — Diskusi Singkat',
-      subtitle: 'Pemanduan Acara & Komunikasi Panggung di Fakultas Kehutanan UGM',
+      subtitle: 'Pemanduan Acara & Public Speaking di Fakultas Kehutanan UGM',
       year: '2025',
       location: 'Auditorium FKT UGM, Yogyakarta',
       coords: "7°46'02\"S, 110°22'43\"E",
@@ -1836,22 +1788,22 @@ const PROJECTS_DATA: Record<Language, ProjectItem[]> = {
       category: 'Media Sosial & Grafis',
       disciplines: ['visual'],
       badge: 'Sistem Carousel & Story',
-      cover: '/images/projects/social-prau.jpg',
+      cover: '/images/projects/social-prau.webp',
       gallery: [
         {
-          src: '/images/projects/social-prau.jpg',
+          src: '/images/projects/social-prau.webp',
           caption: 'Carousel bersambung Gunung Prau (2.565 mdpl) dengan pembagian waktu pendakian dan bingkai kolase foto.',
         },
         {
-          src: '/images/projects/social-kebumen.jpg',
+          src: '/images/projects/social-kebumen.webp',
           caption: 'Dokumentasi kegiatan penanaman bersama di Kebumen (Roots for Tomorrow) dengan komposisi foto dan tipografi editorial.',
         },
         {
-          src: '/images/projects/social-story-outdoor.jpg',
+          src: '/images/projects/social-story-outdoor.webp',
           caption: 'Seri template story 9:16 pendakian Gunung Prau, Ungaran, dan Andong dilengkapi catatan ketinggian dan jalur.',
         },
         {
-          src: '/images/projects/social-runwithyos.jpg',
+          src: '/images/projects/social-runwithyos.webp',
           caption: 'Seri konten lari RunWithYos yang memadukan foto latihan, tabel pace mingguan, dan tipografi dinamis.',
         },
       ],
@@ -1885,14 +1837,14 @@ const PROJECTS_DATA: Record<Language, ProjectItem[]> = {
       category: 'GIS Konservasi',
       disciplines: ['geospatial', 'visual'],
       badge: 'Survei Lapangan (2.400 mdpl)',
-      cover: '/images/projects/tnbts-ias-map.jpg',
+      cover: '/images/projects/tnbts-ias-map.webp',
       gallery: [
         {
-          src: '/images/projects/tnbts-ias-map.jpg',
+          src: '/images/projects/tnbts-ias-map.webp',
           caption: 'Peta sebaran spesies invasif skala 1:20.000 (WGS 84 UTM Zona 49S) dari Gerbang Pendakian hingga Shelter Ranu Kumbolo.',
         },
         {
-          src: '/images/projects/tnbts-ias-infographic.jpg',
+          src: '/images/projects/tnbts-ias-infographic.webp',
           caption: 'Infografis konservasi publik untuk Verbena brasiliensis, Chromolaena odorata, dan Acacia decurrens.',
         },
       ],
@@ -1926,10 +1878,10 @@ const PROJECTS_DATA: Record<Language, ProjectItem[]> = {
       category: 'Penginderaan Jauh',
       disciplines: ['geospatial'],
       badge: 'Serah Terima KKN-PPM UGM',
-      cover: '/images/projects/bimorejo-ndvi-map.jpg',
+      cover: '/images/projects/bimorejo-ndvi-map.webp',
       gallery: [
         {
-          src: '/images/projects/bimorejo-ndvi-map.jpg',
+          src: '/images/projects/bimorejo-ndvi-map.webp',
           caption: 'Peta resmi Tata Guna Lahan dan Kerapatan Vegetasi (NDVI) skala 1:11.000 dari Sentinel-2A yang diserahkan ke Desa Bimorejo.',
         },
       ],
@@ -1964,18 +1916,18 @@ const PROJECTS_DATA: Record<Language, ProjectItem[]> = {
       category: 'Kartografi 3D',
       disciplines: ['geospatial', 'visual'],
       badge: 'QGIS × Blender Cycles',
-      cover: '/images/projects/diy-3d-topdown.jpg',
+      cover: '/images/projects/diy-3d-topdown.webp',
       gallery: [
         {
-          src: '/images/projects/diy-3d-topdown.jpg',
+          src: '/images/projects/diy-3d-topdown.webp',
           caption: 'Render studio top-down Blender Cycles untuk relief elevasi dan kelerengan Daerah Istimewa Yogyakarta.',
         },
         {
-          src: '/images/projects/diy-3d-full.jpg',
+          src: '/images/projects/diy-3d-full.webp',
           caption: 'Infografis editorial topografi 3D vertikal yang menggambarkan gradien elevasi DIY dari lereng Merapi hingga pesisir selatan.',
         },
         {
-          src: '/images/projects/sleman-3d-slope.jpg',
+          src: '/images/projects/sleman-3d-slope.webp',
           caption: 'Poster klasifikasi kelerengan 3D Kabupaten Sleman yang menyoroti kemiringan lereng gunung api dan transisi kaki bukit.',
         },
       ],
@@ -2009,10 +1961,10 @@ const PROJECTS_DATA: Record<Language, ProjectItem[]> = {
       category: 'Desain Grafis & Peta',
       disciplines: ['visual', 'geospatial'],
       badge: 'Poster Editorial Cetak',
-      cover: '/images/projects/poster-sendangtirto.jpg',
+      cover: '/images/projects/poster-sendangtirto.webp',
       gallery: [
         {
-          src: '/images/projects/poster-sendangtirto.jpg',
+          src: '/images/projects/poster-sendangtirto.webp',
           caption: 'Poster vektor jalan dark-gold rasio 9:16 wilayah Sendangtirto (5,28 km², 1:20.000) memadukan data OpenStreetMap dengan tipografi editorial.',
         },
       ],
@@ -2047,7 +1999,7 @@ const CREDENTIALS_DATA: Record<Language, CredentialItem[]> = {
       issuer: 'PVMBG, Geological Agency, Ministry of Energy & Mineral Resources',
       date: 'December 2026',
       credentialNo: '10.Stf/GL.06/BGV/2026',
-      image: '/images/certificates/cert-magma-top50.jpg',
+      image: '/images/certificates/cert-magma-top50.webp',
       summary:
         'National recognition for Team SRAWUNG BUMI (UGM) building an integrated geological disaster preparedness platform powered by official MAGMA Indonesia APIs.',
       type: 'honor',
@@ -2059,7 +2011,7 @@ const CREDENTIALS_DATA: Record<Language, CredentialItem[]> = {
       issuer: 'PT ANTAM (Persero) Tbk — ANTAM Hackathon 2026',
       date: 'September 3, 2026',
       credentialNo: '025/YMI-FNL/ANTAM/IX/2026',
-      image: '/images/certificates/cert-antam-7th.jpg',
+      image: '/images/certificates/cert-antam-7th.webp',
       summary:
         'Awarded 7th Place in the national sustainable mining innovation hackathon in Malang, designing an interactive 3D geospatial exploration & transparency workflow with Team Mission: Billion Gold (UGM).',
       type: 'honor',
@@ -2071,7 +2023,7 @@ const CREDENTIALS_DATA: Record<Language, CredentialItem[]> = {
       issuer: 'Edukasa.id, PT Sumber Belajar Bersama',
       date: 'October 5–8, 2026',
       credentialNo: '13.003/ED-NSTI/X/2026/XGJ56696',
-      image: '/images/certificates/cert-ai-edukasa.jpg',
+      image: '/images/certificates/cert-ai-edukasa.webp',
       summary:
         'Completed 40 training hours (JP) covering AI-assisted document workflows, data analytics, and visual presentation design with a perfect final evaluation score.',
       type: 'certificate',
@@ -2083,7 +2035,7 @@ const CREDENTIALS_DATA: Record<Language, CredentialItem[]> = {
       issuer: 'CDC Forestry, Faculty of Forestry UGM',
       date: 'May 10, 2025',
       credentialNo: 'P005.94/CDC/FKT/UGM/V/2025',
-      image: '/images/certificates/cert-ohs-ugm.jpg',
+      image: '/images/certificates/cert-ohs-ugm.webp',
       summary:
         'Certified training in Occupational Health and Safety standards, risk mitigation, and operational safety protocols for forestry field environments.',
       type: 'certificate',
@@ -2097,7 +2049,7 @@ const CREDENTIALS_DATA: Record<Language, CredentialItem[]> = {
       issuer: 'PVMBG, Badan Geologi, Kementerian ESDM RI',
       date: 'Desember 2026',
       credentialNo: '10.Stf/GL.06/BGV/2026',
-      image: '/images/certificates/cert-magma-top50.jpg',
+      image: '/images/certificates/cert-magma-top50.webp',
       summary:
         'Penghargaan nasional bagi Tim SRAWUNG BUMI (UGM) atas pengembangan platform kesiapsiagaan bencana geologi terintegrasi API resmi MAGMA Indonesia.',
       type: 'honor',
@@ -2109,7 +2061,7 @@ const CREDENTIALS_DATA: Record<Language, CredentialItem[]> = {
       issuer: 'PT ANTAM (Persero) Tbk — ANTAM Hackathon 2026',
       date: '3 September 2026',
       credentialNo: '025/YMI-FNL/ANTAM/IX/2026',
-      image: '/images/certificates/cert-antam-7th.jpg',
+      image: '/images/certificates/cert-antam-7th.webp',
       summary:
         'Meraih Juara ke-7 nasional pada kompetisi inovasi pertambangan berkelanjutan di Malang dengan merancang alur visualisasi spasial 3D eksplorasi bersama Tim Mission: Billion Gold (UGM).',
       type: 'honor',
@@ -2121,7 +2073,7 @@ const CREDENTIALS_DATA: Record<Language, CredentialItem[]> = {
       issuer: 'Edukasa.id, PT Sumber Belajar Bersama',
       date: '5–8 Oktober 2026',
       credentialNo: '13.003/ED-NSTI/X/2026/XGJ56696',
-      image: '/images/certificates/cert-ai-edukasa.jpg',
+      image: '/images/certificates/cert-ai-edukasa.webp',
       summary:
         'Menuntaskan pelatihan 40 JP mencakup pengelolaan dokumen, analisis data, dan penyusunan presentasi berbantuan AI dengan nilai akhir sempurna.',
       type: 'certificate',
@@ -2133,270 +2085,11 @@ const CREDENTIALS_DATA: Record<Language, CredentialItem[]> = {
       issuer: 'CDC Forestry, Fakultas Kehutanan UGM',
       date: '10 Mei 2025',
       credentialNo: 'P005.94/CDC/FKT/UGM/V/2025',
-      image: '/images/certificates/cert-ohs-ugm.jpg',
+      image: '/images/certificates/cert-ohs-ugm.webp',
       summary:
         'Pelatihan bersertifikat standar K3, mitigasi risiko kerja, dan protokol keselamatan operasional di lingkungan lapangan kehutanan.',
       type: 'certificate',
       highlight: 'K3 Kehutanan',
-    },
-  ],
-};
-
-const FIELD_PHOTOS_DATA: Record<Language, FieldPhoto[]> = {
-  en: [
-    {
-      id: 'ranu-kumbolo',
-      src: '/images/fieldwork/03_tnbts_ranu_kumbolo.jpg',
-      caption: 'Ranu Kumbolo Conservation Survey',
-      location: 'BB TNBTS, East Java',
-      elevation: '2,400 m ASL',
-      category: 'field',
-      date: 'Jan 2026',
-      story:
-        'Morning field check at Ranu Kumbolo during my independent internship at Resort Ranupane, logging GPS coordinates of invasive alien species along the trail.',
-      relatedProjectId: 'tnbts-ias',
-      rotate: -3,
-      offsetY: 4,
-    },
-    {
-      id: 'mc-diskusi-singkat',
-      src: '/images/projects/mc-diskusi-stage.webp',
-      caption: 'MC — Diskusi Singkat Forum',
-      location: 'Auditorium FKT UGM',
-      elevation: 'Stage Host',
-      category: 'stage',
-      date: '18 Nov 2025',
-      story:
-        'Co-hosting the forestry & environmental justice forum "Mining, Climate Crisis, and Environmental Justice" organized by Kastrat LEM FKT UGM.',
-      relatedProjectId: 'mc-kajian-kehutanan',
-      rotate: 2,
-      offsetY: -6,
-    },
-    {
-      id: 'sendangtirto-sadranan',
-      src: '/images/projects/sendangtirto-video-cover.webp',
-      caption: 'Sadranan Agung Field Coverage',
-      location: 'Kalurahan Sendangtirto, Sleman',
-      elevation: 'Shoot & Edit',
-      category: 'production',
-      date: '2025 – 2026',
-      story:
-        'Capturing the annual Sadranan Agung Wotgaleh procession and gunungan tradition on location before editing and color grading for Kalurahan Sendangtirto Official.',
-      relatedProjectId: 'sendangtirto-video',
-      rotate: -2.2,
-      offsetY: 5,
-    },
-    {
-      id: 'fkt-team',
-      src: '/images/fieldwork/01_fkt_ugm_team.jpg',
-      caption: 'Forestry Cohort & Lab Crew',
-      location: 'Faculty of Forestry UGM',
-      elevation: '142 m ASL',
-      category: 'stage',
-      date: '2025',
-      story:
-        'Alongside fellow Forestry UGM colleagues between practicum preparation, student leadership meetings, and lab assignments in Yogyakarta.',
-      relatedProjectId: 'srawung-bumi',
-      rotate: 2.4,
-      offsetY: -4,
-    },
-    {
-      id: 'sendangtirto-talkshow',
-      src: '/images/projects/sendangtirto-talkshow.webp',
-      caption: 'KDMP Village Talkshow Host',
-      location: 'Kalurahan Sendangtirto, Sleman',
-      elevation: 'Host & Edit',
-      category: 'production',
-      date: '2025',
-      story:
-        'Stepping in front of the camera to interview the Chair of KDMP Sendangtirto while also directing the recording and final YouTube cut.',
-      relatedProjectId: 'sendangtirto-video',
-      rotate: -1.8,
-      offsetY: 6,
-    },
-    {
-      id: 'rainbow-canopy',
-      src: '/images/fieldwork/05_kehutanan_rainbow.jpg',
-      caption: 'Montane Canopy Observation',
-      location: 'TNBTS Highlands',
-      elevation: '2,150 m ASL',
-      category: 'field',
-      date: 'Jan 2026',
-      story:
-        'A brief rainbow breaking over the montane forest canopy right after afternoon rain while returning from biodiversity checks in the Semeru highlands.',
-      relatedProjectId: 'tnbts-ias',
-      rotate: 2.6,
-      offsetY: -5,
-    },
-    {
-      id: 'kkn-ridge',
-      src: '/images/fieldwork/04_kkn_mountain_ridge.jpg',
-      caption: 'KKN-PPM Terrain Reconnaissance',
-      location: 'Banyuwangi Ridge',
-      elevation: '890 m ASL',
-      category: 'field',
-      date: 'Jul 2026',
-      story:
-        'Field reconnaissance around Wongsorejo and Banyuwangi uplands during the 50-day KKN-PPM UGM empowerment program.',
-      relatedProjectId: 'bimorejo-ndvi',
-      rotate: -2.5,
-      offsetY: 4,
-    },
-    {
-      id: 'kkn-school',
-      src: '/images/fieldwork/02_kkn_bimorejo_school.jpg',
-      caption: 'Community & Youth Outreach',
-      location: 'Desa Bimorejo, Wongsorejo',
-      elevation: '18 m ASL',
-      category: 'stage',
-      date: 'Jul 2026',
-      story:
-        'Facilitating interactive school sessions and environmental education with students in coastal Desa Bimorejo alongside our KKN-PPM unit.',
-      relatedProjectId: 'bimorejo-ndvi',
-      rotate: 1.8,
-      offsetY: -4,
-    },
-    {
-      id: 'tnbts-vest',
-      src: '/images/fieldwork/06_tnbts_field_vest.jpg',
-      caption: 'Field Station Botanical Check',
-      location: 'TNBTS Field Post',
-      elevation: '2,080 m ASL',
-      category: 'field',
-      date: 'Feb 2026',
-      story:
-        'Documenting highland flora and verifying transect observations near Resort Ranupane field post before compiling visitor conservation infographics.',
-      relatedProjectId: 'tnbts-ias',
-      rotate: -1.6,
-      offsetY: 3,
-    },
-  ],
-  id: [
-    {
-      id: 'ranu-kumbolo',
-      src: '/images/fieldwork/03_tnbts_ranu_kumbolo.jpg',
-      caption: 'Survei Konservasi Ranu Kumbolo',
-      location: 'BB TNBTS, Jawa Timur',
-      elevation: '2.400 mdpl',
-      category: 'field',
-      date: 'Jan 2026',
-      story:
-        'Pengecekan lapangan pagi di tepi Ranu Kumbolo saat magang mandiri di Resort Ranupane untuk merekam koordinat GPS spesies asing invasif sepanjang jalur.',
-      relatedProjectId: 'tnbts-ias',
-      rotate: -3,
-      offsetY: 4,
-    },
-    {
-      id: 'mc-diskusi-singkat',
-      src: '/images/projects/mc-diskusi-stage.webp',
-      caption: 'MC — Forum Diskusi Singkat',
-      location: 'Auditorium FKT UGM',
-      elevation: 'MC Panggung',
-      category: 'stage',
-      date: '18 Nov 2025',
-      story:
-        'Memandu forum kajian "Mining, Climate Crisis, and Environmental Justice" bersama rekan MC di Auditorium Fakultas Kehutanan UGM (Kastrat LEM FKT UGM).',
-      relatedProjectId: 'mc-kajian-kehutanan',
-      rotate: 2,
-      offsetY: -6,
-    },
-    {
-      id: 'sendangtirto-sadranan',
-      src: '/images/projects/sendangtirto-video-cover.webp',
-      caption: 'Liputan Sadranan Agung Wotgaleh',
-      location: 'Kalurahan Sendangtirto, Sleman',
-      elevation: 'Take & Edit',
-      category: 'production',
-      date: '2025 – 2026',
-      story:
-        'Mengambil gambar kirab budaya dan gunungan Sadranan Agung Wotgaleh langsung di lokasi, lalu menyunting dan melakukan color grading untuk kanal YouTube resmi kalurahan.',
-      relatedProjectId: 'sendangtirto-video',
-      rotate: -2.2,
-      offsetY: 5,
-    },
-    {
-      id: 'fkt-team',
-      src: '/images/fieldwork/01_fkt_ugm_team.jpg',
-      caption: 'Tim Fakultas Kehutanan UGM',
-      location: 'Fakultas Kehutanan UGM',
-      elevation: '142 mdpl',
-      category: 'stage',
-      date: '2025',
-      story:
-        'Kebersamaan bersama rekan-rekan Fakultas Kehutanan UGM di sela persiapan praktikum, kegiatan organisasi mahasiswa, dan proyek kolaborasi.',
-      relatedProjectId: 'srawung-bumi',
-      rotate: 2.4,
-      offsetY: -4,
-    },
-    {
-      id: 'sendangtirto-talkshow',
-      src: '/images/projects/sendangtirto-talkshow.webp',
-      caption: 'Host Talkshow KDMP Sendangtirto',
-      location: 'Kalurahan Sendangtirto, Sleman',
-      elevation: 'Host & Edit',
-      category: 'production',
-      date: '2025',
-      story:
-        'Tampil di depan kamera mewawancarai Ketua KDMP Sendangtirto sekaligus menangani perekaman hingga hasil akhir video YouTube.',
-      relatedProjectId: 'sendangtirto-video',
-      rotate: -1.8,
-      offsetY: 6,
-    },
-    {
-      id: 'rainbow-canopy',
-      src: '/images/fieldwork/05_kehutanan_rainbow.jpg',
-      caption: 'Pengamatan Tajuk Pegunungan',
-      location: 'Dataran Tinggi TNBTS',
-      elevation: '2.150 mdpl',
-      category: 'field',
-      date: 'Jan 2026',
-      story:
-        'Momen pelangi muncul di atas tajuk hutan pegunungan seusai hujan sore saat kembali dari pengamatan biodiversitas di kawasan dataran tinggi Semeru.',
-      relatedProjectId: 'tnbts-ias',
-      rotate: 2.6,
-      offsetY: -5,
-    },
-    {
-      id: 'kkn-ridge',
-      src: '/images/fieldwork/04_kkn_mountain_ridge.jpg',
-      caption: 'Pengamatan Medan KKN-PPM',
-      location: 'Punggungan Banyuwangi',
-      elevation: '890 mdpl',
-      category: 'field',
-      date: 'Jul 2026',
-      story:
-        'Eksplorasi kondisi medan dan lanskap di sekitar Wongsorejo, Banyuwangi, dalam rangkaian 50 hari pengabdian KKN-PPM UGM.',
-      relatedProjectId: 'bimorejo-ndvi',
-      rotate: -2.5,
-      offsetY: 4,
-    },
-    {
-      id: 'kkn-school',
-      src: '/images/fieldwork/02_kkn_bimorejo_school.jpg',
-      caption: 'Edukasi & Pengabdian Masyarakat',
-      location: 'Desa Bimorejo, Wongsorejo',
-      elevation: '18 mdpl',
-      category: 'stage',
-      date: 'Jul 2026',
-      story:
-        'Memfasilitasi sesi belajar interaktif dan edukasi lingkungan bersama siswa sekolah di wilayah pesisir Desa Bimorejo bersama unit KKN-PPM.',
-      relatedProjectId: 'bimorejo-ndvi',
-      rotate: 1.8,
-      offsetY: -4,
-    },
-    {
-      id: 'tnbts-vest',
-      src: '/images/fieldwork/06_tnbts_field_vest.jpg',
-      caption: 'Dokumentasi Botani Pos Lapangan',
-      location: 'Pos Lapangan TNBTS',
-      elevation: '2.080 mdpl',
-      category: 'field',
-      date: 'Feb 2026',
-      story:
-        'Mendokumentasikan flora dataran tinggi dan mencocokkan catatan transek di sekitar Pos Resort Ranupane sebelum merancang infografis edukasi pengunjung.',
-      relatedProjectId: 'tnbts-ias',
-      rotate: -1.6,
-      offsetY: 3,
     },
   ],
 };
@@ -2418,6 +2111,10 @@ const FIELD_SITES_DATA: Record<Language, FieldSite[]> = {
       relatedProjectId: 'srawung-bumi',
       secondaryProjectId: 'mc-kajian-kehutanan',
       secondaryProjectLabel: 'MC Case Study',
+      photos: [
+        { src: '/images/fieldwork/01_fkt_ugm_team.webp', caption: 'Forestry Cohort & Lab Crew — FKT UGM' },
+        { src: '/images/projects/mc-diskusi-stage.webp', caption: 'MC — Diskusi Singkat, Auditorium FKT UGM' },
+      ],
     },
     {
       id: 'sendangtirto',
@@ -2434,6 +2131,10 @@ const FIELD_SITES_DATA: Record<Language, FieldSite[]> = {
       relatedProjectId: 'sendangtirto-video',
       secondaryProjectId: 'sendangtirto-poster',
       secondaryProjectLabel: 'Map Poster',
+      photos: [
+        { src: '/images/projects/sendangtirto-video-cover.webp', caption: 'Sadranan Agung Wotgaleh — Field Coverage' },
+        { src: '/images/projects/sendangtirto-talkshow.webp', caption: 'KDMP Sendangtirto — On-Camera Talkshow Host' },
+      ],
     },
     {
       id: 'tnbts',
@@ -2448,6 +2149,11 @@ const FIELD_SITES_DATA: Record<Language, FieldSite[]> = {
       summary:
         'Independent internship at Resort Ranupane featuring a field work program mapping Verbena brasiliensis, Chromolaena odorata, and Acacia decurrens along the Ranu Kumbolo trail.',
       relatedProjectId: 'tnbts-ias',
+      photos: [
+        { src: '/images/fieldwork/03_tnbts_ranu_kumbolo.webp', caption: 'Ranu Kumbolo Conservation Survey (2,400 m ASL)' },
+        { src: '/images/fieldwork/05_kehutanan_rainbow.webp', caption: 'Montane Canopy Observation — TNBTS Highlands' },
+        { src: '/images/fieldwork/06_tnbts_field_vest.webp', caption: 'Field Station Botanical Check — Resort Ranupane' },
+      ],
     },
     {
       id: 'bimorejo',
@@ -2462,6 +2168,10 @@ const FIELD_SITES_DATA: Record<Language, FieldSite[]> = {
       summary:
         '50-day rural empowerment program producing a 1:11,000 Sentinel-2A NDVI map and river water pH baseline formally handed over to village officials.',
       relatedProjectId: 'bimorejo-ndvi',
+      photos: [
+        { src: '/images/fieldwork/04_kkn_mountain_ridge.webp', caption: 'KKN-PPM Terrain Reconnaissance — Banyuwangi Ridge' },
+        { src: '/images/fieldwork/02_kkn_bimorejo_school.webp', caption: 'Community & Youth Outreach — Desa Bimorejo' },
+      ],
     },
   ],
   id: [
@@ -2480,6 +2190,10 @@ const FIELD_SITES_DATA: Record<Language, FieldSite[]> = {
       relatedProjectId: 'srawung-bumi',
       secondaryProjectId: 'mc-kajian-kehutanan',
       secondaryProjectLabel: 'Studi Kasus MC',
+      photos: [
+        { src: '/images/fieldwork/01_fkt_ugm_team.webp', caption: 'Tim Fakultas Kehutanan UGM' },
+        { src: '/images/projects/mc-diskusi-stage.webp', caption: 'MC — Diskusi Singkat, Auditorium FKT UGM' },
+      ],
     },
     {
       id: 'sendangtirto',
@@ -2496,6 +2210,10 @@ const FIELD_SITES_DATA: Record<Language, FieldSite[]> = {
       relatedProjectId: 'sendangtirto-video',
       secondaryProjectId: 'sendangtirto-poster',
       secondaryProjectLabel: 'Poster Peta',
+      photos: [
+        { src: '/images/projects/sendangtirto-video-cover.webp', caption: 'Liputan Sadranan Agung Wotgaleh' },
+        { src: '/images/projects/sendangtirto-talkshow.webp', caption: 'Host Talkshow KDMP Sendangtirto' },
+      ],
     },
     {
       id: 'tnbts',
@@ -2510,6 +2228,11 @@ const FIELD_SITES_DATA: Record<Language, FieldSite[]> = {
       summary:
         'Magang mandiri berbasis di Resort Ranupane dengan salah satu program kerja berupa pemetaan GPS Verbena brasiliensis, Chromolaena odorata, dan Acacia decurrens di jalur Ranu Kumbolo.',
       relatedProjectId: 'tnbts-ias',
+      photos: [
+        { src: '/images/fieldwork/03_tnbts_ranu_kumbolo.webp', caption: 'Survei Konservasi Ranu Kumbolo (2.400 mdpl)' },
+        { src: '/images/fieldwork/05_kehutanan_rainbow.webp', caption: 'Pengamatan Tajuk Pegunungan — TNBTS' },
+        { src: '/images/fieldwork/06_tnbts_field_vest.webp', caption: 'Dokumentasi Botani Pos Lapangan TNBTS' },
+      ],
     },
     {
       id: 'bimorejo',
@@ -2524,6 +2247,10 @@ const FIELD_SITES_DATA: Record<Language, FieldSite[]> = {
       summary:
         'Program pemberdayaan 50 hari yang menghasilkan peta NDVI Sentinel-2A skala 1:11.000 dan data pH air sungai yang diserahkan resmi kepada perangkat desa.',
       relatedProjectId: 'bimorejo-ndvi',
+      photos: [
+        { src: '/images/fieldwork/04_kkn_mountain_ridge.webp', caption: 'Pengamatan Medan KKN-PPM — Banyuwangi' },
+        { src: '/images/fieldwork/02_kkn_bimorejo_school.webp', caption: 'Edukasi & Pengabdian Masyarakat Bimorejo' },
+      ],
     },
   ],
 };
@@ -2536,7 +2263,6 @@ export function getPortfolioContent(lang: Language) {
     capabilities: CAPABILITIES_DATA[lang],
     projects: PROJECTS_DATA[lang],
     credentials: CREDENTIALS_DATA[lang],
-    fieldPhotos: FIELD_PHOTOS_DATA[lang],
     fieldSites: FIELD_SITES_DATA[lang],
   };
 }
